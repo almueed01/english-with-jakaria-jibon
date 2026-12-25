@@ -57,6 +57,27 @@
   });
 })();
 </script>
+
+<style id="ejj-no-flash-style">
+  html.ejj-has-session #login-wrapper { display: none !important; }
+  html.ejj-booting #login-wrapper { visibility: hidden !important; }
+</style>
+<script id="ejj-no-flash-script">
+  (function () {
+    try {
+      var k = "OAKRIDGE_ERP_SESSION";
+      var raw = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (raw) {
+        var u = JSON.parse(raw);
+        if (u && (u.role === 'admin' || u.role === 'student') && (u.token || u.username || u.admissionNo)) {
+          document.documentElement.classList.add('ejj-has-session');
+          return;
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>English with Jakaria Jibon</title>
@@ -716,7 +737,7 @@
       }
     }
 
-    function handleLoginSuccess(user) { if (isValidSessionUser(user)) applyAuthenticatedUser(user); }
+    function handleLoginSuccess(user) { if (isValidSessionUser(user)) { document.documentElement.classList.add('ejj-has-session'); applyAuthenticatedUser(user); } }
     window.handleLoginSuccess = handleLoginSuccess;
     window.onLoginSuccess = handleLoginSuccess;
 
@@ -725,7 +746,7 @@
       try{if(currentUser&&currentUser.token)google.script.run.logoutSession(currentUser.token);}catch(e){} currentUser = null; tabLastLoaded = {}; clearSessionData();
       document.getElementById('admin-portal-wrapper').classList.add('hidden');
       document.getElementById('student-portal-wrapper').classList.add('hidden');
-      document.getElementById('login-wrapper').classList.remove('hidden');
+      document.documentElement.classList.remove('ejj-has-session'); document.getElementById('login-wrapper').classList.remove('hidden');
     }
     window.logoutPortal = logoutPortal; window.logoutUser = logoutPortal; window.handleLogout = logoutPortal;
 
@@ -733,7 +754,7 @@
       if (window.lucide) lucide.createIcons();
       var saved = readSessionData();
       if (isValidSessionUser(saved)) applyAuthenticatedUser(saved);
-      else document.getElementById('login-wrapper').classList.remove('hidden');
+      else { document.documentElement.classList.remove('ejj-has-session'); document.getElementById('login-wrapper').classList.remove('hidden'); }
     });
   </script>
 
@@ -3651,6 +3672,9 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
       <span id="exFormStatus" class="text-xs font-medium text-slate-500"></span>
+      
+      
+
       
       <!-- Added: Exam Schedule, Total Marks & Instructions -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200 mt-3" id="exScheduleWrap">
