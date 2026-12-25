@@ -4353,7 +4353,7 @@
   }
 
   window.loadAdminExamCenter = loadAdminExamCenter;
-  setTimeout(loadAdminExamCenter, 150);
+  setTimeout(function () { if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') loadAdminExamCenter(); }, 150);
 </script></div>
         <div data-tab="staff" class="admin-tab-panel hidden"><div id="tab-staff" class="admin-tab-panel hidden space-y-6">
   <!-- Search & Add Bar -->
@@ -5506,19 +5506,19 @@ var settingsClassesCache = [];
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div role="button" tabindex="0" onclick="switchSpTab('fees')" onkeydown="if(event.key==='Enter')switchSpTab('fees')" style="cursor:pointer;" title="Open Regular Monthly Fee" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-emerald-400 hover:shadow-md transition">
           <p class="text-xs text-slate-500 font-semibold">Regular Monthly Fee</p>
           <p id="sp-ov-reg-fee" class="text-xl font-extrabold text-emerald-600 mt-1">৳0</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div role="button" tabindex="0" onclick="switchSpTab('fees')" onkeydown="if(event.key==='Enter')switchSpTab('fees')" style="cursor:pointer;" title="Open Paid Receipts" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-emerald-400 hover:shadow-md transition">
           <p class="text-xs text-slate-500 font-semibold">Paid Receipts</p>
           <p id="sp-ov-paid-count" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div role="button" tabindex="0" onclick="switchSpTab('exams')" onkeydown="if(event.key==='Enter')switchSpTab('exams')" style="cursor:pointer;" title="Click to open exams" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <p class="text-xs text-slate-500 font-semibold">Available Exams</p>
           <p id="sp-ov-exam-count" class="text-xl font-extrabold text-indigo-600 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div role="button" tabindex="0" onclick="switchSpTab('results')" onkeydown="if(event.key==='Enter')switchSpTab('results')" style="cursor:pointer;" title="Open Published Results" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-emerald-400 hover:shadow-md transition">
           <p class="text-xs text-slate-500 font-semibold">Published Results</p>
           <p id="sp-ov-res-count" class="text-xl font-extrabold text-purple-600 mt-1">0</p>
         </div>
