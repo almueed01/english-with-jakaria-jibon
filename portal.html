@@ -3638,6 +3638,26 @@
         <label class="block text-xs font-semibold text-emerald-700 mb-1.5">Answer Key Sheet (Optional PDF)</label>
         <input id="exAnsKeyFile" type="file" accept=".pdf,image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
       </div>
+
+      <!-- Added: Exam Schedule, Total Marks & Instructions -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200 mt-3" id="exScheduleWrap">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date &amp; Time (Optional)</label>
+          <input id="exStartTime" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">End Date &amp; Time (Optional)</label>
+          <input id="exEndTime" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Total Marks (Optional)</label>
+          <input id="exTotalMarks" type="number" min="0" placeholder="e.g. 50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Instructions (Optional)</label>
+          <input id="exInstructions" type="text" placeholder="Answer all questions carefully." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500" />
+        </div>
+      </div>
       <div class="md:col-span-3">
         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Google Drive OCR *</label>
         <select id="exOcrMode" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
@@ -3940,6 +3960,12 @@
     var subject = document.getElementById('exSubject').value;
     var duration = parseInt(document.getElementById('exDuration').value, 10) || 30;
     var mode = document.getElementById('exMode').value;
+    var startTimeRaw = (document.getElementById('exStartTime') || {}).value || '';
+    var endTimeRaw = (document.getElementById('exEndTime') || {}).value || '';
+    var startTime = startTimeRaw ? new Date(startTimeRaw).toISOString() : '';
+    var endTime = endTimeRaw ? new Date(endTimeRaw).toISOString() : '';
+    var totalMarks = parseFloat((document.getElementById('exTotalMarks') || {}).value || '0') || 0;
+    var instructions = ((document.getElementById('exInstructions') || {}).value || '').trim();
     var ocrChoice = document.getElementById('exOcrMode').value;
     var qFile = document.getElementById('exFile').files[0];
     var aFile = document.getElementById('exAnsKeyFile').files[0];
@@ -3970,6 +3996,10 @@
             document.getElementById('exTitle').value = '';
             document.getElementById('exFile').value = '';
             document.getElementById('exAnsKeyFile').value = '';
+            if (document.getElementById('exStartTime')) document.getElementById('exStartTime').value = '';
+            if (document.getElementById('exEndTime')) document.getElementById('exEndTime').value = '';
+            if (document.getElementById('exTotalMarks')) document.getElementById('exTotalMarks').value = '';
+            if (document.getElementById('exInstructions')) document.getElementById('exInstructions').value = '';
             loadAdminExamCenter();
           })
           .withFailureHandler(function (err) {
@@ -3981,6 +4011,7 @@
           .uploadExamPdfAndCreate({
             title: title, className: className, subject: subject, duration: duration, mode: mode,
             useOcr: useOcr, saveToBankOnly: saveToBankOnly,
+            startTime: startTime, endTime: endTime, totalMarks: totalMarks, instructions: instructions,
             fileName: qName, mimeType: qMime, base64Data: qB64,
             ansFileName: aName, ansMimeType: aMime, ansBase64Data: aB64
           });
@@ -6063,20 +6094,41 @@ var settingsClassesCache = [];
 
     var body = document.getElementById('sp-ex-modal-body');
     if (spActiveExam.questions && spActiveExam.questions.length) {
-      body.innerHTML = spActiveExam.questions.map(function(q, idx) {
+      var instName = (window.currentBranding && window.currentBranding.institutename) || 'English with Jakaria Jibon';
+      var instAddr = (window.currentBranding && window.currentBranding.instituteaddress) || '2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka';
+      var totalM = spActiveExam.totalMarks || spActiveExam.total_marks || spActiveExam.questions.length;
+      var clsTxt = spActiveExam.class || spActiveExam.className || (spData && spData.profile ? spData.profile.class : '');
+      var instrTxt = spActiveExam.instructions || '';
+      var headerHtml =
+        '<div class="ejj-paper-head">' +
+          '<div class="ejj-paper-inst">' + spEsc(instName) + '</div>' +
+          '<div class="ejj-paper-addr">' + spEsc(instAddr) + '</div>' +
+          '<div class="ejj-paper-title">' + spEsc(spActiveExam.title || 'Online Examination') + '</div>' +
+          '<div class="ejj-paper-meta">' +
+            '<span>Class: ' + spEsc(clsTxt || 'All') + '</span>' +
+            '<span>Subject: ' + spEsc(spActiveExam.subject || 'General') + '</span>' +
+            '<span>Time: ' + spEsc(String(spActiveExam.duration || 30)) + ' min</span>' +
+            '<span>Full Marks: ' + spEsc(String(totalM)) + '</span>' +
+          '</div>' +
+          (instrTxt ? '<div class="ejj-paper-inst-box">Instructions: ' + spEsc(instrTxt) + '</div>' : '') +
+          '<div class="ejj-no-print"><button type="button" class="ejj-pdf-btn" onclick="ejjPrintExamPdf()">Download / Print Question PDF</button></div>' +
+        '</div>';
+      var qListHtml = spActiveExam.questions.map(function(q, idx) {
+        var qContent = (q.html || spEsc(q.text || ''));
         if (q.type === 'MCQ' && q.options && q.options.length) {
           var opts = q.options.map(function(opt) {
-            return '<label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">' +
+            return '<label class="ejj-opt-label">' +
               '<input type="radio" name="sp-q-' + idx + '" value="' + spEsc(opt) + '" />' +
               '<span>' + spEsc(opt) + '</span></label>';
           }).join('');
-          return '<div class="p-4 rounded-xl border border-slate-200 space-y-2"><div class="ocr-preview-box text-sm font-normal text-slate-800">' +
-            (q.html || spEsc(q.text)) + '</div><div class="space-y-1.5 pl-2">' + opts + '</div></div>';
+          return '<div class="ejj-q-item"><div class="ejj-q-title"><span class="ejj-q-num">' + (idx + 1) + '.</span><div class="ocr-preview-box">' +
+            qContent + '</div></div><div class="ejj-opts-grid">' + opts + '</div></div>';
         }
-        return '<div class="p-4 rounded-xl border border-slate-200 space-y-2">' +
-          '<div class="ocr-preview-box text-sm font-normal text-slate-800">' + (q.html || spEsc(q.text)) + '</div>' +
-          '<textarea id="sp-q-txt-' + idx + '" rows="3" placeholder="Write your answer here..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"></textarea></div>';
+        return '<div class="ejj-q-item"><div class="ejj-q-title"><span class="ejj-q-num">' + (idx + 1) + '.</span><div class="ocr-preview-box">' +
+          qContent + '</div></div>' +
+          '<textarea id="sp-q-txt-' + idx + '" rows="3" placeholder="Write your answer here..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl mt-1"></textarea></div>';
       }).join('');
+      body.innerHTML = '<div id="ejj-printable-paper" class="ejj-paper-sheet">' + headerHtml + qListHtml + '</div>';
     } else {
       body.innerHTML =
         (spActiveExam.pdfPreviewUrl ? '<iframe src="' + spEsc(spActiveExam.pdfPreviewUrl) + '" class="w-full h-80 rounded-xl border border-slate-200"></iframe>' : '') +
@@ -6234,6 +6286,173 @@ var settingsClassesCache = [];
       : '<div class="text-slate-400">No notices available.</div>';
   }
 </script>
+<style id="ejj-exam-paper-style">
+  .ejj-paper-sheet {
+    background: #FFFFFF;
+    border: 2px solid #1E1B4B;
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    margin-bottom: 14px;
+  }
+  .ejj-paper-head {
+    text-align: center;
+    border-bottom: 2px double #1E1B4B;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .ejj-paper-inst {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1E1B4B;
+    letter-spacing: 0.2px;
+    margin-bottom: 2px;
+  }
+  .ejj-paper-addr {
+    font-size: 11px;
+    color: #475569;
+    margin-bottom: 8px;
+  }
+  .ejj-paper-title {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: #1E1B4B;
+    padding: 4px 18px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .ejj-paper-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0F172A;
+    padding: 6px 10px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+  }
+  .ejj-paper-inst-box {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: #334155;
+    font-style: italic;
+    text-align: center;
+  }
+  .ejj-q-item {
+    padding: 12px 14px;
+    border-bottom: 1px dashed #CBD5E1;
+    margin-bottom: 6px;
+  }
+  .ejj-q-item:last-child { border-bottom: none; }
+  .ejj-q-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0F172A;
+    line-height: 1.55;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 6px;
+  }
+  .ejj-q-num {
+    font-weight: 800;
+    color: #312E81;
+    flex-shrink: 0;
+  }
+  .ejj-opts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 6px 14px;
+    padding-left: 20px;
+  }
+  .ejj-opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 13px;
+    color: #1E293B;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+  }
+  .ejj-opt-label:hover { background: #EEF2FF; border-color: #C7D2FE; }
+  .ejj-pdf-btn {
+    background: #F59E0B;
+    color: #0F172A;
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .ejj-pdf-btn:hover { background: #D97706; color: #FFFFFF; }
+</style>
+<script id="ejj-exam-paper-js">
+  function ejjFormatScheduleTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+  function ejjGetScheduleState(ex) {
+    var now = Date.now();
+    var startStr = ex.startTime || ex.start_time || '';
+    var endStr = ex.endTime || ex.end_time || '';
+    var st = startStr ? new Date(startStr).getTime() : 0;
+    var et = endStr ? new Date(endStr).getTime() : 0;
+    if (st && now < st) return { state: 'upcoming', label: 'Starts: ' + ejjFormatScheduleTime(startStr) };
+    if (et && now > et) return { state: 'ended', label: 'Ended: ' + ejjFormatScheduleTime(endStr) };
+    if (st || et) return { state: 'live', label: et ? ('Live until ' + ejjFormatScheduleTime(endStr)) : 'Live Now' };
+    return { state: 'open', label: '' };
+  }
+  function ejjPrintExamPdf() {
+    var paper = document.getElementById('ejj-printable-paper');
+    if (!paper) return alert('No question paper available to print.');
+    var clone = paper.cloneNode(true);
+    clone.querySelectorAll('.ejj-no-print, textarea, input[type="file"]').forEach(function(el) {
+      if (el.tagName === 'TEXTAREA') {
+        var box = document.createElement('div');
+        box.style.cssText = 'border:1px solid #94A3B8;height:68px;border-radius:6px;margin-top:8px;';
+        el.replaceWith(box);
+      } else {
+        el.remove();
+      }
+    });
+    var w = window.open('', '_blank', 'width=900,height=700');
+    if (!w) return alert('Please allow popups to download/print the Question Paper PDF.');
+    w.document.write(
+      '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' +
+      (spActiveExam ? spEsc(spActiveExam.title) : 'Question Paper') +
+      '</title><style>' +
+      '@page{size:A4;margin:14mm;}' +
+      'body{font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;color:#0F172A;margin:0;padding:0;}' +
+      '.ejj-paper-sheet{border:2px solid #0F172A;padding:18px 20px;border-radius:4px;}' +
+      '.ejj-paper-head{text-align:center;border-bottom:2px double #0F172A;padding-bottom:10px;margin-bottom:14px;}' +
+      '.ejj-paper-inst{font-size:22px;font-weight:800;margin-bottom:2px;}' +
+      '.ejj-paper-addr{font-size:11px;color:#334155;margin-bottom:6px;}' +
+      '.ejj-paper-title{display:inline-block;font-size:14px;font-weight:700;border:1.5px solid #0F172A;padding:3px 16px;border-radius:4px;margin:4px 0 8px;}' +
+      '.ejj-paper-meta{display:flex;justify-content:space-between;font-size:12px;font-weight:700;border-top:1px solid #94A3B8;border-bottom:1px solid #94A3B8;padding:5px 6px;}' +
+      '.ejj-paper-inst-box{margin-top:6px;font-size:11px;font-style:italic;text-align:center;}' +
+      '.ejj-q-item{padding:9px 4px;border-bottom:1px dotted #CBD5E1;page-break-inside:avoid;}' +
+      '.ejj-q-title{font-size:13.5px;font-weight:600;display:flex;gap:6px;margin-bottom:6px;}' +
+      '.ejj-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding-left:18px;}' +
+      '.ejj-opt-label{font-size:12.5px;display:flex;align-items:center;gap:5px;}' +
+      '.ejj-opt-label input{width:12px;height:12px;}' +
+      '</style></head><body>' + clone.outerHTML +
+      '<script>window.onload=function(){setTimeout(function(){window.print();},250);};</script></body></html>'
+    );
+    w.document.close();
+  }
+</script>
   </div>
 <script>
 window.APP_BRANDING={};
@@ -6308,7 +6527,7 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
   document.addEventListener('DOMContentLoaded', function () {
     if (!window.google || !google.script || !google.script.run) return;
     google.script.run.withSuccessHandler(function (cfg) {
-      if (!cfg || !cfg.appversion || !cfg.appupdateurl) return;
+      if (!(window.Capacitor?window.Capacitor.isNativePlatform():false)) return; if (!cfg || !cfg.appversion || !cfg.appupdateurl) return;
       if (!isNewerVersion(cfg.appversion, CURRENT_APP_VERSION)) return;
       var modal = document.getElementById('in-app-update-modal');
       var verEl = document.getElementById('in-app-update-ver');
