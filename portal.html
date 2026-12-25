@@ -6475,7 +6475,80 @@ var settingsClassesCache = [];
       '.ejj-opt-label{font-size:12.5px;display:flex;align-items:center;gap:5px;}' +
       '.ejj-opt-label input{width:12px;height:12px;}' +
       '</style></head><body>' + clone.outerHTML +
-      '<script>window.onload=function(){setTimeout(function(){window.print();},250);};</script></body></html>'
+      '<script>window.onload=function(){setTimeout(function(){window.print();},250);};</script>
+<script id="ejj-sp-tab-persist">
+  (function () {
+    var TAB_KEY = 'ejj_sp_active_tab';
+    var VALID_TABS = ['overview', 'fees', 'exams', 'results', 'notices', 'routine', 'profile', 'payments'];
+
+    function saveTab(t) {
+      try {
+        if (t && VALID_TABS.indexOf(t) !== -1) {
+          localStorage.setItem(TAB_KEY, t);
+          sessionStorage.setItem(TAB_KEY, t);
+        }
+      } catch (e) {}
+    }
+
+    function readTab() {
+      try {
+        var t = localStorage.getItem(TAB_KEY) || sessionStorage.getItem(TAB_KEY) || 'overview';
+        return VALID_TABS.indexOf(t) !== -1 ? t : 'overview';
+      } catch (e) {
+        return 'overview';
+      }
+    }
+
+    function wrapSwitch() {
+      if (typeof window.switchSpTab === 'function' && !window.switchSpTab.__ejjWrapped) {
+        var orig = window.switchSpTab;
+        var wrapped = function (tab) {
+          saveTab(tab);
+          return orig.apply(this, arguments);
+        };
+        wrapped.__ejjWrapped = true;
+        window.switchSpTab = wrapped;
+      }
+    }
+
+    function restoreSavedTab() {
+      wrapSwitch();
+      var saved = readTab();
+      if (saved && saved !== 'overview' && typeof window.switchSpTab === 'function') {
+        var panel = document.getElementById('sp-panel-' + saved);
+        if (panel) {
+          window.switchSpTab(saved);
+        }
+      }
+    }
+
+    // Wrap switchSpTab immediately & after DOM load
+    wrapSwitch();
+    document.addEventListener('DOMContentLoaded', function () {
+      wrapSwitch();
+      setTimeout(restoreSavedTab, 50);
+      setTimeout(restoreSavedTab, 350);
+    });
+
+    // Clear saved tab when user signs out
+    if (typeof window.logoutPortal === 'function' && !window.logoutPortal.__ejjTabClear) {
+      var origLogout = window.logoutPortal;
+      var wrappedLogout = function () {
+        try {
+          localStorage.removeItem(TAB_KEY);
+          sessionStorage.removeItem(TAB_KEY);
+        } catch (e) {}
+        return origLogout.apply(this, arguments);
+      };
+      wrappedLogout.__ejjTabClear = true;
+      window.logoutPortal = wrappedLogout;
+    }
+
+    window.ejjRestoreSpTab = restoreSavedTab;
+  })();
+</script>
+
+</body></html>'
     );
     w.document.close();
   }
