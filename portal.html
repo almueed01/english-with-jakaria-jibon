@@ -1514,7 +1514,48 @@
             '<td class="p-3 text-slate-500">' + r.date + '</td></tr>';
         }).join('') + '</tbody></table>';
   }
-</script></div>
+</script>
+
+<!-- EJJ V4 MASTER UPGRADE: Promotion Live Search & Compact Scrollable Table -->
+<script id="ejj-promo-v4-js">
+(function () {
+  function enhancePromotion() {
+    var root = document.getElementById('tab-promotion') || document.querySelector('[id*="promotion"]');
+    if (!root) return;
+    root.querySelectorAll('table').forEach(function (tbl, idx) {
+      var wrap = tbl.parentElement;
+      if (wrap && !wrap.dataset.ejjPromoDone) {
+        wrap.dataset.ejjPromoDone = '1';
+        wrap.style.maxHeight = '420px';
+        wrap.style.overflowY = 'auto';
+        wrap.style.borderRadius = '12px';
+        var ths = tbl.querySelectorAll('thead th');
+        ths.forEach(function (th) { th.style.position = 'sticky'; th.style.top = '0'; th.style.background = '#f8fafc'; th.style.zIndex = '2'; });
+
+        var bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;align-items:center;';
+        var inp = document.createElement('input');
+        inp.type = 'search';
+        inp.placeholder = idx === 0 ? 'Search student by Name, ID (2027001), Phone or Class...' : 'Search promotion history...';
+        inp.style.cssText = 'flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;outline:none;';
+        inp.oninput = function () {
+          var q = inp.value.trim().toLowerCase();
+          tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+            tr.style.display = (!q || (tr.textContent || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+          });
+        };
+        bar.appendChild(inp);
+        wrap.parentElement.insertBefore(bar, wrap);
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(enhancePromotion, 300);
+    setTimeout(enhancePromotion, 1200);
+  });
+})();
+</script>
+</div>
         <div data-tab="students" class="admin-tab-panel hidden"><div id="tab-students" class="admin-tab-panel hidden space-y-5">
   <!-- Search & Filters -->
   <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2265,7 +2306,45 @@
       .withSuccessHandler(function() { loadFeesTab(); })
       .deleteFeeRecord(receiptNo);
   }
-</script></div>
+</script>
+
+<!-- EJJ V4 MASTER UPGRADE: Fees Compact Scrollable Tables & Live Search -->
+<script id="ejj-fees-v4-js">
+(function () {
+  function enhanceFees() {
+    var root = document.getElementById('tab-fees') || document.querySelector('[id*="fees"]');
+    if (!root) return;
+    root.querySelectorAll('table').forEach(function (tbl) {
+      var wrap = tbl.parentElement;
+      if (wrap && !wrap.dataset.ejjFeeDone) {
+        wrap.dataset.ejjFeeDone = '1';
+        wrap.style.maxHeight = '380px';
+        wrap.style.overflowY = 'auto';
+        wrap.style.borderRadius = '12px';
+        tbl.querySelectorAll('thead th').forEach(function (th) {
+          th.style.position = 'sticky'; th.style.top = '0'; th.style.background = '#f8fafc'; th.style.zIndex = '2';
+        });
+        var inp = document.createElement('input');
+        inp.type = 'search';
+        inp.placeholder = 'Search receipt, student name, ID, month, or status...';
+        inp.style.cssText = 'width:100%;max-width:380px;padding:7px 12px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;outline:none;display:block;';
+        inp.oninput = function () {
+          var q = inp.value.trim().toLowerCase();
+          tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+            tr.style.display = (!q || (tr.textContent || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+          });
+        };
+        wrap.parentElement.insertBefore(inp, wrap);
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(enhanceFees, 350);
+    setTimeout(enhanceFees, 1300);
+  });
+})();
+</script>
+</div>
         <div data-tab="results" class="admin-tab-panel hidden"><div id="tab-results" class="admin-tab-panel hidden space-y-6">
   <!-- Bulk Marks Entry Card -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
@@ -4354,7 +4433,263 @@
 
   window.loadAdminExamCenter = loadAdminExamCenter;
   setTimeout(function () { if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') loadAdminExamCenter(); }, 150);
-</script></div>
+</script>
+
+<!-- EJJ V4 MASTER UPGRADE: OnlineExams Sub-Tabs, View Question Modal & Compact Tables -->
+<style id="ejj-oe-v4-style">
+  .ejj-oe-tabbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; background:#fff; padding:8px; border-radius:14px; border:1px solid #e2e8f0; }
+  .ejj-oe-tbtn { padding:8px 14px; border-radius:10px; font-size:12px; font-weight:700; color:#475569; background:transparent; border:1px solid transparent; cursor:pointer; transition:all .15s; }
+  .ejj-oe-tbtn:hover { background:#f1f5f9; color:#1e293b; }
+  .ejj-oe-tbtn.active { background:#312e81; color:#fff; box-shadow:0 2px 6px rgba(49,46,129,.22); }
+  .ejj-oe-hidden { display:none !important; }
+  .ejj-scroll-wrap { max-height:420px; overflow-y:auto; border:1px solid #f1f5f9; border-radius:12px; }
+  .ejj-scroll-wrap thead th { position:sticky; top:0; background:#f8fafc; z-index:2; }
+  .ejj-filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center; }
+  .ejj-filter-input { flex:1; min-width:190px; padding:7px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:12px; outline:none; }
+  .ejj-filter-input:focus { border-color:#4f46e5; box-shadow:0 0 0 2px rgba(79,70,229,.12); }
+</style>
+
+<div id="ejjAdminViewQModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-3.5 bg-indigo-950 text-white flex items-center justify-between gap-3">
+      <div>
+        <h3 id="ejjAvqTitle" class="text-sm sm:text-base font-bold">Question Paper Preview</h3>
+        <p id="ejjAvqMeta" class="text-xs text-indigo-200"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="ejjPrintAdminQuestionPaper()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">Print / PDF</button>
+        <button type="button" onclick="document.getElementById('ejjAdminViewQModal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold">&times;</button>
+      </div>
+    </div>
+    <div id="ejjAvqBody" class="p-6 overflow-y-auto flex-1 bg-slate-50"></div>
+  </div>
+</div>
+
+<script id="ejj-oe-v4-js">
+(function () {
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function findCardByHeading(root, keyword) {
+    var heads = root.querySelectorAll('h2, h3');
+    for (var i = 0; i < heads.length; i++) {
+      if ((heads[i].textContent || '').toLowerCase().indexOf(keyword.toLowerCase()) !== -1) {
+        var el = heads[i];
+        while (el && el.parentElement && el.parentElement !== root) {
+          el = el.parentElement;
+        }
+        if (el && el.parentElement === root) return el;
+      }
+    }
+    return null;
+  }
+
+  function initOnlineExamsTabs() {
+    var tabRoot = document.getElementById('tab-onlineexams') || document.getElementById('online-exams-root');
+    if (!tabRoot) {
+      var btn = document.getElementById('btnPublishExam');
+      if (btn) {
+        var p = btn;
+        while (p && p.parentElement && !p.parentElement.classList.contains('space-y-6') && p.parentElement.tagName !== 'MAIN') {
+          p = p.parentElement;
+        }
+        tabRoot = p ? p.parentElement : null;
+      }
+    }
+    if (!tabRoot || tabRoot.querySelector('.ejj-oe-tabbar')) return;
+
+    var cardCreate = findCardByHeading(tabRoot, 'Online Exam, Answer Key');
+    var cardBank = findCardByHeading(tabRoot, 'Question Bank');
+    if (cardBank === cardCreate) {
+      // Find the second card mentioning Archive / Question Bank
+      var kids = Array.prototype.slice.call(tabRoot.children);
+      for (var k = 0; k < kids.length; k++) {
+        if (kids[k] !== cardCreate && (kids[k].textContent || '').indexOf('Save to Question Bank') === -1 && (kids[k].textContent || '').toLowerCase().indexOf('archive') !== -1) {
+          cardBank = kids[k];
+          break;
+        }
+      }
+    }
+    var cardPub = findCardByHeading(tabRoot, 'Published Online Exams');
+    var cardSess = findCardByHeading(tabRoot, 'Session') || findCardByHeading(tabRoot, 'Submission');
+
+    // Collect remaining bottom cards (Sessions / Submissions)
+    var bottomCards = [];
+    Array.prototype.slice.call(tabRoot.children).forEach(function (ch) {
+      if (ch.id === 'exAnswerKeyModal' || ch.id === 'exBreakdownModal' || ch.id === 'ejjAdminViewQModal') return;
+      if (ch.tagName === 'SCRIPT' || ch.tagName === 'STYLE') return;
+      if (ch !== cardCreate && ch !== cardBank && ch !== cardPub) {
+        bottomCards.push(ch);
+      }
+    });
+
+    // Build clean 4-tab switcher
+    var bar = document.createElement('div');
+    bar.className = 'ejj-oe-tabbar';
+    var tabs = [
+      { key: 'create', label: '1. Create / Upload Exam' },
+      { key: 'bank', label: '2. Question Bank' },
+      { key: 'published', label: '3. Published Exams' },
+      { key: 'sessions', label: '4. Sessions & Submissions' },
+    ];
+
+    function activate(key) {
+      bar.querySelectorAll('.ejj-oe-tbtn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-k') === key);
+      });
+      if (cardCreate) cardCreate.classList.toggle('ejj-oe-hidden', key !== 'create');
+      if (cardBank) cardBank.classList.toggle('ejj-oe-hidden', key !== 'bank');
+      if (cardPub) cardPub.classList.toggle('ejj-oe-hidden', key !== 'published');
+      bottomCards.forEach(function (c) { c.classList.toggle('ejj-oe-hidden', key !== 'sessions'); });
+      try { sessionStorage.setItem('ejj_oe_subtab', key); } catch (e) {}
+    }
+
+    tabs.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ejj-oe-tbtn';
+      b.setAttribute('data-k', t.key);
+      b.textContent = t.label;
+      b.onclick = function () { activate(t.key); };
+      bar.appendChild(b);
+    });
+
+    tabRoot.insertBefore(bar, tabRoot.firstChild);
+
+    // Add search filter + compact scroll wrap to Question Bank & Published Exams tables
+    [cardBank, cardPub].concat(bottomCards).forEach(function (card) {
+      if (!card) return;
+      card.querySelectorAll('table').forEach(function (tbl) {
+        if (tbl.parentElement && !tbl.parentElement.classList.contains('ejj-scroll-wrap')) {
+          tbl.parentElement.classList.add('ejj-scroll-wrap');
+        }
+        if (!card.querySelector('.ejj-filter-bar')) {
+          var fbar = document.createElement('div');
+          fbar.className = 'ejj-filter-bar';
+          var inp = document.createElement('input');
+          inp.type = 'search';
+          inp.placeholder = 'Search title, class, subject, or student...';
+          inp.className = 'ejj-filter-input';
+          inp.oninput = function () {
+            var q = inp.value.trim().toLowerCase();
+            tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+              tr.style.display = (!q || (tr.textContent || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+            });
+          };
+          fbar.appendChild(inp);
+          tbl.parentElement.parentElement.insertBefore(fbar, tbl.parentElement);
+        }
+      });
+    });
+
+    var saved = 'create';
+    try { saved = sessionStorage.getItem('ejj_oe_subtab') || 'create'; } catch (e) {}
+    activate(saved);
+  }
+
+  // Inject "View Question" buttons into Question Bank & Published Exams tables dynamically
+  function injectViewButtons() {
+    var root = document.getElementById('tab-onlineexams') || document;
+    root.querySelectorAll('button[onclick*="deletePublishedExam"]').forEach(function (delBtn) {
+      if (delBtn.parentElement && delBtn.parentElement.querySelector('.ejj-view-q-btn')) return;
+      var m = (delBtn.getAttribute('onclick') || '').match(/deletePublishedExam\(['"]([^'"]+)['"]\)/);
+      if (!m) return;
+      var vb = document.createElement('button');
+      vb.type = 'button';
+      vb.className = 'ejj-view-q-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold mr-1';
+      vb.textContent = 'View Question';
+      vb.onclick = function () { window.ejjOpenAdminQuestionPreview('exam', m[1]); };
+      delBtn.parentElement.insertBefore(vb, delBtn.parentElement.firstChild);
+    });
+
+    root.querySelectorAll('button[onclick*="publishBankItem"]').forEach(function (pubBtn) {
+      if (pubBtn.parentElement && pubBtn.parentElement.querySelector('.ejj-view-q-btn')) return;
+      var m = (pubBtn.getAttribute('onclick') || '').match(/publishBankItem\(['"]([^'"]+)['"]\)/);
+      if (!m) return;
+      var vb = document.createElement('button');
+      vb.type = 'button';
+      vb.className = 'ejj-view-q-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold mr-1';
+      vb.textContent = 'View';
+      vb.onclick = function () { window.ejjOpenAdminQuestionPreview('bank', m[1]); };
+      pubBtn.parentElement.insertBefore(vb, pubBtn);
+    });
+  }
+
+  window.ejjOpenAdminQuestionPreview = function (kind, id) {
+    var st = window.examCenterState || {};
+    var list = kind === 'bank' ? (st.questionBank || []) : (st.exams || []);
+    var item = list.find(function (x) { return String(x.id || x.exam_id || x.bank_id) === String(id); });
+    if (!item) return alert('Question data not found. Click Refresh and try again.');
+
+    var title = item.title || 'Question Paper';
+    var cls = item.class || item.className || 'All Classes';
+    var sub = item.subject || 'General';
+    var dur = item.duration || item.duration_min || 30;
+    var qs = Array.isArray(item.questions) ? item.questions : (Array.isArray(item.questions_json) ? item.questions_json : []);
+    var marks = item.totalMarks || item.total_marks || qs.length || 0;
+    var instr = item.instructions || '';
+    var pdfUrl = item.pdfUrl || item.pdf_url || '';
+
+    document.getElementById('ejjAvqTitle').textContent = title + ' — Question Preview';
+    document.getElementById('ejjAvqMeta').textContent = cls + ' • ' + sub + ' • ' + dur + ' min • ' + qs.length + ' Question(s)';
+
+    var html = '<div id="ejjAdminPaperPrintArea" style="background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;font-family:Georgia,serif;color:#0f172a;">' +
+      '<div style="text-align:center;border-bottom:2px double #0f172a;padding-bottom:12px;margin-bottom:16px;">' +
+        '<div style="font-size:18px;font-weight:800;letter-spacing:.4px;">English with Jakaria Jibon</div>' +
+        '<div style="font-size:14px;font-weight:700;margin-top:3px;">' + esc(title) + '</div>' +
+        '<div style="font-size:12px;color:#334155;margin-top:6px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">' +
+          '<span>Class: ' + esc(cls) + '</span>' +
+          '<span>Subject: ' + esc(sub) + '</span>' +
+          '<span>Time: ' + esc(dur) + ' mins</span>' +
+          (marks ? '<span>Full Marks: ' + esc(marks) + '</span>' : '') +
+        '</div>' +
+        (instr ? '<div style="margin-top:6px;font-size:11.5px;font-style:italic;color:#475569;">Instructions: ' + esc(instr) + '</div>' : '') +
+      '</div>';
+
+    if (qs.length > 0) {
+      html += qs.map(function (q, i) {
+        var qText = typeof q === 'string' ? q : (q.question || q.text || q.q || '');
+        var opts = (q && Array.isArray(q.options)) ? q.options : [];
+        var optHtml = opts.length
+          ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:6px;padding-left:18px;font-size:12.5px;">' +
+              opts.map(function (o, oi) { return '<div>(' + String.fromCharCode(65 + oi) + ') ' + esc(o) + '</div>'; }).join('') +
+            '</div>'
+          : '';
+        return '<div style="margin-bottom:12px;font-size:13.5px;line-height:1.55;">' +
+          '<strong>' + (i + 1) + '.</strong> ' + esc(qText) + optHtml + '</div>';
+      }).join('');
+    } else if (pdfUrl) {
+      html += '<div style="text-align:center;"><iframe src="' + esc(pdfUrl) + '" style="width:100%;height:500px;border:1px solid #e2e8f0;border-radius:8px;"></iframe></div>';
+    } else {
+      html += '<div style="text-align:center;color:#64748b;padding:30px;font-family:sans-serif;font-size:13px;">No digital questions or PDF attached to this exam yet.</div>';
+    }
+    html += '</div>';
+
+    document.getElementById('ejjAvqBody').innerHTML = html;
+    document.getElementById('ejjAdminViewQModal').classList.remove('hidden');
+  };
+
+  window.ejjPrintAdminQuestionPaper = function () {
+    var area = document.getElementById('ejjAdminPaperPrintArea');
+    if (!area) return;
+    var w = window.open('', '_blank', 'width=850,height=950');
+    if (!w) return alert('Popup blocked! Allow popups to print/save PDF.');
+    w.document.write('<!doctype html><html><head><title>Question Paper</title><style>@page{size:A4;margin:14mm;}body{margin:0;font-family:Georgia,serif;color:#0f172a;}</style></head><body>' + area.outerHTML + '</body></html>');
+    w.document.close();
+    w.focus();
+    setTimeout(function () { w.print(); }, 250);
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(initOnlineExamsTabs, 200);
+    setTimeout(injectViewButtons, 600);
+    var obs = new MutationObserver(function () { injectViewButtons(); });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+</div>
         <div data-tab="staff" class="admin-tab-panel hidden"><div id="tab-staff" class="admin-tab-panel hidden space-y-6">
   <!-- Search & Add Bar -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -5402,7 +5737,89 @@ var settingsClassesCache = [];
       })
       .deleteSubjectItem(name);
   }
-</script></div>
+</script>
+
+<!-- EJJ V4 MASTER UPGRADE: Settings Clean 3-Tab Layout -->
+<style id="ejj-set-v4-style">
+  .ejj-set-tabbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; background:#fff; padding:8px; border-radius:14px; border:1px solid #e2e8f0; }
+  .ejj-set-tbtn { padding:8px 14px; border-radius:10px; font-size:12px; font-weight:700; color:#475569; background:transparent; cursor:pointer; transition:all .15s; }
+  .ejj-set-tbtn:hover { background:#f1f5f9; color:#1e293b; }
+  .ejj-set-tbtn.active { background:#312e81; color:#fff; }
+  .ejj-set-hidden { display:none !important; }
+</style>
+<script id="ejj-set-v4-js">
+(function () {
+  function initSettingsTabs() {
+    var root = document.getElementById('tab-settings');
+    if (!root || root.querySelector('.ejj-set-tabbar')) return;
+
+    // Locate main wrapper inside #tab-settings (often a single .space-y-6 container)
+    var container = root;
+    var kids = Array.prototype.slice.call(root.children).filter(function (el) {
+      return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE';
+    });
+    if (kids.length === 1 && kids[0].children.length >= 2) {
+      container = kids[0];
+      kids = Array.prototype.slice.call(container.children).filter(function (el) {
+        return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE';
+      });
+    }
+    if (kids.length < 2) return;
+
+    var groups = { brand: [], academic: [], comms: [] };
+    kids.forEach(function (el) {
+      var txt = (el.textContent || '').toLowerCase();
+      if (txt.indexOf('notice') !== -1 || txt.indexOf('routine') !== -1) {
+        groups.comms.push(el);
+      } else if (txt.indexOf('class') !== -1 && (txt.indexOf('subject') !== -1 || txt.indexOf('add class') !== -1)) {
+        groups.academic.push(el);
+      } else {
+        groups.brand.push(el);
+      }
+    });
+
+    if (!groups.academic.length && !groups.comms.length) return;
+
+    var bar = document.createElement('div');
+    bar.className = 'ejj-set-tabbar';
+    var defs = [
+      { k: 'brand', label: 'Institute, Branding & App' },
+      { k: 'academic', label: 'Classes & Subjects' },
+      { k: 'comms', label: 'Notices & Class Routine' },
+    ];
+
+    function show(k) {
+      bar.querySelectorAll('.ejj-set-tbtn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-k') === k);
+      });
+      Object.keys(groups).forEach(function (gk) {
+        groups[gk].forEach(function (el) {
+          el.classList.toggle('ejj-set-hidden', gk !== k);
+        });
+      });
+    }
+
+    defs.forEach(function (d) {
+      if (!groups[d.k].length) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ejj-set-tbtn';
+      b.setAttribute('data-k', d.k);
+      b.textContent = d.label;
+      b.onclick = function () { show(d.k); };
+      bar.appendChild(b);
+    });
+
+    container.insertBefore(bar, container.firstChild);
+    show('brand');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(initSettingsTabs, 250);
+  });
+})();
+</script>
+</div>
       </main>
     </div>
   </div>
