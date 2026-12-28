@@ -8233,7 +8233,7 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
   };
 
   window.ejjResendNoticePush = function (noticeId) {
-    if (!confirm('Send a reminder phone push notification for this notice?')) return;
+    var stP = document.getElementById('ejj-nt-status'); if (stP) { stP.style.color = '#475569'; stP.textContent = 'Sending reminder push...'; }
     window.google.script.run
       .withSuccessHandler(function (res) {
         var c = (res && res.push && typeof res.push.sent === 'number') ? res.push.sent : 0;
@@ -8424,12 +8424,59 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     }
   };
 
-  window.ejjDeleteAdminNotice = function (noticeId) {
-    if (!noticeId || !confirm('Delete this notice?')) return;
+  window.ejjDeleteAdminNotice = function (noticeId, btnEl) {
+    var id = String(noticeId || '').trim();
+    var stEl = document.getElementById('ejj-nt-status');
+    if (!id) {
+      if (stEl) { stEl.style.color = '#b91c1c'; stEl.textContent = 'Delete failed: Missing Notice ID.'; }
+      return;
+    }
+    if (btnEl && btnEl.getAttribute('data-confirmed') !== '1') {
+      btnEl.setAttribute('data-confirmed', '1');
+      btnEl.textContent = 'Confirm?';
+      btnEl.style.background = '#dc2626';
+      btnEl.style.color = '#ffffff';
+      setTimeout(function () {
+        if (btnEl && btnEl.getAttribute('data-confirmed') === '1') {
+          btnEl.setAttribute('data-confirmed', '0');
+          btnEl.textContent = 'Delete';
+          btnEl.style.background = '#fee2e2';
+          btnEl.style.color = '#b91c1c';
+        }
+      }, 4500);
+      return;
+    }
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Deleting...'; }
+    if (stEl) { stEl.style.color = '#475569'; stEl.textContent = 'Deleting notice...'; }
+
+    if (!window.google || !window.google.script || !window.google.script.run) {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Delete'; }
+      if (stEl) { stEl.style.color = '#b91c1c'; stEl.textContent = 'Backend bridge not ready. Refresh page.'; }
+      return;
+    }
+
     window.google.script.run
-      .withSuccessHandler(function () { window.ejjLoadAdminNotices(); })
-      .withFailureHandler(function (err) { alert('Delete failed: ' + (err && err.message ? err.message : err)); })
-      .deleteNotice(noticeId);
+      .withSuccessHandler(function () {
+        ejjNoticesCache = ejjNoticesCache.filter(function (x) {
+          return String(x.notice_id || x.noticeId || x.id || '') !== id;
+        });
+        window.ejjRenderFilteredNotices();
+        if (stEl) { stEl.style.color = '#065f46'; stEl.textContent = 'Notice deleted successfully.'; }
+        window.ejjLoadAdminNotices();
+      })
+      .withFailureHandler(function (err) {
+        var msg = (err && err.message) ? err.message : String(err);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.setAttribute('data-confirmed', '0');
+          btnEl.textContent = 'Delete';
+          btnEl.style.background = '#fee2e2';
+          btnEl.style.color = '#b91c1c';
+        }
+        if (stEl) { stEl.style.color = '#b91c1c'; stEl.textContent = 'Delete failed: ' + msg; }
+        alert('Delete failed: ' + msg);
+      })
+      .deleteNotice(id);
   };
 
   // Safe event delegation for notice action buttons (zero quote-escaping risk)
@@ -8441,7 +8488,7 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     if (act === 'push') window.ejjResendNoticePush(id);
     else if (act === 'copy') window.ejjCopyNoticeText(id);
     else if (act === 'edit') window.ejjEditAdminNotice(id);
-    else if (act === 'delete') window.ejjDeleteAdminNotice(id);
+    else if (act === 'delete') window.ejjDeleteAdminNotice(id, btn);
   });
 
   // Auto-load notices when switching to Notices & Push tab
