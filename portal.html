@@ -8316,10 +8316,24 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
       if (l) l.innerHTML = '<div style="font-size:12px;color:#b91c1c;">Backend bridge not ready yet. Please refresh the page.</div>';
       return;
     }
+
+    function applyStudentsList(rawList) {
+      ejjStudentsCache = (rawList || [])
+        .filter(function (s) { return String(s.status || 'Active').toLowerCase() !== 'inactive'; })
+        .map(function (s) {
+          return {
+            admissionNo: String(s.admissionNo || s.admission_no || s.studentId || s.id || '').trim(),
+            name: String(s.name || s.studentName || s.fullName || s.student_name || '').trim(),
+            className: String(s.className || s.class || '').trim()
+          };
+        })
+        .filter(function (s) { return Boolean(s.admissionNo); });
+      window.ejjFilterStudentOptions();
+    }
+
     window.google.script.run
       .withSuccessHandler(function (res) {
         ejjNoticesCache = (res && res.notices) || [];
-        ejjStudentsCache = (res && Array.isArray(res.students)) ? res.students : [];
         var clSel = document.getElementById('ejj-nt-class');
         if (clSel && res && Array.isArray(res.classes)) {
           var prevVal = clSel.value || '';
@@ -8327,7 +8341,25 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
             res.classes.map(function (c) { return '<option value="' + ntEsc(c) + '">' + ntEsc(c) + '</option>'; }).join('');
           if (prevVal) clSel.value = prevVal;
         }
-        window.ejjFilterStudentOptions();
+        if (res && Array.isArray(res.students) && res.students.length > 0) {
+          applyStudentsList(res.students);
+        } else {
+          // Automatic fallback if deployed Edge Function is older than v8
+          window.google.script.run
+            .withSuccessHandler(function (stuRes) {
+              var arr = (stuRes && Array.isArray(stuRes.students)) ? stuRes.students : [];
+              applyStudentsList(arr);
+              if (clSel && stuRes && Array.isArray(stuRes.classes) && clSel.options.length <= 1) {
+                clSel.innerHTML = '<option value="">-- Choose a Class --</option>' +
+                  stuRes.classes.map(function (c) { return '<option value="' + ntEsc(c) + '">' + ntEsc(c) + '</option>'; }).join('');
+              }
+            })
+            .withFailureHandler(function () {
+              ejjStudentsCache = [];
+              window.ejjFilterStudentOptions();
+            })
+            .getStudentsInitData();
+        }
         window.ejjRenderFilteredNotices();
       })
       .withFailureHandler(function (err) {
@@ -8343,8 +8375,8 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     var fileEl = document.getElementById('ejj-nt-file');
     var title = (titleEl && titleEl.value || '').trim();
     var body = (msgEl && msgEl.value || '').trim();
-    if (!title) return alert('Please enter a Notice Title.');
-    if (!body && !(fileEl && fileEl.files && fileEl.files[0])) return alert('Please enter a Notice Message or attach a file.');
+    if (!title) { var se1 = document.getElementById('ejj-nt-status'); if (se1) { se1.style.color = '#b91c1c'; se1.textContent = 'Please enter a Notice Title.'; } if (titleEl) titleEl.focus(); return; }
+    if (!body && !(fileEl && fileEl.files && fileEl.files[0])) { var se2 = document.getElementById('ejj-nt-status'); if (se2) { se2.style.color = '#b91c1c'; se2.textContent = 'Please enter a Notice Message or attach a file.'; } if (msgEl) msgEl.focus(); return; }
 
     var targetType = (document.getElementById('ejj-nt-target-type') && document.getElementById('ejj-nt-target-type').value) || 'all';
     var targetClass = 'All';
@@ -8353,11 +8385,11 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 
     if (targetType === 'class') {
       targetClass = (document.getElementById('ejj-nt-class') && document.getElementById('ejj-nt-class').value || '').trim();
-      if (!targetClass) return alert('Please select a target Class.');
+      if (!targetClass) { var se3 = document.getElementById('ejj-nt-status'); if (se3) { se3.style.color = '#b91c1c'; se3.textContent = 'Please select a target Class.'; } var ce3 = document.getElementById('ejj-nt-class'); if (ce3) ce3.focus(); return; }
     } else if (targetType === 'student') {
       var stSel = document.getElementById('ejj-nt-student');
       targetAdmissionNo = (stSel && stSel.value || '').trim();
-      if (!targetAdmissionNo) return alert('Please select a target Student.');
+      if (!targetAdmissionNo) { var se4 = document.getElementById('ejj-nt-status'); if (se4) { se4.style.color = '#b91c1c'; se4.textContent = 'Please select a target Student first.'; } if (stSel) stSel.focus(); return; }
       var opt = stSel.options[stSel.selectedIndex];
       targetStudentName = (opt && opt.getAttribute('data-name')) || '';
     }
