@@ -1,0 +1,25 @@
+{
+  "name": "English with Jakaria Jibon",
+  "short_name": "Jakaria Jibon",
+  "description": "Official Student & Admin Portal for English with Jakaria Jibon Coaching Center.",
+  "start_url": "./portal.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#064e3b",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -28,6 +28,8 @@
   <link rel="apple-touch-icon" href="https://almueed01.github.io/english-with-jakaria-jibon/logo.png">
   <meta property="og:site_name" content="English with Jakaria Jibon">
   <meta property="og:image" content="https://almueed01.github.io/english-with-jakaria-jibon/logo.png">
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#065f46" />
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
   <header class="bg-emerald-900 text-white">
@@ -83,5 +85,58 @@
   <footer class="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
     &copy; 2026 English with Jakaria Jibon. All rights reserved.
   </footer>
+
+<!-- EJJ_PWA_INSTALL_START -->
+<script>
+(function () {
+  var deferredPrompt = null;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+
+  function findApkButton() {
+    var els = document.querySelectorAll('a, button');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || '').toLowerCase();
+      if (t.indexOf('download android app') !== -1 || t.indexOf('.apk') !== -1) {
+        return els[i];
+      }
+    }
+    return null;
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var apkBtn = findApkButton();
+    if (!apkBtn || document.getElementById('ejj-direct-install-btn')) return;
+
+    var installBtn = document.createElement('button');
+    installBtn.id = 'ejj-direct-install-btn';
+    installBtn.type = 'button';
+    installBtn.className = apkBtn.className;
+    installBtn.style.cursor = 'pointer';
+    installBtn.style.border = 'none';
+    installBtn.textContent = 'Install App (Direct)';
+    installBtn.onclick = function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        installBtn.textContent = 'App Installed ✓';
+        installBtn.disabled = true;
+      });
+    };
+
+    apkBtn.parentNode.insertBefore(installBtn, apkBtn);
+    apkBtn.textContent = 'Download .APK';
+    apkBtn.style.background = 'rgba(255,255,255,0.14)';
+    apkBtn.style.color = '#ffffff';
+    apkBtn.style.border = '1px solid rgba(255,255,255,0.35)';
+  });
+})();
+</script>
+<!-- EJJ_PWA_INSTALL_END -->
+
 </body>
 </html>

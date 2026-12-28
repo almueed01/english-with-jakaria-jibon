@@ -7585,6 +7585,124 @@ var settingsClassesCache = [];
 </script>
 <!-- EJJ_SP_COUNTDOWN_END -->
 
+<!-- EJJ_PUSH_CLIENT_START -->
+<style id="ejj-push-toast-css">
+  #ejj-push-toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 99999; width: min(92vw, 420px);
+    background: #064e3b; color: #ffffff; border: 1px solid #10b981;
+    border-radius: 14px; padding: 12px 14px;
+    box-shadow: 0 12px 30px rgba(6, 78, 59, .35);
+    display: none; align-items: flex-start; gap: 10px;
+    font-family: Segoe UI, Noto Sans Bengali, Arial, sans-serif;
+  }
+  #ejj-push-toast.show { display: flex; }
+  #ejj-push-toast-title { font-size: 13px; font-weight: 800; line-height: 1.3; }
+  #ejj-push-toast-body { font-size: 12px; color: #d1fae5; margin-top: 2px; line-height: 1.35; }
+  #ejj-push-toast-close {
+    margin-left: auto; background: transparent; border: none; color: #a7f3d0;
+    font-size: 16px; cursor: pointer; padding: 0 4px; line-height: 1;
+  }
+</style>
+<div id="ejj-push-toast" role="alert">
+  <div style="font-size:18px;line-height:1;">🔔</div>
+  <div style="flex:1;min-width:0;cursor:pointer;" onclick="ejjHandlePushToastClick()">
+    <div id="ejj-push-toast-title"></div>
+    <div id="ejj-push-toast-body"></div>
+  </div>
+  <button id="ejj-push-toast-close" type="button" onclick="document.getElementById('ejj-push-toast').classList.remove('show')">&times;</button>
+</div>
+<script id="ejj-push-client-v1">
+(function () {
+  var lastToastTab = 'notices';
+  var pushInitialized = false;
+  var savedToken = '';
+
+  function openTargetTab(tab) {
+    try {
+      if (tab === 'exams' && typeof switchSpTab === 'function') switchSpTab('exams');
+      else if (tab === 'notices' && typeof switchSpTab === 'function') switchSpTab('notices');
+      else if (typeof switchSpTab === 'function') switchSpTab('overview');
+    } catch (e) {}
+  }
+
+  window.ejjHandlePushToastClick = function () {
+    document.getElementById('ejj-push-toast').classList.remove('show');
+    openTargetTab(lastToastTab);
+  };
+
+  function showPushToast(title, body, tab) {
+    lastToastTab = tab || 'notices';
+    var box = document.getElementById('ejj-push-toast');
+    if (!box) return;
+    document.getElementById('ejj-push-toast-title').textContent = title || 'New Update';
+    document.getElementById('ejj-push-toast-body').textContent = body || '';
+    box.classList.add('show');
+    setTimeout(function () { box.classList.remove('show'); }, 6500);
+  }
+
+  function sendTokenToBackend(token) {
+    if (!token) return;
+    savedToken = token;
+    var p = (typeof spData !== 'undefined' && spData && spData.profile) ? spData.profile : null;
+    if (!p || !window.google || !window.google.script || !window.google.script.run) return;
+    try {
+      window.google.script.run
+        .withSuccessHandler(function () {})
+        .withFailureHandler(function () {})
+        .registerDeviceToken({
+          token: token,
+          className: p.className || '',
+          platform: 'android'
+        });
+    } catch (e) {}
+  }
+
+  function initCapacitorPush() {
+    if (pushInitialized) return;
+    var cap = window.Capacitor;
+    var Push = cap && cap.Plugins && cap.Plugins.PushNotifications;
+    if (!Push) return;
+    pushInitialized = true;
+
+    try {
+      Push.addListener('registration', function (tok) {
+        if (tok && tok.value) sendTokenToBackend(tok.value);
+      });
+      Push.addListener('registrationError', function (err) {
+        console.warn('Push registration error:', err);
+      });
+      Push.addListener('pushNotificationReceived', function (notif) {
+        var data = (notif && notif.data) || {};
+        showPushToast(notif.title || data.title || 'New Notification', notif.body || data.body || '', data.tab || 'notices');
+        if (typeof refreshStudentPortal === 'function') refreshStudentPortal();
+      });
+      Push.addListener('pushNotificationActionPerformed', function (action) {
+        var data = (action && action.notification && action.notification.data) || {};
+        setTimeout(function () { openTargetTab(data.tab || 'notices'); }, 400);
+      });
+      Push.requestPermissions().then(function (perm) {
+        if (perm && perm.receive === 'granted') {
+          Push.register();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // Re-send token once student profile finishes loading
+  var syncTimer = setInterval(function () {
+    if (typeof spData !== 'undefined' && spData && spData.profile) {
+      initCapacitorPush();
+      if (savedToken) {
+        sendTokenToBackend(savedToken);
+        clearInterval(syncTimer);
+      }
+    }
+  }, 2500);
+})();
+</script>
+<!-- EJJ_PUSH_CLIENT_END -->
+
   </div>
 <script>
 window.APP_BRANDING={};
