@@ -5079,6 +5079,7 @@
     .ejj-np-item.pinned{box-shadow:0 0 0 1px #6366f1;}
     .ejj-np-act{padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;border:none;cursor:pointer;background:#f1f5f9;color:#334155;}
     .ejj-np-act:hover{background:#e2e8f0;}
+    .ejj-target-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;}
   </style>
 
   <!-- Composer Card -->
@@ -5086,7 +5087,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
       <div>
         <h3 id="ejj-np-form-heading" style="margin:0 0 3px;font-size:17px;font-weight:800;color:#0f172a;">&#128226; Publish Notice &amp; Send Push Notification</h3>
-        <p style="margin:0;font-size:12.5px;color:#64748b;">Attach PDF/Image, add links, target a specific class, pin urgent alerts, and push straight to students' phones.</p>
+        <p style="margin:0;font-size:12.5px;color:#64748b;">Target All Students, a Specific Class, or a Specific Student. Attach PDF/Image, add links, pin urgent alerts, and push straight to phones.</p>
       </div>
       <div style="display:flex;gap:8px;">
         <button id="ejj-np-cancel-edit" type="button" onclick="ejjResetNoticeForm()" style="display:none;padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Cancel Edit</button>
@@ -5132,13 +5133,37 @@
         <textarea id="ejj-nt-message" rows="4" class="ejj-np-inp" placeholder="Write the full notice message here (Bangla or English)..."></textarea>
       </div>
 
-      <div class="ejj-np-grid2">
-        <div>
-          <label class="ejj-np-lbl">Target Audience (Class)</label>
-          <select id="ejj-nt-class" class="ejj-np-inp">
-            <option value="All">All Students</option>
-          </select>
+      <!-- Upgraded Target Audience Box (All / Specific Class / Specific Student) -->
+      <div class="ejj-target-box">
+        <div class="ejj-np-grid2" style="align-items:end;">
+          <div>
+            <label class="ejj-np-lbl">Target Audience *</label>
+            <select id="ejj-nt-target-type" class="ejj-np-inp" onchange="ejjToggleTargetMode()">
+              <option value="all">All Students (All Classes)</option>
+              <option value="class">Specific Class</option>
+              <option value="student">Specific Student (Personal)</option>
+            </select>
+          </div>
+          <div id="ejj-nt-class-wrap" style="display:none;">
+            <label class="ejj-np-lbl">Select Class *</label>
+            <select id="ejj-nt-class" class="ejj-np-inp">
+              <option value="">-- Choose a Class --</option>
+            </select>
+          </div>
+          <div id="ejj-nt-student-search-wrap" style="display:none;">
+            <label class="ejj-np-lbl">Search Student (Name / ID / Class)</label>
+            <input id="ejj-nt-student-search" type="search" oninput="ejjFilterStudentOptions()" class="ejj-np-inp" placeholder="Type name, ID, or class..." />
+          </div>
+          <div id="ejj-nt-student-wrap" style="display:none;">
+            <label class="ejj-np-lbl">Select Student *</label>
+            <select id="ejj-nt-student" class="ejj-np-inp">
+              <option value="">-- Choose a Student --</option>
+            </select>
+          </div>
         </div>
+      </div>
+
+      <div class="ejj-np-grid2">
         <div>
           <label class="ejj-np-lbl">Expiry Date (Optional)</label>
           <input id="ejj-nt-expiry" type="date" class="ejj-np-inp" />
@@ -5205,6 +5230,7 @@
   </div>
 </div>
 <!-- EJJ_ADMIN_NOTICES_TOPLEVEL_END -->
+        
         
         <div data-tab="staff" class="admin-tab-panel hidden"><div id="tab-staff" class="admin-tab-panel hidden space-y-6">
   <!-- Search & Add Bar -->
@@ -7850,7 +7876,7 @@ var settingsClassesCache = [];
 <!-- EJJ_PUSH_CLIENT_END -->
 
 <!-- EJJ_SP_NOTICES_PRO_START -->
-<script id="ejj-sp-notices-pro-v1">
+<script id="ejj-sp-notices-pro-v2">
 (function () {
   function escS(s) {
     if (typeof spEsc === 'function') return spEsc(s);
@@ -7859,12 +7885,31 @@ var settingsClassesCache = [];
 
   function parseMeta(raw) {
     var s = String(raw || '');
-    var meta = { category: 'General', priority: 'Normal', targetClass: 'All', pinned: false, expiryDate: '', linkUrl: '', linkLabel: '', attachmentUrl: '', attachmentName: '', attachmentType: '' };
+    var meta = {
+      category: 'General',
+      priority: 'Normal',
+      targetType: 'all',
+      targetClass: 'All',
+      targetAdmissionNo: '',
+      targetStudentName: '',
+      pinned: false,
+      expiryDate: '',
+      linkUrl: '',
+      linkLabel: '',
+      attachmentUrl: '',
+      attachmentName: '',
+      attachmentType: ''
+    };
     var body = s;
     var m = s.match(/^<!--EJJ_META:([\s\S]*?)-->\n?([\s\S]*)$/);
     if (m) {
       try { meta = Object.assign(meta, JSON.parse(m[1])); } catch (e) {}
       body = m[2] || '';
+    }
+    if (!meta.targetType) {
+      if (meta.targetAdmissionNo) meta.targetType = 'student';
+      else if (meta.targetClass && String(meta.targetClass).toLowerCase() !== 'all' && String(meta.targetClass).toLowerCase() !== 'all classes') meta.targetType = 'class';
+      else meta.targetType = 'all';
     }
     return { meta: meta, body: body };
   }
@@ -7885,7 +7930,9 @@ var settingsClassesCache = [];
     var data = (typeof spData !== 'undefined' && spData) ? spData : {};
     var routine = data.routine || [];
     var rawNotices = data.notices || [];
-    var myClass = String((data.profile && data.profile.className) || '').trim().toLowerCase();
+    var prof = data.profile || data.student || {};
+    var myClass = String(prof.className || prof.class || '').trim().toLowerCase();
+    var myAdm = String(prof.admissionNo || prof.admission_no || '').trim().toLowerCase();
     var todayIso = new Date().toISOString().slice(0, 10);
 
     if (rtEl) {
@@ -7900,10 +7947,14 @@ var settingsClassesCache = [];
     var items = rawNotices.map(function (n) {
       return { n: n, p: parseMeta(n.message || n.body) };
     }).filter(function (it) {
-      var tc = String(it.p.meta.targetClass || 'All').trim().toLowerCase();
-      var classOk = tc === 'all' || tc === 'all classes' || !myClass || tc === myClass;
-      var notExpired = !it.p.meta.expiryDate || it.p.meta.expiryDate >= todayIso;
-      return classOk && notExpired;
+      var m = it.p.meta;
+      var notExpired = !m.expiryDate || m.expiryDate >= todayIso;
+      if (!notExpired) return false;
+      if (m.targetType === 'student' || m.targetAdmissionNo) {
+        return Boolean(myAdm) && String(m.targetAdmissionNo || '').trim().toLowerCase() === myAdm;
+      }
+      var tc = String(m.targetClass || 'All').trim().toLowerCase();
+      return tc === 'all' || tc === 'all classes' || !myClass || tc === myClass;
     }).sort(function (a, b) {
       if (a.p.meta.pinned && !b.p.meta.pinned) return -1;
       if (!a.p.meta.pinned && b.p.meta.pinned) return 1;
@@ -7917,11 +7968,14 @@ var settingsClassesCache = [];
 
     ntEl.innerHTML = items.map(function (it) {
       var n = it.n, m = it.p.meta, body = it.p.body;
+      var isPersonal = m.targetType === 'student' || Boolean(m.targetAdmissionNo);
       var borderStyle = m.priority === 'Urgent'
         ? 'border:1px solid #fecaca;border-left:4px solid #dc2626;background:#fef2f2;'
         : (m.priority === 'Important'
           ? 'border:1px solid #fde68a;border-left:4px solid #d97706;background:#fffbeb;'
-          : 'border:1px solid #e2e8f0;background:#f8fafc;');
+          : (isPersonal
+            ? 'border:1px solid #d8b4fe;border-left:4px solid #7e22ce;background:#faf5ff;'
+            : 'border:1px solid #e2e8f0;background:#f8fafc;'));
 
       var attHtml = '';
       if (m.attachmentUrl) {
@@ -7941,6 +7995,7 @@ var settingsClassesCache = [];
       return '<div style="padding:12px 14px;border-radius:12px;margin-bottom:8px;' + borderStyle + '">' +
         '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:5px;">' +
           (m.pinned ? '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#312e81;color:#fff;">&#128204; Pinned</span>' : '') +
+          (isPersonal ? '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#7e22ce;color:#fff;">Personal</span>' : '') +
           '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;' + catStyle(m.category) + '">' + escS(m.category) + '</span>' +
           (m.priority === 'Urgent' ? '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#dc2626;color:#fff;">URGENT</span>' : '') +
           '<span style="font-size:10.5px;color:#64748b;margin-left:auto;">' + escS(n.date || '') + '</span>' +
@@ -8001,6 +8056,7 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 <script>
 (function () {
   var ejjNoticesCache = [];
+  var ejjStudentsCache = [];
 
   function ntEsc(s) {
     return String(s == null ? '' : s)
@@ -8009,12 +8065,31 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 
   function parseNoticeMeta(raw) {
     var s = String(raw || '');
-    var meta = { category: 'General', priority: 'Normal', targetClass: 'All', pinned: false, expiryDate: '', linkUrl: '', linkLabel: '', attachmentUrl: '', attachmentName: '', attachmentType: '' };
+    var meta = {
+      category: 'General',
+      priority: 'Normal',
+      targetType: 'all',
+      targetClass: 'All',
+      targetAdmissionNo: '',
+      targetStudentName: '',
+      pinned: false,
+      expiryDate: '',
+      linkUrl: '',
+      linkLabel: '',
+      attachmentUrl: '',
+      attachmentName: '',
+      attachmentType: ''
+    };
     var body = s;
     var m = s.match(/^<!--EJJ_META:([\s\S]*?)-->\n?([\s\S]*)$/);
     if (m) {
       try { meta = Object.assign(meta, JSON.parse(m[1])); } catch (e) {}
       body = m[2] || '';
+    }
+    if (!meta.targetType) {
+      if (meta.targetAdmissionNo) meta.targetType = 'student';
+      else if (meta.targetClass && String(meta.targetClass).toLowerCase() !== 'all' && String(meta.targetClass).toLowerCase() !== 'all classes') meta.targetType = 'class';
+      else meta.targetType = 'all';
     }
     return { meta: meta, body: body };
   }
@@ -8028,6 +8103,47 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     if (cat === 'Event') return 'background:#fae8ff;color:#86198f;';
     return 'background:#f1f5f9;color:#334155;';
   }
+
+  function targetBadgeHtml(m) {
+    if (m.targetType === 'student' || m.targetAdmissionNo) {
+      var label = m.targetStudentName ? (m.targetStudentName + ' (' + m.targetAdmissionNo + ')') : m.targetAdmissionNo;
+      return '<span class="ejj-np-chip" style="background:#f3e8ff;color:#6b21a8;">Student: ' + ntEsc(label) + '</span>';
+    }
+    if (m.targetType === 'class' || (m.targetClass && String(m.targetClass).toLowerCase() !== 'all' && String(m.targetClass).toLowerCase() !== 'all classes')) {
+      return '<span class="ejj-np-chip" style="background:#e0e7ff;color:#3730a3;">Class: ' + ntEsc(m.targetClass) + '</span>';
+    }
+    return '<span class="ejj-np-chip" style="background:#f1f5f9;color:#475569;">All Students</span>';
+  }
+
+  window.ejjToggleTargetMode = function () {
+    var tt = (document.getElementById('ejj-nt-target-type') && document.getElementById('ejj-nt-target-type').value) || 'all';
+    var cw = document.getElementById('ejj-nt-class-wrap');
+    var ssw = document.getElementById('ejj-nt-student-search-wrap');
+    var sw = document.getElementById('ejj-nt-student-wrap');
+    if (cw) cw.style.display = (tt === 'class') ? 'block' : 'none';
+    if (ssw) ssw.style.display = (tt === 'student') ? 'block' : 'none';
+    if (sw) sw.style.display = (tt === 'student') ? 'block' : 'none';
+  };
+
+  window.ejjFilterStudentOptions = function (preserveVal) {
+    var sel = document.getElementById('ejj-nt-student');
+    if (!sel) return;
+    var q = (document.getElementById('ejj-nt-student-search') && document.getElementById('ejj-nt-student-search').value || '').toLowerCase().trim();
+    var targetVal = preserveVal !== undefined ? String(preserveVal) : (sel.value || '');
+    var list = ejjStudentsCache.filter(function (s) {
+      if (!q) return true;
+      return String(s.name || '').toLowerCase().indexOf(q) > -1 ||
+        String(s.admissionNo || '').toLowerCase().indexOf(q) > -1 ||
+        String(s.className || '').toLowerCase().indexOf(q) > -1;
+    });
+    var html = '<option value="">-- Choose a Student (' + list.length + ') --</option>' +
+      list.map(function (s) {
+        var lbl = (s.name || 'Student') + ' — ' + s.admissionNo + (s.className ? ' (' + s.className + ')' : '');
+        return '<option value="' + ntEsc(s.admissionNo) + '" data-name="' + ntEsc(s.name || '') + '">' + ntEsc(lbl) + '</option>';
+      }).join('');
+    sel.innerHTML = html;
+    if (targetVal) sel.value = targetVal;
+  };
 
   window.ejjPreviewNoticeFile = function () {
     var inp = document.getElementById('ejj-nt-file');
@@ -8048,14 +8164,17 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
   };
 
   window.ejjResetNoticeForm = function () {
-    ['ejj-nt-edit-id','ejj-nt-existing-att-url','ejj-nt-existing-att-name','ejj-nt-existing-att-type','ejj-nt-title','ejj-nt-message','ejj-nt-expiry','ejj-nt-link-url','ejj-nt-link-label'].forEach(function (id) {
+    ['ejj-nt-edit-id','ejj-nt-existing-att-url','ejj-nt-existing-att-name','ejj-nt-existing-att-type','ejj-nt-title','ejj-nt-message','ejj-nt-expiry','ejj-nt-link-url','ejj-nt-link-label','ejj-nt-student-search'].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.value = '';
     });
     var fEl = document.getElementById('ejj-nt-file'); if (fEl) fEl.value = '';
     var pEl = document.getElementById('ejj-nt-file-preview'); if (pEl) pEl.innerHTML = '';
     var cEl = document.getElementById('ejj-nt-category'); if (cEl) cEl.value = 'General';
     var prEl = document.getElementById('ejj-nt-priority'); if (prEl) prEl.value = 'Normal';
-    var clEl = document.getElementById('ejj-nt-class'); if (clEl) clEl.value = 'All';
+    var ttEl = document.getElementById('ejj-nt-target-type'); if (ttEl) ttEl.value = 'all';
+    var clEl = document.getElementById('ejj-nt-class'); if (clEl) clEl.value = '';
+    window.ejjFilterStudentOptions('');
+    window.ejjToggleTargetMode();
     var pinEl = document.getElementById('ejj-nt-pinned'); if (pinEl) pinEl.checked = false;
     var pushEl = document.getElementById('ejj-nt-send-push'); if (pushEl) pushEl.checked = true;
     var h = document.getElementById('ejj-np-form-heading'); if (h) h.innerHTML = '&#128226; Publish Notice &amp; Send Push Notification';
@@ -8075,7 +8194,15 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     document.getElementById('ejj-nt-message').value = p.body || '';
     document.getElementById('ejj-nt-category').value = p.meta.category || 'General';
     document.getElementById('ejj-nt-priority').value = p.meta.priority || 'Normal';
-    document.getElementById('ejj-nt-class').value = p.meta.targetClass || 'All';
+    var tt = p.meta.targetType || 'all';
+    document.getElementById('ejj-nt-target-type').value = tt;
+    window.ejjToggleTargetMode();
+    if (tt === 'class') {
+      document.getElementById('ejj-nt-class').value = p.meta.targetClass || '';
+    } else if (tt === 'student') {
+      document.getElementById('ejj-nt-student-search').value = '';
+      window.ejjFilterStudentOptions(p.meta.targetAdmissionNo || '');
+    }
     document.getElementById('ejj-nt-expiry').value = p.meta.expiryDate || '';
     document.getElementById('ejj-nt-link-url').value = p.meta.linkUrl || '';
     document.getElementById('ejj-nt-link-label').value = p.meta.linkLabel || '';
@@ -8110,7 +8237,8 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     window.google.script.run
       .withSuccessHandler(function (res) {
         var c = (res && res.push && typeof res.push.sent === 'number') ? res.push.sent : 0;
-        alert('Reminder push sent to ' + c + ' device(s)!');
+        var sk = (res && res.push && res.push.skipped) ? (' (' + res.push.skipped + ')') : '';
+        alert('Reminder push sent to ' + c + ' device(s)!' + sk);
       })
       .withFailureHandler(function (err) { alert('Push failed: ' + (err && err.message ? err.message : err)); })
       .resendNoticePush({ noticeId: noticeId });
@@ -8126,7 +8254,11 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     var parsed = ejjNoticesCache.map(function (n) {
       return { n: n, p: parseNoticeMeta(n.message) };
     }).filter(function (item) {
-      var mQ = !q || String(item.n.title || '').toLowerCase().indexOf(q) > -1 || item.p.body.toLowerCase().indexOf(q) > -1;
+      var mQ = !q ||
+        String(item.n.title || '').toLowerCase().indexOf(q) > -1 ||
+        item.p.body.toLowerCase().indexOf(q) > -1 ||
+        String(item.p.meta.targetStudentName || '').toLowerCase().indexOf(q) > -1 ||
+        String(item.p.meta.targetAdmissionNo || '').toLowerCase().indexOf(q) > -1;
       var mC = fc === 'All' || item.p.meta.category === fc;
       return mQ && mC;
     }).sort(function (a, b) {
@@ -8137,7 +8269,7 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 
     if (countEl) countEl.textContent = String(parsed.length);
     if (!parsed.length) {
-      listEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:12px 0;">No matching notices found.</div>';
+      listEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:12px 0;">No notices found yet.</div>';
       return;
     }
 
@@ -8159,15 +8291,15 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
           '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">' +
             (m.pinned ? '<span class="ejj-np-chip" style="background:#312e81;color:#fff;">&#128204; Pinned</span>' : '') +
             '<span class="ejj-np-chip" style="' + catColor(m.category) + '">' + ntEsc(m.category) + '</span>' +
-            '<span class="ejj-np-chip" style="background:#f1f5f9;color:#475569;">Target: ' + ntEsc(m.targetClass || 'All') + '</span>' +
+            targetBadgeHtml(m) +
             (m.priority !== 'Normal' ? '<span class="ejj-np-chip" style="background:' + (m.priority === 'Urgent' ? '#dc2626' : '#d97706') + ';color:#fff;">' + ntEsc(m.priority) + '</span>' : '') +
             (m.expiryDate ? '<span class="ejj-np-chip" style="background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;">Exp: ' + ntEsc(m.expiryDate) + '</span>' : '') +
           '</div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-            '<button type="button" class="ejj-np-act" onclick="ejjResendNoticePush('' + ntEsc(id) + '')">Push Again</button>' +
-            '<button type="button" class="ejj-np-act" onclick="ejjCopyNoticeText('' + ntEsc(id) + '')">Copy</button>' +
-            '<button type="button" class="ejj-np-act" onclick="ejjEditAdminNotice('' + ntEsc(id) + '')">Edit</button>' +
-            '<button type="button" class="ejj-np-act" style="background:#fee2e2;color:#b91c1c;" onclick="ejjDeleteAdminNotice('' + ntEsc(id) + '')">Delete</button>' +
+            '<button type="button" class="ejj-np-act" data-act="push" data-id="' + ntEsc(id) + '">Push Again</button>' +
+            '<button type="button" class="ejj-np-act" data-act="copy" data-id="' + ntEsc(id) + '">Copy</button>' +
+            '<button type="button" class="ejj-np-act" data-act="edit" data-id="' + ntEsc(id) + '">Edit</button>' +
+            '<button type="button" class="ejj-np-act" style="background:#fee2e2;color:#b91c1c;" data-act="delete" data-id="' + ntEsc(id) + '">Delete</button>' +
           '</div>' +
         '</div>' +
         '<div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:8px;">' + ntEsc(n.title || 'Untitled Notice') + '</div>' +
@@ -8179,17 +8311,23 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
   };
 
   window.ejjLoadAdminNotices = function () {
-    if (!window.google || !window.google.script || !window.google.script.run) return;
+    if (!window.google || !window.google.script || !window.google.script.run) {
+      var l = document.getElementById('ejj-notice-list');
+      if (l) l.innerHTML = '<div style="font-size:12px;color:#b91c1c;">Backend bridge not ready yet. Please refresh the page.</div>';
+      return;
+    }
     window.google.script.run
       .withSuccessHandler(function (res) {
         ejjNoticesCache = (res && res.notices) || [];
+        ejjStudentsCache = (res && Array.isArray(res.students)) ? res.students : [];
         var clSel = document.getElementById('ejj-nt-class');
         if (clSel && res && Array.isArray(res.classes)) {
-          var prevVal = clSel.value || 'All';
-          clSel.innerHTML = '<option value="All">All Students</option>' +
+          var prevVal = clSel.value || '';
+          clSel.innerHTML = '<option value="">-- Choose a Class --</option>' +
             res.classes.map(function (c) { return '<option value="' + ntEsc(c) + '">' + ntEsc(c) + '</option>'; }).join('');
-          clSel.value = prevVal;
+          if (prevVal) clSel.value = prevVal;
         }
+        window.ejjFilterStudentOptions();
         window.ejjRenderFilteredNotices();
       })
       .withFailureHandler(function (err) {
@@ -8200,15 +8338,34 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
   };
 
   window.ejjSaveAdminNotice = function () {
-    var title = (document.getElementById('ejj-nt-title').value || '').trim();
-    var body = (document.getElementById('ejj-nt-message').value || '').trim();
+    var titleEl = document.getElementById('ejj-nt-title');
+    var msgEl = document.getElementById('ejj-nt-message');
+    var fileEl = document.getElementById('ejj-nt-file');
+    var title = (titleEl && titleEl.value || '').trim();
+    var body = (msgEl && msgEl.value || '').trim();
     if (!title) return alert('Please enter a Notice Title.');
-    if (!body && !(document.getElementById('ejj-nt-file').files[0])) return alert('Please enter a Notice Message or attach a file.');
+    if (!body && !(fileEl && fileEl.files && fileEl.files[0])) return alert('Please enter a Notice Message or attach a file.');
+
+    var targetType = (document.getElementById('ejj-nt-target-type') && document.getElementById('ejj-nt-target-type').value) || 'all';
+    var targetClass = 'All';
+    var targetAdmissionNo = '';
+    var targetStudentName = '';
+
+    if (targetType === 'class') {
+      targetClass = (document.getElementById('ejj-nt-class') && document.getElementById('ejj-nt-class').value || '').trim();
+      if (!targetClass) return alert('Please select a target Class.');
+    } else if (targetType === 'student') {
+      var stSel = document.getElementById('ejj-nt-student');
+      targetAdmissionNo = (stSel && stSel.value || '').trim();
+      if (!targetAdmissionNo) return alert('Please select a target Student.');
+      var opt = stSel.options[stSel.selectedIndex];
+      targetStudentName = (opt && opt.getAttribute('data-name')) || '';
+    }
 
     var btn = document.getElementById('ejj-nt-send-btn');
     var stEl = document.getElementById('ejj-nt-status');
     btn.disabled = true;
-    btn.textContent = 'Uploading & Sending...';
+    btn.textContent = 'Sending...';
     stEl.textContent = '';
 
     var payload = {
@@ -8218,7 +8375,10 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
       message: body,
       category: document.getElementById('ejj-nt-category').value || 'General',
       priority: document.getElementById('ejj-nt-priority').value || 'Normal',
-      targetClass: document.getElementById('ejj-nt-class').value || 'All',
+      targetType: targetType,
+      targetClass: targetClass,
+      targetAdmissionNo: targetAdmissionNo,
+      targetStudentName: targetStudentName,
       expiryDate: document.getElementById('ejj-nt-expiry').value || '',
       linkUrl: (document.getElementById('ejj-nt-link-url').value || '').trim(),
       linkLabel: (document.getElementById('ejj-nt-link-label').value || '').trim(),
@@ -8235,8 +8395,9 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
           btn.disabled = false;
           window.ejjResetNoticeForm();
           var sentCount = (res && res.push && typeof res.push.sent === 'number') ? res.push.sent : 0;
+          var skipped = (res && res.push && res.push.skipped) ? (' • ' + res.push.skipped) : '';
           stEl.style.color = '#065f46';
-          stEl.textContent = payload.sendPush ? ('Saved! Push sent to ' + sentCount + ' device(s).') : 'Notice updated (silent).';
+          stEl.textContent = payload.sendPush ? ('Saved! Push sent to ' + sentCount + ' device(s).' + skipped) : 'Notice saved (no push sent).';
           window.ejjLoadAdminNotices();
         })
         .withFailureHandler(function (err) {
@@ -8248,7 +8409,7 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
         .saveNotice(payload);
     }
 
-    var file = document.getElementById('ejj-nt-file').files[0];
+    var file = fileEl && fileEl.files && fileEl.files[0];
     if (file) {
       var reader = new FileReader();
       reader.onload = function (ev) {
@@ -8270,6 +8431,35 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
       .withFailureHandler(function (err) { alert('Delete failed: ' + (err && err.message ? err.message : err)); })
       .deleteNotice(noticeId);
   };
+
+  // Safe event delegation for notice action buttons (zero quote-escaping risk)
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('#ejj-notice-list button[data-act]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var id = btn.getAttribute('data-id') || '';
+    if (act === 'push') window.ejjResendNoticePush(id);
+    else if (act === 'copy') window.ejjCopyNoticeText(id);
+    else if (act === 'edit') window.ejjEditAdminNotice(id);
+    else if (act === 'delete') window.ejjDeleteAdminNotice(id);
+  });
+
+  // Auto-load notices when switching to Notices & Push tab
+  if (typeof window.switchAdminTab === 'function' && !window.switchAdminTab._ejjNoticesWrapped) {
+    var origSwitch = window.switchAdminTab;
+    window.switchAdminTab = function (tabId) {
+      var res = origSwitch.apply(this, arguments);
+      if (tabId === 'notices') window.ejjLoadAdminNotices();
+      return res;
+    };
+    window.switchAdminTab._ejjNoticesWrapped = true;
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-tab="notices"], [onclick*="notices"]') : null;
+    if (t && t.id !== 'tab-notices') {
+      setTimeout(function () { if (typeof window.ejjLoadAdminNotices === 'function') window.ejjLoadAdminNotices(); }, 80);
+    }
+  });
 })();
 </script>
 <!-- EJJ_ADMIN_NOTICES_SCRIPT_END -->
