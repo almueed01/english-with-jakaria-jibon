@@ -6225,7 +6225,7 @@ var settingsClassesCache = [];
   }
   .ejj-nt-del:hover { background: #fecaca; }
 </style>
-<div id="tab-notices" class="admin-tab-panel hidden space-y-5">
+<div id="tab-notices" data-tab="notices" class="admin-tab-panel hidden space-y-5">
   <div id="ejj-notice-panel">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div>
@@ -6335,7 +6335,7 @@ var settingsClassesCache = [];
   // Ensure #tab-notices sits directly inside the main panels container beside #tab-settings
   function placeTabNotices() {
     var ntTab = document.getElementById('tab-notices');
-    var stTab = document.getElementById('tab-settings');
+    var stTab = document.querySelector('.admin-tab-panel[data-tab="settings"]') || document.getElementById('tab-settings');
     if (ntTab && stTab && stTab.parentNode && ntTab.parentNode !== stTab.parentNode) {
       stTab.parentNode.insertBefore(ntTab, stTab);
     }
