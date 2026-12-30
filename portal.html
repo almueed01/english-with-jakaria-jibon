@@ -5154,16 +5154,24 @@
   }
 
   function findBankMountCard() {
-    var cards = document.querySelectorAll('#tab-onlineexams > div, [data-tab="onlineexams"] > div, main div');
-    for (var i = 0; i < cards.length; i++) {
-      var el = cards[i];
-      if (el.id === 'ejj-qbank-pro-root') continue;
-      var txt = (el.textContent || '');
+    var examTab = document.querySelector('#tab-onlineexams, [data-tab="onlineexams"]');
+    if (!examTab) return null;
+    var els = examTab.querySelectorAll('div, section');
+    var best = null;
+    var bestLen = Infinity;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.id === 'ejj-qbank-pro-root' || el.closest('#ejj-qbank-pro-root')) continue;
+      if (el.classList && el.classList.contains('admin-tab-panel')) continue;
+      var txt = el.textContent || '';
       if (txt.indexOf('Saved Question Bank') !== -1 && el.querySelector('table')) {
-        return el;
+        if (txt.length < bestLen) {
+          bestLen = txt.length;
+          best = el;
+        }
       }
     }
-    return null;
+    return best;
   }
 
   function injectStylesOnce() {
@@ -5458,7 +5466,13 @@
   }
 
   function mountUI() {
-    if (document.getElementById('ejj-qbank-pro-root')) return;
+    var existingRoot = document.getElementById('ejj-qbank-pro-root');
+    if (existingRoot) {
+      var hostCheck = findBankMountCard();
+      if (hostCheck && hostCheck.contains(existingRoot)) return;
+      if (hostCheck) { hostCheck.insertBefore(existingRoot, hostCheck.firstChild); return; }
+      return;
+    }
     var card = findBankMountCard();
     if (!card || !card.parentNode) return;
     injectStylesOnce();
@@ -5506,7 +5520,7 @@
       '</div>' +
       '<div id="ejj-qbp-list"></div>';
 
-    card.parentNode.insertBefore(root, card);
+    card.insertBefore(root, card.firstChild);
     renderTopicPills();
     updateBuilderBtn();
 
