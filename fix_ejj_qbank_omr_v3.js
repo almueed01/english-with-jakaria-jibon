@@ -296,19 +296,46 @@ const qbankBlock = String.raw`
         }
       }
 
-      // Check for Roman option line inside MCQ (e.g. "i. wash block ii. playground...")
-      if (curSec && curSec.secType === 'mcq' && curSub && curSub.options.length === 0 && !/^\(i\)\s+[A-Z]/.test(ln) && /^(?:\(?i\)?|i[\.\)])\s+/i.test(ln)) {
-        var exLine = extractInlineOptions(ln);
-        if (exLine.options.length >= 2) {
-          curSub.options = exLine.options;
-          continue;
+      // Check for Roman option line inside MCQ (e.g. "i. opt1 (ii) opt2..." OR single option line "(ii) ...")
+      if (curSec && curSec.secType === 'mcq' && curSub && curSub.options.length < 4 && /^(?:\(?(?:iv|iii|ii|i)\)|(?:iv|iii|ii|i)[\.\)])\s+/i.test(ln)) {
+        var isNewSubI = /^\(i\)\s+[A-Z]/.test(ln) && curSub.label === 'h' && curSub.options.length >= 2;
+        if (!isNewSubI) {
+          var exLine = extractInlineOptions(ln);
+          if (exLine.options.length >= 2) {
+            curSub.options = curSub.options.concat(exLine.options).slice(0, 4);
+            continue;
+          }
+          // Single-line option like "i. wash block..."
+          if (curSub.options.length === 0 && /^(?:\(?i\)|i[\.\)])\s+/i.test(ln)) {
+            curSub.options.push(ln);
+            continue;
+          }
+          if (/^(?:\(?(?:iv|iii|ii)\)|(?:iv|iii|ii)[\.\)])\s+/i.test(ln)) {
+            var optRe2 = /(?:^|\s)(?:\((iv|iii|ii|i)\)|(iv|iii|ii|i)[\.\)])\s+/gi;
+            var h2 = [], m2;
+            while ((m2 = optRe2.exec(ln)) !== null) {
+              h2.push({ start: m2.index, end: m2.index + m2[0].length, lbl: (m2[1] || m2[2]).toLowerCase() });
+            }
+            if (h2.length >= 2) {
+              h2.forEach(function (hh, idx2) {
+                var ns = (idx2 + 1 < h2.length) ? h2[idx2 + 1].start : ln.length;
+                curSub.options.push(hh.lbl + '. ' + ln.slice(hh.end, ns).trim());
+              });
+              curSub.options = curSub.options.slice(0, 4);
+            } else {
+              curSub.options.push(ln);
+            }
+            continue;
+          }
         }
-        curSub.options.push(ln);
-        continue;
       }
 
-      // Detect sub-item start: (a) ..., a. ..., a) ...
+      // Detect sub-item start: (a) ..., a. ..., a) ... (never match standalone "i. opt" when curSub has no options yet!)
       var subMatch = ln.match(/^[\(\[]?([a-z])[\)\]\.]\s+(.+)$/);
+      if (subMatch && curSec && curSec.secType === 'mcq' && subMatch[1].toLowerCase() === 'i' && curSub && curSub.options.length === 0) {
+        curSub.lines.push(ln);
+        continue;
+      }
       if (subMatch) {
         flushSub();
         curSub = {
@@ -506,7 +533,7 @@ const qbankBlock = String.raw`
       } else {
         itemsHtml = qs.map(function (item, qi) {
           var uid = bid + '__' + qi;
-          var selIdx = selectedQs.findIndex(function (s) { return s.uid === uid; });
+          var selIdx = selectedQs.findIndex(function (s) { return s.uid === uid || String(s.uid || '').indexOf(uid + '__s') === 0; });
           var hasSubs = item && Array.isArray(item.subItems) && item.subItems.length > 0;
           var mk = (item && item.marks) ? item.marks : (item && (item.type === 'MCQ' || item.type === 'mcq') ? 1 : 5);
 
@@ -539,7 +566,7 @@ const qbankBlock = String.raw`
                 '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
                   '<button type="button" class="ejj-qbp-btn" data-qact="selallsec" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:#eef2ff;color:#3730a3;">Check All</button>' +
                   '<button type="button" class="ejj-qbp-btn" data-qact="clrsec" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:#f1f5f9;color:#475569;">Clear</button>' +
-                  '<button type="button" class="ejj-qbp-btn" data-qact="toggle" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:' + (selIdx > -1 ? '#065f46' : '#ecfdf5') + ';color:' + (selIdx > -1 ? '#fff' : '#065f46') + ';">' + (selIdx > -1 ? '&#10003; Added' : '+ Add Section') + '</button>' +
+                  '<button type="button" class="ejj-qbp-btn" data-qact="toggle" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:' + (selIdx > -1 ? '#065f46' : '#ecfdf5') + ';color:' + (selIdx > -1 ? '#fff' : '#065f46') + ';">' + (selIdx > -1 ? '&#10003; Added (Remove)' : '+ Add Section') + '</button>' +
                 '</div>' +
               '</div>' +
               wbHtml +
@@ -1141,9 +1168,9 @@ const qbankBlock = String.raw`
       } else if (act === 'toggle') {
         var qi = Number(actBtn.getAttribute('data-qi'));
         var uid = bid + '__' + qi;
-        var exIdx = selectedQs.findIndex(function (s) { return s.uid === uid; });
-        if (exIdx > -1) {
-          selectedQs.splice(exIdx, 1);
+        var hadAny = selectedQs.some(function (s) { return s.uid === uid || String(s.uid || '').indexOf(uid + '__s') === 0; });
+        if (hadAny) {
+          selectedQs = selectedQs.filter(function (s) { return s.uid !== uid && String(s.uid || '').indexOf(uid + '__s') !== 0; });
         } else {
           var row = bankCache.find(function (r) { return String(r.bank_id || r.bankId) === bid; });
           if (row && Array.isArray(row.questions_json) && row.questions_json[qi]) {
