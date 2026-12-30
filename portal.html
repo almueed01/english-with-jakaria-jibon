@@ -5062,7 +5062,7 @@
 <!-- EJJ_ADMIN_SCHEDULE_END -->
 
 <!-- EJJ_QBANK_PRO_START -->
-<script id="ejj-qbank-pro-v2">
+<script id="ejj-qbank-pro-v3">
 (function () {
   var TOPICS = [
     'All Topics',
@@ -5091,9 +5091,9 @@
   var bankCache = [];
   var classesCache = [];
   var activeTopic = 'All Topics';
-  var selectedQs = []; // [{ uid, sourceTitle, topic, type, sectionTitle, wordBox, passage, question, options, answer, marks, subItems }]
-  var checkedSubMap = {}; // { 'bid__si__subi': true }
-  var expandedBankMap = {}; // { bid: true }
+  var selectedQs = [];
+  var checkedSubMap = {};
+  var expandedBankMap = {};
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -5114,6 +5114,65 @@
     return 'Full Exam / Other';
   }
 
+  // Normalize single-line Word pastes into structured lines
+  function normalizeWordText(raw) {
+    var t = String(raw || '').replace(/\r/g, '');
+    // Replace bullet/marker before Extra/More Questions with newline
+    t = t.replace(/\s*[■●•◆▶\*]*\s*(Extra\s+Questions?|More\s+Questions?)\s*/gi, '\n$1\n');
+    // Put newline before section headers if pasted inline
+    t = t.replace(/\s+(\d+\.\s*(?:\(?\s*Or\s*\)?[\.\:\-]?\s*)?(?:Choose|Fill|Write\s+True|True\s*\/?\s*False|Answer\s+the|Match|Rearrange|Make\s+sentences|Read\s+the|Complete|Change))/gi, '\n$1');
+    // Put newline before sub-question markers (a), (b), ... (z) when preceded by space/punctuation
+    t = t.replace(/([\.?!\)\]\d\w])\s+\(([a-z])\)\s+(?=[A-Z0-9"'])/g, '$1\n($2) ');
+    // Also handle start-of-string/after-marks like "1×5=5 (a) Porshi"
+    t = t.replace(/(\d\s*[×x\*]\s*\d+\s*=\s*\d+)\s*\(([a-z])\)\s+/gi, '$1\n($2) ');
+    return t;
+  }
+
+  // Split inline Roman/Letter options: "stem i. opt1 (ii) opt2 iii. opt3 (iv) opt4"
+  function extractInlineOptions(stemAndOpts) {
+    var s = String(stemAndOpts || '').trim();
+    // Match i. / (i) / i) option sequences
+    var romanRe = /(?:^|\s)(?:\(i\)|i[\.\)])\s+/i;
+    var rm = romanRe.exec(s);
+    if (rm) {
+      var stem = s.slice(0, rm.index).trim();
+      var optBlob = s.slice(rm.index).trim();
+      var optRe = /(?:^|\s)(?:\((iv|iii|ii|i)\)|(iv|iii|ii|i)[\.\)])\s+/gi;
+      var hits = [];
+      var hm;
+      while ((hm = optRe.exec(optBlob)) !== null) {
+        hits.push({ start: hm.index, end: hm.index + hm[0].length, lbl: (hm[1] || hm[2]).toLowerCase() });
+      }
+      if (hits.length >= 2) {
+        var normOpts = hits.slice(0, 4).map(function (h, idx) {
+          var nextStart = (idx + 1 < hits.length) ? hits[idx + 1].start : optBlob.length;
+          var clean = optBlob.slice(h.end, nextStart).trim();
+          return h.lbl + '. ' + clean;
+        });
+        return { stem: stem, options: normOpts };
+      }
+    }
+    // Match A) ... B) ... C) ... D) ... inline
+    var letterRe = /(?:^|\s)(?:\(?A\)?|A[\.\)])\s+/;
+    var lm = letterRe.exec(s);
+    if (lm && /\s(?:\(?B\)?|B[\.\)])\s+/.test(s)) {
+      var lStem = s.slice(0, lm.index).trim();
+      var lBlob = s.slice(lm.index).trim();
+      var lParts = lBlob.split(/\s*(?=(?:\(?[A-D]\)|[A-D][\.\)])\s+)/)
+        .map(function (p) { return p.trim(); })
+        .filter(Boolean);
+      if (lParts.length >= 2) {
+        var normL = lParts.slice(0, 4).map(function (p, idx) {
+          var lbs = ['A', 'B', 'C', 'D'];
+          var clean = p.replace(/^(?:\(?[A-D]\)|[A-D][\.\)])\s*/, '').trim();
+          return (lbs[idx] || String(idx + 1)) + ') ' + clean;
+        });
+        return { stem: lStem, options: normL };
+      }
+    }
+    return { stem: s, options: [] };
+  }
+
   function parseBulkMcq(rawText, defaultMarks) {
     var blocks = String(rawText || '').trim().split(/\n\s*\n+/).filter(Boolean);
     var out = [];
@@ -5124,14 +5183,27 @@
       lines.forEach(function (ln) {
         var am = ln.match(/^(?:ans(?:wer)?|উত্তর)\s*[:=-]\s*(.+)$/i);
         if (am) { ans = am[1].trim(); return; }
-        var om = ln.match(/^[\(\[]?([A-Da-dক-ঘ])[\)\]\.\-]\s*(.+)$/);
-        if (om && opts.length < 4) { opts.push(om[1].toUpperCase() + ') ' + om[2].trim()); return; }
+        var om = ln.match(/^[\(\[]?([A-Da-dক-ঘ]|iv|iii|ii|i)[\)\]\.\-]\s*(.+)$/i);
+        if (om && opts.length < 4 && qLines.length > 0) {
+          opts.push(om[1] + ') ' + om[2].trim());
+          return;
+        }
         qLines.push(ln);
       });
-      if (qLines.length) {
+      var rawQ = qLines.join('\n').trim();
+      if (!opts.length) {
+        var inl = extractInlineOptions(rawQ);
+        if (inl.options.length >= 2) {
+          rawQ = inl.stem;
+          opts = inl.options;
+        }
+      }
+      if (rawQ) {
+        var isMcq = opts.length >= 2;
         out.push({
-          type: 'mcq',
-          question: qLines.join('\n'),
+          type: isMcq ? 'MCQ' : 'Written',
+          text: rawQ,
+          question: rawQ,
           options: opts,
           answer: ans,
           marks: defaultMarks
@@ -5152,7 +5224,8 @@
         qBody = blk.slice(0, am.index).trim();
       }
       return {
-        type: 'written',
+        type: 'Written',
+        text: qBody,
         question: qBody,
         options: [],
         answer: ans,
@@ -5161,20 +5234,17 @@
     });
   }
 
-  function stripSubPrefix(txt) {
-    return String(txt || '')
-      .replace(/^\s*[\(\[]?[a-zA-Z][\)\]\.]\s+/, '')
-      .replace(/^\s*(?:iv|iii|ii|i|vi|v|viii|vii|ix|x)[\)\.]\s+/i, '')
-      .trim();
+  function isSectionHeader(ln) {
+    return /^(?:Q(?:uestion)?\s*\d+[\.\:\-]|\d+\.\s*(?:\(?\s*Or\s*\)?[\.\:\-]?\s*)?(?:Choose|Fill|Write\s+True|True\s*\/?\s*False|Answer\s+the|Match|Rearrange|Make\s+sentences|Read\s+the|Complete|Change)|(?:Or|OR)[\.\:\-]?\s*(?:Fill|Choose|Write|Answer|Match))/i.test(ln);
   }
 
-  function isSectionHeader(ln) {
-    return /^(?:Q(?:uestion)?\s*\d+[\.\:\-]|\d+\.\s*(?:\(?\s*Or\s*\)?[\.\:\-]?\s*)?(?:Choose|Fill|Write\s+True|True\s*\/?\s*False|Answer\s+the|Match|Rearrange|Make\s+sentences|Read\s+the|Complete|Change|Extra|More)|(?:Or|OR)[\.\:\-]?\s*(?:Fill|Choose|Write|Answer|Match)|(?:More|Extra)\s+(?:Questions|MCQs?|Practice|Items))/i.test(ln);
+  function isExtraMarker(ln) {
+    return /^[■●•◆▶\*]*\s*(?:Extra|More)\s+(?:Questions?|MCQs?|Practice|Items?)\s*$/i.test(ln);
   }
 
   function detectSectionType(title) {
     var t = String(title || '').toLowerCase();
-    if (t.indexOf('choose') > -1 || t.indexOf('mcq') > -1 || t.indexOf('multiple choice') > -1 || t.indexOf('best answer') > -1) return 'mcq';
+    if (t.indexOf('choose') > -1 || t.indexOf('mcq') > -1 || t.indexOf('multiple choice') > -1 || t.indexOf('best answer') > -1 || t.indexOf('correct answer') > -1) return 'mcq';
     if (t.indexOf('true') > -1 && t.indexOf('false') > -1) return 'tf';
     if (t.indexOf('fill in') > -1 || t.indexOf('box') > -1 || t.indexOf('gaps') > -1) return 'fill';
     if (t.indexOf('answer the') > -1 || t.indexOf('short question') > -1) return 'short';
@@ -5182,7 +5252,8 @@
   }
 
   function parseModelQuestion(rawText, defaultMarks, wordBoxInput) {
-    var lines = String(rawText || '').replace(/\r/g, '').split('\n');
+    var normalized = normalizeWordText(rawText);
+    var lines = normalized.split('\n');
     var passageLines = [];
     var sections = [];
     var curSec = null;
@@ -5190,11 +5261,30 @@
     var sawSection = false;
     var autoBox = String(wordBoxInput || '').trim();
 
+    function finalizeSub(sub, sec) {
+      var full = sub.lines.join('\n').trim();
+      var opts = Array.isArray(sub.options) ? sub.options.slice() : [];
+      var stem = full;
+      if (sec.secType === 'mcq' && opts.length < 2) {
+        var ex = extractInlineOptions(full);
+        if (ex.options.length >= 2) {
+          stem = ex.stem;
+          opts = ex.options;
+        }
+      }
+      return {
+        label: sub.label,
+        text: stem,
+        options: opts,
+        answer: sub.answer || '',
+        marks: sec.secType === 'mcq' || sec.secType === 'tf' || sec.secType === 'fill' ? 1 : Number(sub.marks || 2)
+      };
+    }
+
     function flushSub() {
       if (curSub && curSec) {
-        curSub.text = curSub.lines.join('\n').trim();
-        delete curSub.lines;
-        if (curSub.text) curSec.subItems.push(curSub);
+        var fin = finalizeSub(curSub, curSec);
+        if (fin.text) curSec.subItems.push(fin);
       }
       curSub = null;
     }
@@ -5204,7 +5294,7 @@
       if (curSec) {
         if (!curSec.subItems.length && curSec.rawLines.length) {
           var body = curSec.rawLines.join('\n').trim();
-          if (body) curSec.subItems.push({ label: 'a', text: body, options: [], answer: '' });
+          if (body) curSec.subItems.push({ label: 'a', text: body, options: [], answer: '', marks: Number(defaultMarks || 5) });
         }
         delete curSec.rawLines;
         if (curSec.subItems.length || curSec.heading) sections.push(curSec);
@@ -5213,9 +5303,20 @@
     }
 
     for (var i = 0; i < lines.length; i++) {
-      var raw = lines[i];
-      var ln = raw.trim();
+      var ln = lines[i].trim();
       if (!ln) continue;
+
+      // Ignore visual marker lines like "Extra Questions" inside the SAME section (keep adding (f), (g)...!)
+      if (isExtraMarker(ln)) {
+        if (curSub && curSec) {
+          // If the next line starts with i. options (like Screenshot 2 where Extra Questions landed between (e) stem and its i. options), keep curSub open!
+          var nextLn = (lines[i + 1] || '').trim();
+          if (!/^(?:\(?i\)?|i[\.\)])\s+/i.test(nextLn)) {
+            flushSub();
+          }
+        }
+        continue;
+      }
 
       if (isSectionHeader(ln)) {
         flushSec();
@@ -5235,7 +5336,6 @@
         continue;
       }
 
-      // Detect Word Box row right after Fill in the blanks header (tabs, pipes, or many short words)
       if (curSec && curSec.secType === 'fill' && !curSec.wordBox && curSec.subItems.length === 0) {
         var boxPrefix = ln.match(/^(?:word\s*box|clues?|box)\s*[:=-]\s*(.+)$/i);
         if (boxPrefix) {
@@ -5248,31 +5348,27 @@
         }
       }
 
-      // Detect sub-item start: (a) ..., a. ..., a) ..., i. ..., ii. ...
-      var subMatch = ln.match(/^[\(\[]?([a-zA-Z]|iv|iii|ii|i|vi|v|viii|vii|ix|x)[\)\]\.]\s+(.+)$/);
+      // Check for Roman option line inside MCQ (e.g. "i. wash block ii. playground...")
+      if (curSec && curSec.secType === 'mcq' && curSub && curSub.options.length === 0 && !/^\(i\)\s+[A-Z]/.test(ln) && /^(?:\(?i\)?|i[\.\)])\s+/i.test(ln)) {
+        var exLine = extractInlineOptions(ln);
+        if (exLine.options.length >= 2) {
+          curSub.options = exLine.options;
+          continue;
+        }
+        curSub.options.push(ln);
+        continue;
+      }
+
+      // Detect sub-item start: (a) ..., a. ..., a) ...
+      var subMatch = ln.match(/^[\(\[]?([a-z])[\)\]\.]\s+(.+)$/);
       if (subMatch) {
-        var tok = subMatch[1];
-        // Avoid confusing MCQ option lines (A) ... B) ... when inside an MCQ sub-item with same text)
-        var isUpperMcqOpt = /^[A-D]$/.test(tok) && curSub && curSec && curSec.secType === 'mcq' && !/^(?:a|b|c|d)$/.test(curSub.label);
-        var isInlineOpts = /\b(?:i|ii|iii|iv)\.\s+/.test(ln) || /\([A-Da-d]\)/.test(ln);
-        if (isUpperMcqOpt) {
-          curSub.options.push(tok + ') ' + subMatch[2].trim());
-          continue;
-        }
-        if (curSec && curSec.secType === 'mcq' && /^(?:i|ii|iii|iv|v|vi)$/i.test(tok) && curSub && curSub.options.length < 4) {
-          curSub.options.push(tok.toLowerCase() + '. ' + subMatch[2].trim());
-          continue;
-        }
         flushSub();
         curSub = {
-          label: tok.toLowerCase(),
+          label: subMatch[1].toLowerCase(),
           lines: [subMatch[2].trim()],
           options: [],
           answer: ''
         };
-        if (isInlineOpts && curSec && curSec.secType === 'mcq') {
-          curSub.lines = [subMatch[2].trim()];
-        }
         continue;
       }
 
@@ -5283,7 +5379,6 @@
       }
 
       if (curSub) {
-        // Check if line holds options like (a) ... (b) ... or i. ... ii. ...
         curSub.lines.push(ln);
       } else if (curSec) {
         curSec.rawLines.push(ln);
@@ -5291,7 +5386,6 @@
     }
     flushSec();
 
-    // Attach optional manual Word Box to fill-in-the-blanks section
     if (autoBox) {
       var applied = false;
       sections.forEach(function (sec) {
@@ -5308,14 +5402,18 @@
         heading: 'Model Question Content',
         secType: 'model_section',
         wordBox: autoBox,
-        subItems: [{ label: 'a', text: passage, options: [], answer: '' }]
+        subItems: [{ label: 'a', text: passage, options: [], answer: '', marks: Number(defaultMarks || 5) }]
       });
       passage = '';
     }
 
     return sections.map(function (sec, idx) {
       var count = sec.subItems.length || 1;
-      var secMarks = Number(defaultMarks || 5);
+      var secMarks = sec.secType === 'mcq' ? count : Number(defaultMarks || 5);
+      var readableBody = sec.heading + (sec.wordBox ? ('\n[Word Box: ' + sec.wordBox + ']') : '') + '\n' +
+        sec.subItems.map(function (s, si) {
+          return '(' + (s.label || alphaLabel(si)) + ') ' + s.text + (s.options && s.options.length ? ('\n   ' + s.options.join('   ')) : '');
+        }).join('\n\n');
       return {
         type: 'model_section',
         secType: sec.secType,
@@ -5323,10 +5421,8 @@
         heading: sec.heading || ('Section ' + (idx + 1)),
         passage: idx === 0 ? passage : '',
         wordBox: sec.wordBox || '',
-        question: sec.heading + (sec.wordBox ? ('\n[Word Box: ' + sec.wordBox + ']') : '') + '\n' +
-          sec.subItems.map(function (s, si) {
-            return '(' + (s.label || alphaLabel(si)) + ') ' + s.text + (s.options && s.options.length ? ('\n   ' + s.options.join('   ')) : '');
-          }).join('\n'),
+        text: readableBody,
+        question: readableBody,
         subItems: sec.subItems.map(function (s, si) {
           return {
             label: s.label || alphaLabel(si),
@@ -5444,7 +5540,7 @@
 
     if (cntEl) cntEl.textContent = String(filtered.length);
     if (!filtered.length) {
-      listEl.innerHTML = '<div style="font-size:12.5px;color:#94a3b8;padding:12px 0;">No questions found. Click <b>+ Add / Bulk Paste</b> to add Model Questions (auto-split into sub-items), Grammar, Written, or MCQ questions.</div>';
+      listEl.innerHTML = '<div style="font-size:12.5px;color:#94a3b8;padding:12px 0;">No questions found. Click <b>+ Add / Bulk Paste</b> to add Model Questions, Grammar, Written, or MCQ questions.</div>';
       return;
     }
 
@@ -5453,18 +5549,18 @@
       var qs = Array.isArray(row.questions_json) ? row.questions_json : [];
       var bid = String(row.bank_id || row.bankId || '');
       var isModel = qs.some(function (x) { return x && Array.isArray(x.subItems) && x.subItems.length > 0; });
-      var isExpanded = expandedBankMap[bid] !== false; // default expanded for quick picking
+      var isExpanded = expandedBankMap[bid] !== false;
 
       var itemsHtml = '';
       if (isModel && !isExpanded) {
         var totalSubs = qs.reduce(function (s, x) { return s + (x && Array.isArray(x.subItems) ? x.subItems.length : 1); }, 0);
-        itemsHtml = '<div style="font-size:12px;color:#64748b;padding:6px 2px;">Collapsed — ' + qs.length + ' section(s), ' + totalSubs + ' pickable sub-item(s). Click <b>Expand Sub-Items</b> to cherry-pick (a), (b), (c)...</div>';
+        itemsHtml = '<div style="font-size:12px;color:#64748b;padding:6px 2px;">Collapsed — ' + qs.length + ' section(s), ' + totalSubs + ' pickable sub-item(s). Click <b>Expand Sub-Items</b>.</div>';
       } else {
         itemsHtml = qs.map(function (item, qi) {
           var uid = bid + '__' + qi;
           var selIdx = selectedQs.findIndex(function (s) { return s.uid === uid; });
           var hasSubs = item && Array.isArray(item.subItems) && item.subItems.length > 0;
-          var mk = (item && item.marks) ? item.marks : (item && item.type === 'mcq' ? 1 : 5);
+          var mk = (item && item.marks) ? item.marks : (item && (item.type === 'MCQ' || item.type === 'mcq') ? 1 : 5);
 
           if (hasSubs) {
             var passageHtml = item.passage
@@ -5474,7 +5570,9 @@
             var subRowsHtml = item.subItems.map(function (sub, si) {
               var subKey = bid + '__' + qi + '__' + si;
               var isChk = Boolean(checkedSubMap[subKey]);
-              var optsTxt = (sub.options && sub.options.length) ? ('<div style="color:#475569;font-size:11px;margin-top:2px;">' + esc(sub.options.join('   ')) + '</div>') : '';
+              var optsTxt = (sub.options && sub.options.length)
+                ? ('<div style="color:#065f46;font-size:11px;font-weight:700;margin-top:3px;">&#9675; ' + esc(sub.options.join('   ○ ')) + '</div>')
+                : '';
               return '<label class="ejj-sub-row' + (isChk ? ' checked' : '') + '">' +
                 '<input type="checkbox" data-qact="chksub" data-subkey="' + esc(subKey) + '"' + (isChk ? ' checked' : '') + ' style="margin-top:2px;accent-color:#059669;" />' +
                 '<div style="flex:1;">' +
@@ -5482,7 +5580,7 @@
                   '<span>' + esc(sub.text) + '</span>' +
                   optsTxt +
                 '</div>' +
-                '<span style="font-size:10.5px;color:#64748b;font-weight:700;white-space:nowrap;">' + esc(sub.marks || 1) + 'm</span>' +
+                '<span style="font-size:10.5px;color:' + (sub.options && sub.options.length ? '#065f46' : '#64748b') + ';font-weight:800;white-space:nowrap;">' + (sub.options && sub.options.length ? 'OMR ' : '') + esc(sub.marks || 1) + 'm</span>' +
               '</label>';
             }).join('');
 
@@ -5493,7 +5591,7 @@
                 '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
                   '<button type="button" class="ejj-qbp-btn" data-qact="selallsec" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:#eef2ff;color:#3730a3;">Check All</button>' +
                   '<button type="button" class="ejj-qbp-btn" data-qact="clrsec" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:#f1f5f9;color:#475569;">Clear</button>' +
-                  '<button type="button" class="ejj-qbp-btn" data-qact="toggle" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:' + (selIdx > -1 ? '#065f46' : '#ecfdf5') + ';color:' + (selIdx > -1 ? '#fff' : '#065f46') + ';">' + (selIdx > -1 ? '&#10003; Whole Section Added' : '+ Add Whole Section') + '</button>' +
+                  '<button type="button" class="ejj-qbp-btn" data-qact="toggle" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="padding:4px 9px;font-size:11px;background:' + (selIdx > -1 ? '#065f46' : '#ecfdf5') + ';color:' + (selIdx > -1 ? '#fff' : '#065f46') + ';">' + (selIdx > -1 ? '&#10003; Added' : '+ Add Section') + '</button>' +
                 '</div>' +
               '</div>' +
               wbHtml +
@@ -5501,17 +5599,19 @@
             '</div>';
           }
 
-          var qTxt = typeof item === 'string' ? item : (item.question || item.text || item.prompt || '');
+          var qTxt = typeof item === 'string' ? item : (item.text || item.question || item.prompt || '');
           var preview = qTxt.length > 210 ? qTxt.slice(0, 210) + '...' : qTxt;
+          var isMcqCard = item && Array.isArray(item.options) && item.options.length >= 2;
           return '<div class="ejj-qbp-card' + (selIdx > -1 ? ' sel' : '') + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">' +
               '<div style="flex:1;min-width:220px;">' +
                 '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">' +
                   '<span style="background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">' + esc(tp) + '</span>' +
-                  '<span style="background:#f1f5f9;color:#475569;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">' + esc(row.class || 'All') + '</span>' +
+                  '<span style="background:' + (isMcqCard ? '#d1fae5' : '#f1f5f9') + ';color:' + (isMcqCard ? '#065f46' : '#475569') + ';padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">' + (isMcqCard ? 'OMR MCQ' : 'Written') + '</span>' +
                   '<span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">' + esc(mk) + ' marks</span>' +
                 '</div>' +
                 '<div style="font-size:12.5px;color:#0f172a;white-space:pre-wrap;line-height:1.45;">' + esc(preview || row.title || 'Question Item') + '</div>' +
+                (isMcqCard ? ('<div style="font-size:11px;color:#065f46;font-weight:700;margin-top:4px;">&#9675; ' + esc(item.options.join('   ○ ')) + '</div>') : '') +
               '</div>' +
               '<div style="display:flex;gap:5px;align-items:center;">' +
                 '<button type="button" class="ejj-qbp-btn" data-qact="toggle" data-bid="' + esc(bid) + '" data-qi="' + qi + '" style="background:' + (selIdx > -1 ? '#065f46' : '#eef2ff') + ';color:' + (selIdx > -1 ? '#fff' : '#3730a3') + ';">' +
@@ -5539,6 +5639,40 @@
         itemsHtml +
       '</div>';
     }).join('');
+  }
+
+  // Convert section/sub-items into Student Portal-compatible OMR MCQ or Written items!
+  function addWholeSectionToExam(row, sec, uid) {
+    if (Array.isArray(sec.subItems) && sec.subItems.length > 0 && sec.secType === 'mcq') {
+      sec.subItems.forEach(function (sub, si) {
+        var opts = Array.isArray(sub.options) ? sub.options : [];
+        var isMcq = opts.length >= 2;
+        selectedQs.push({
+          uid: uid + '__s' + si,
+          topic: extractTopic(row),
+          type: isMcq ? 'MCQ' : 'Written',
+          text: sub.text,
+          question: sub.text,
+          options: opts,
+          answer: sub.answer || '',
+          marks: Number(sub.marks || 1)
+        });
+      });
+      return;
+    }
+    var txt = String(sec.text || sec.question || '').trim();
+    var opts = Array.isArray(sec.options) ? sec.options : [];
+    var isMcqItem = opts.length >= 2;
+    selectedQs.push({
+      uid: uid,
+      topic: extractTopic(row),
+      type: isMcqItem ? 'MCQ' : 'Written',
+      text: txt,
+      question: txt,
+      options: opts,
+      answer: sec.answer || '',
+      marks: Number(sec.marks || (isMcqItem ? 1 : 5))
+    });
   }
 
   function addCheckedSubItemsToExam(groupByType) {
@@ -5569,58 +5703,80 @@
 
     if (!picked.length) return;
 
-    if (groupByType) {
-      var groups = {};
-      var order = [];
-      picked.forEach(function (p) {
-        var gk = p.secType + '::' + (p.wordBox || '');
-        if (!groups[gk]) {
-          groups[gk] = {
-            uid: 'MERGED_' + Date.now() + '_' + order.length,
-            topic: p.topic,
-            secType: p.secType,
-            heading: p.heading,
-            wordBox: p.wordBox,
-            items: []
-          };
-          order.push(gk);
-        }
-        groups[gk].items.push(p);
-      });
-      order.forEach(function (gk) {
-        var g = groups[gk];
-        var renumbered = g.items.map(function (it, idx) {
-          var lb = alphaLabel(idx);
-          var opts = it.options && it.options.length ? ('\n   ' + it.options.join('   ')) : '';
-          return '(' + lb + ') ' + it.text + opts;
-        }).join('\n');
-        var ans = g.items.map(function (it, idx) {
-          return it.answer ? ('(' + alphaLabel(idx) + ') ' + it.answer) : '';
-        }).filter(Boolean).join('; ');
-        var totalMk = g.items.reduce(function (s, it) { return s + Number(it.marks || 1); }, 0);
+    var writtenPicked = [];
+    picked.forEach(function (p, idx) {
+      // ANY item with options ALWAYS becomes an individual interactive OMR MCQ!
+      if (p.options && p.options.length >= 2) {
         selectedQs.push({
-          uid: g.uid,
-          topic: g.topic,
-          type: g.secType === 'mcq' ? 'mcq' : 'written',
-          wordBox: g.wordBox,
-          question: g.heading + (g.wordBox ? ('\n[Word Box: ' + g.wordBox + ']') : '') + '\n' + renumbered,
-          options: [],
-          answer: ans,
-          marks: totalMk
-        });
-      });
-    } else {
-      picked.forEach(function (p, idx) {
-        selectedQs.push({
-          uid: 'SUB_' + Date.now() + '_' + idx,
+          uid: 'OMR_' + Date.now() + '_' + idx,
           topic: p.topic,
-          type: p.secType === 'mcq' ? 'mcq' : 'written',
-          question: p.text + (p.options && p.options.length ? ('\n   ' + p.options.join('   ')) : ''),
+          type: 'MCQ', // <-- EXACT uppercase so Student Portal shows clickable OMR bubbles!
+          text: p.text,
+          question: p.text,
           options: p.options,
           answer: p.answer,
-          marks: p.marks
+          marks: Number(p.marks || 1)
         });
-      });
+      } else {
+        writtenPicked.push(p);
+      }
+    });
+
+    if (writtenPicked.length) {
+      if (groupByType) {
+        var groups = {};
+        var order = [];
+        writtenPicked.forEach(function (p) {
+          var gk = p.secType + '::' + (p.wordBox || '');
+          if (!groups[gk]) {
+            groups[gk] = {
+              uid: 'WRT_' + Date.now() + '_' + order.length,
+              topic: p.topic,
+              secType: p.secType,
+              heading: p.heading,
+              wordBox: p.wordBox,
+              items: []
+            };
+            order.push(gk);
+          }
+          groups[gk].items.push(p);
+        });
+        order.forEach(function (gk) {
+          var g = groups[gk];
+          var renumbered = g.items.map(function (it, idx) {
+            return '(' + alphaLabel(idx) + ') ' + it.text;
+          }).join('\n');
+          var ans = g.items.map(function (it, idx) {
+            return it.answer ? ('(' + alphaLabel(idx) + ') ' + it.answer) : '';
+          }).filter(Boolean).join('; ');
+          var totalMk = g.items.reduce(function (s, it) { return s + Number(it.marks || 1); }, 0);
+          var fullTxt = g.heading + (g.wordBox ? ('\n[Word Box: ' + g.wordBox + ']') : '') + '\n' + renumbered;
+          selectedQs.push({
+            uid: g.uid,
+            topic: g.topic,
+            type: 'Written',
+            wordBox: g.wordBox,
+            text: fullTxt,
+            question: fullTxt,
+            options: [],
+            answer: ans,
+            marks: totalMk
+          });
+        });
+      } else {
+        writtenPicked.forEach(function (p, idx) {
+          selectedQs.push({
+            uid: 'SUB_' + Date.now() + '_' + idx,
+            topic: p.topic,
+            type: 'Written',
+            text: p.text,
+            question: p.text,
+            options: [],
+            answer: p.answer,
+            marks: p.marks
+          });
+        });
+      }
     }
 
     checkedSubMap = {};
@@ -5656,7 +5812,8 @@
     var sum = selectedQs.reduce(function (s, q) { return s + Number(q.marks || 0); }, 0);
     var head = title + (cls ? (' | Class: ' + cls) : '') + '\nTime: ' + dur + ' minutes   |   Total Marks: ' + sum + '\n\n';
     return head + selectedQs.map(function (q, i) {
-      return (i + 1) + '. ' + q.question + ' [' + q.marks + ' marks]';
+      var opts = (q.options && q.options.length) ? ('\n   ' + q.options.join('   ')) : '';
+      return (i + 1) + '. ' + (q.text || q.question) + opts + ' [' + q.marks + 'm]';
     }).join('\n\n');
   }
 
@@ -5669,7 +5826,7 @@
       m.innerHTML =
         '<div style="background:#fff;border-radius:16px;width:100%;max-width:880px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;">' +
           '<div style="background:#065f46;color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;">' +
-            '<div style="font-size:15px;font-weight:800;">Build &amp; Publish Exam Paper</div>' +
+            '<div style="font-size:15px;font-weight:800;">Build &amp; Publish Exam Paper (OMR + Written)</div>' +
             '<button type="button" id="ejj-bld-close" style="border:none;background:rgba(255,255,255,.2);color:#fff;width:30px;height:30px;border-radius:8px;font-size:18px;cursor:pointer;">&times;</button>' +
           '</div>' +
           '<div style="padding:16px 18px;overflow-y:auto;flex:1;background:#f8fafc;">' +
@@ -5719,9 +5876,13 @@
     var sum = 0;
     box.innerHTML = selectedQs.map(function (q, i) {
       sum += Number(q.marks || 0);
-      return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">' +
-        '<div style="flex:1;"><div style="font-size:11px;font-weight:800;color:#312e81;">Q' + (i + 1) + ' • ' + esc(q.topic) + '</div>' +
-        '<div style="font-size:12.3px;color:#0f172a;white-space:pre-wrap;margin-top:3px;line-height:1.45;">' + esc(String(q.question || '')) + '</div></div>' +
+      var isMcq = q.type === 'MCQ' && q.options && q.options.length >= 2;
+      var optsHtml = isMcq
+        ? '<div style="margin-top:4px;font-size:11.5px;color:#065f46;font-weight:700;">&#9675; ' + esc(q.options.join('   ○ ')) + '</div>'
+        : '';
+      return '<div style="background:#fff;border:1px solid ' + (isMcq ? '#a7f3d0' : '#e2e8f0') + ';border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">' +
+        '<div style="flex:1;"><div style="font-size:11px;font-weight:800;color:' + (isMcq ? '#065f46' : '#312e81') + ';">Q' + (i + 1) + ' • ' + (isMcq ? 'OMR MCQ' : 'Written Box') + ' • ' + esc(q.topic) + '</div>' +
+        '<div style="font-size:12.3px;color:#0f172a;white-space:pre-wrap;margin-top:3px;line-height:1.45;">' + esc(String(q.text || q.question || '')) + '</div>' + optsHtml + '</div>' +
         '<div style="display:flex;gap:4px;align-items:center;">' +
           '<input type="number" min="0" value="' + esc(q.marks) + '" data-bidx="' + i + '" class="ejj-bld-mark ejj-qbp-inp" style="width:60px;padding:4px 6px;" title="Marks" />' +
           '<button type="button" data-bmv="up" data-bidx="' + i + '" style="padding:4px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;">&uarr;</button>' +
@@ -5765,6 +5926,22 @@
     btn.textContent = 'Publishing...';
     st.textContent = '';
 
+    // Guarantee EVERY question carries BOTH text + question + uppercase MCQ/Written type!
+    var payloadQs = selectedQs.map(function (q) {
+      var isMcq = Array.isArray(q.options) && q.options.length >= 2;
+      var body = String(q.text || q.question || '').trim();
+      return {
+        uid: q.uid,
+        topic: q.topic || 'English',
+        type: isMcq ? 'MCQ' : 'Written',
+        text: body,
+        question: body,
+        options: isMcq ? q.options : [],
+        answer: q.answer || '',
+        marks: Number(q.marks || (isMcq ? 1 : 5))
+      };
+    });
+
     var sVal = document.getElementById('ejj-bld-start').value;
     var eVal = document.getElementById('ejj-bld-end').value;
     window.google.script.run
@@ -5772,7 +5949,7 @@
         btn.disabled = false;
         btn.textContent = 'Publish Exam & Push Alert';
         st.style.color = '#065f46';
-        st.textContent = 'Published! (' + (res.questionCount || selectedQs.length) + ' Qs)';
+        st.textContent = 'Published! (' + (res.questionCount || payloadQs.length) + ' Qs)';
         selectedQs = [];
         updateBuilderBtn();
         renderBankList();
@@ -5792,7 +5969,7 @@
         startTime: sVal ? new Date(sVal).toISOString() : null,
         endTime: eVal ? new Date(eVal).toISOString() : null,
         instructions: document.getElementById('ejj-bld-inst').value || '',
-        questions: selectedQs
+        questions: payloadQs
       });
   }
 
@@ -5809,13 +5986,17 @@
     if (fmt === 'model_auto') {
       var secs = parseModelQuestion(rawText, 5, wb);
       var totalSub = secs.reduce(function (s, x) { return s + (x.subItems ? x.subItems.length : 0); }, 0);
-      prev.innerHTML = '<div style="background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:700;margin-top:8px;">' +
-        'Auto-Split Preview: <b>' + secs.length + ' section(s)</b> • <b>' + totalSub + ' pickable sub-item(s)</b> detected — ' +
-        secs.map(function (s) { return esc(s.heading.slice(0, 32)) + ' (' + (s.subItems ? s.subItems.length : 0) + ')'; }).join(' • ') +
+      var totalOmr = secs.reduce(function (s, x) {
+        return s + (x.subItems ? x.subItems.filter(function (it) { return it.options && it.options.length >= 2; }).length : 0);
+      }, 0);
+      prev.innerHTML = '<div style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:700;margin-top:8px;">' +
+        'Auto-Split Preview: <b>' + secs.length + ' section(s)</b> • <b>' + totalSub + ' sub-item(s)</b> (' + totalOmr + ' OMR MCQ with clickable bubbles!) — ' +
+        secs.map(function (s) { return esc(s.heading.slice(0, 30)) + ' (' + (s.subItems ? s.subItems.length : 0) + ')'; }).join(' • ') +
       '</div>';
     } else if (fmt === 'mcq_bulk') {
       var m = parseBulkMcq(rawText, 1);
-      prev.innerHTML = '<div style="font-size:11.5px;color:#3730a3;font-weight:700;margin-top:6px;">Detected ' + m.length + ' MCQ item(s).</div>';
+      var mOmr = m.filter(function (x) { return x.type === 'MCQ'; }).length;
+      prev.innerHTML = '<div style="font-size:11.5px;color:#065f46;font-weight:700;margin-top:6px;">Detected ' + m.length + ' item(s) (' + mOmr + ' clickable OMR MCQ).</div>';
     } else if (fmt === 'written_bulk') {
       var w = parseBulkWritten(rawText, 5);
       prev.innerHTML = '<div style="font-size:11.5px;color:#3730a3;font-weight:700;margin-top:6px;">Detected ' + w.length + ' Written item(s).</div>';
@@ -5841,7 +6022,7 @@
     if (fmt === 'model_auto') questions = parseModelQuestion(rawText, marks, wb);
     else if (fmt === 'mcq_bulk') questions = parseBulkMcq(rawText, marks);
     else if (fmt === 'written_bulk') questions = parseBulkWritten(rawText, marks);
-    else questions = [{ type: 'written', question: rawText, options: [], answer: ansOpt, marks: marks }];
+    else questions = [{ type: 'Written', text: rawText, question: rawText, options: [], answer: ansOpt, marks: marks }];
 
     if (!questions.length) { st.style.color = '#b91c1c'; st.textContent = 'Could not parse any questions.'; return; }
 
@@ -5874,7 +6055,7 @@
         title: title || (topic + ' Set'),
         topic: topic,
         className: cls,
-        format: fmt === 'mcq_bulk' ? 'mcq' : (fmt === 'model_auto' ? 'model_section' : 'written'),
+        format: fmt === 'mcq_bulk' ? 'MCQ' : (fmt === 'model_auto' ? 'model_section' : 'Written'),
         questions: questions
       });
   }
@@ -5898,7 +6079,7 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">' +
         '<div>' +
           '<div style="font-size:16px;font-weight:800;color:#0f172a;">English Model Question &amp; Topic Bank (<span id="ejj-qbp-count">0</span>)</div>' +
-          '<div style="font-size:12px;color:#64748b;">Paste full Model Questions from Word — auto-splits into pickable (a), (b), (c)... sub-items with Word Boxes intact, then cherry-pick &amp; re-number into one Exam Paper.</div>' +
+          '<div style="font-size:12px;color:#64748b;">Paste from Word (inline or multi-line) — MCQs become real clickable OMR bubbles; Fill in the blanks, T/F &amp; Short Questions stay Written Answer Boxes.</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" id="ejj-qbp-toggle-add" class="ejj-qbp-btn" style="background:#312e81;color:#fff;">+ Add / Bulk Paste</button>' +
@@ -5909,7 +6090,7 @@
       '<div id="ejj-qbp-subbar" style="display:none;background:#ecfdf5;border:1px solid #10b981;border-radius:10px;padding:9px 12px;margin-bottom:10px;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
         '<span id="ejj-qbp-subbar-txt" style="font-size:12.5px;font-weight:800;color:#065f46;">0 sub-item(s) checked</span>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<button type="button" id="ejj-qbp-add-grouped" class="ejj-qbp-btn" style="background:#065f46;color:#fff;padding:6px 12px;">+ Merge &amp; Re-number into Exam</button>' +
+          '<button type="button" id="ejj-qbp-add-grouped" class="ejj-qbp-btn" style="background:#065f46;color:#fff;padding:6px 12px;">+ Add to Exam (OMR + Re-numbered Written)</button>' +
           '<button type="button" id="ejj-qbp-add-single" class="ejj-qbp-btn" style="background:#e0e7ff;color:#3730a3;padding:6px 12px;">+ Add Separately</button>' +
           '<button type="button" id="ejj-qbp-clr-sub" class="ejj-qbp-btn" style="background:#f1f5f9;color:#475569;padding:6px 10px;">Clear Checks</button>' +
         '</div>' +
@@ -5929,9 +6110,9 @@
           '<input id="ejj-qbp-add-marks" type="number" min="1" value="5" class="ejj-qbp-inp" placeholder="Marks per section" />' +
         '</div>' +
         '<div id="ejj-qbp-wordbox-wrap" style="margin-bottom:8px;">' +
-          '<input id="ejj-qbp-add-wordbox" class="ejj-qbp-inp" placeholder="Optional Word Box for Fill-in-the-blanks (comma or | separated, e.g., happy | river | morning | read)" />' +
+          '<input id="ejj-qbp-add-wordbox" class="ejj-qbp-inp" placeholder="Optional Word Box for Fill-in-the-blanks (comma or | separated)" />' +
         '</div>' +
-        '<textarea id="ejj-qbp-add-body" rows="7" class="ejj-qbp-inp" placeholder="Paste full Model Question directly from Word here...\nPassage first, then:\n1. Choose the best answer:\n(a) Question...\n(b) Question...\n1. (Or) Fill in the blanks:\n(a) He goes to ___ every day.\n2. True or False:\n(a) Statement...\n3. Answer the following questions:\n(a) Why...?"></textarea>' +
+        '<textarea id="ejj-qbp-add-body" rows="7" class="ejj-qbp-inp" placeholder="Paste directly from Word — even on one single line! Auto-splits (a), (b), (c)... and extracts i. (ii) iii. (iv) into clickable OMR MCQ options."></textarea>' +
         '<div id="ejj-qbp-preview"></div>' +
         '<input id="ejj-qbp-add-ans" class="ejj-qbp-inp" style="margin-top:8px;" placeholder="Optional Answer Key (for single written item)" />' +
         '<div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;">' +
@@ -5992,7 +6173,7 @@
       var act = actBtn.getAttribute('data-qact');
       var bid = actBtn.getAttribute('data-bid');
 
-      if (act === 'chksub') return; // handled by change listener
+      if (act === 'chksub') return;
 
       if (act === 'expand') {
         expandedBankMap[bid] = expandedBankMap[bid] === false ? true : false;
@@ -6018,16 +6199,7 @@
         } else {
           var row = bankCache.find(function (r) { return String(r.bank_id || r.bankId) === bid; });
           if (row && Array.isArray(row.questions_json) && row.questions_json[qi]) {
-            var q = row.questions_json[qi];
-            selectedQs.push({
-              uid: uid,
-              topic: extractTopic(row),
-              type: q.type === 'mcq' ? 'mcq' : 'written',
-              question: typeof q === 'string' ? q : (q.question || q.text || ''),
-              options: Array.isArray(q.options) ? q.options : [],
-              answer: q.answer || '',
-              marks: Number(q.marks || (q.type === 'mcq' ? 1 : 5))
-            });
+            addWholeSectionToExam(row, row.questions_json[qi], uid);
           }
         }
         updateBuilderBtn();
