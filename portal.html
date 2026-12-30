@@ -5277,7 +5277,7 @@
     window.google.script.run
       .withSuccessHandler(function (res) {
         bankCache = (res && (res.questionBank || res.bank || [])) || [];
-        classesCache = (res && Array.isArray(res.classes)) ? res.classes : [];
+        classesCache = (res && Array.isArray(res.classes)) ? res.classes.map(function (c) { return typeof c === 'string' ? c : (c.class_name || c.className || ''); }).filter(Boolean) : [];
         ['ejj-qbp-filter-class', 'ejj-qbp-add-class', 'ejj-bld-class'].forEach(function (id) {
           var sel = document.getElementById(id);
           if (!sel) return;
@@ -5288,7 +5288,7 @@
         });
         renderBankList();
       })
-      .getOnlineExamsInitData();
+      .getAdminExamCenterData();
   }
 
   function openBuilderModal() {
