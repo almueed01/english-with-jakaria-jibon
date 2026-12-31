@@ -2134,6 +2134,304 @@
 })();
 </script>
 <!-- EJJ_BATCH_STU_END -->
+
+<!-- EJJ_STU_WA_SENDER_START -->
+<style id="ejj-wa-sender-css">
+  .ejj-wa-btn{border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;}
+  .ejj-wa-btn:hover{filter:brightness(1.06);}
+  .ejj-wa-inp{border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:12.5px;font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;box-sizing:border-box;background:#fff;}
+  .ejj-wa-inp:focus{outline:none;border-color:#065f46;box-shadow:0 0 0 2px rgba(6,95,70,.15);}
+  .ejj-wa-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .ejj-wa-tbl th{text-align:left;background:#f8fafc;color:#334155;padding:8px 10px;border-bottom:2px solid #e2e8f0;font-weight:800;position:sticky;top:0;z-index:1;}
+  .ejj-wa-tbl td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+  .ejj-wa-tbl tr.is-sent{background:#f0fdf4;}
+</style>
+<script id="ejj-stu-wa-sender-v1">
+(function () {
+  var LS_TPL = 'ejj_erp_wa_tpl_v1';
+  var LS_SENT = 'ejj_erp_wa_sent_v1';
+
+  var DEFAULT_TPL =
+    'আসসালামু আলাইকুম {name}!\n' +
+    '*English with Jakaria Jibon*-এর নতুন ডিজিটাল স্টুডেন্ট পোর্টালে তোমাকে স্বাগতম।\n\n' +
+    'এখন থেকে তোমার অনলাইন এক্সাম, রেজাল্ট, প্রতিদিনের হাজিরা, ফি রশিদ, রুটিন ও জরুরি নোটিশ—সবকিছু তোমার মোবাইলেই দেখতে পারবে।\n\n' +
+    '*তোমার লগইন তথ্য ({class}{batchPart}):*\n' +
+    '• Student ID: *{id}*\n' +
+    '• Password: *{password}*\n\n' +
+    '*লগইন ও অ্যাপ লিংক:*\n' +
+    '• Web Portal: https://almueed01.github.io/english-with-jakaria-jibon/portal.html\n' +
+    '• Android App (APK): https://github.com/almueed01/english-with-jakaria-jibon/releases/latest/download/english-with-jakaria-jibon.apk\n\n' +
+    'নিচের ছোট গাইড ভিডিওটি দেখে এখনই লগইন করে নাও। কোনো সমস্যা হলে কোচিংয়ে যোগাযোগ করো। শুভকামনা!';
+
+  var waStudents = [];
+  var sentMap = {};
+  try { sentMap = JSON.parse(localStorage.getItem(LS_SENT) || '{}'); } catch (e) { sentMap = {}; }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function hasGas() {
+    return !!(window.google && window.google.script && window.google.script.run);
+  }
+
+  function formatBdPhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (d.indexOf('880') === 0) return d;
+    if (d.indexOf('0') === 0) return '88' + d;
+    if (d.length === 10 && d.indexOf('1') === 0) return '880' + d;
+    return d;
+  }
+
+  function buildMsg(s) {
+    var tplEl = document.getElementById('ejj-wa-tpl');
+    var tpl = tplEl ? tplEl.value : (localStorage.getItem(LS_TPL) || DEFAULT_TPL);
+    var bStr = String(s.batch || s.batchName || '').trim();
+    var batchPart = bStr ? (' • ' + bStr) : '';
+    return tpl
+      .replace(/\{name\}/g, s.studentName || 'Student')
+      .replace(/\{class\}/g, s.className || s.class || '')
+      .replace(/\{batch\}/g, bStr)
+      .replace(/\{batchPart\}/g, batchPart)
+      .replace(/\{id\}/g, s.admissionNo || '')
+      .replace(/\{password\}/g, s.contact || s.whatsapp || '');
+  }
+
+  function ensureModal() {
+    var m = document.getElementById('ejj-wa-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'ejj-wa-modal';
+    m.style.cssText = 'display:none;position:fixed;inset:0;z-index:10300;background:rgba(15,23,42,.72);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:12px;';
+    m.innerHTML =
+      '<div style="background:#f8fafc;border-radius:16px;width:100%;max-width:1060px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(15,23,42,.42);font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;">' +
+        // Header
+        '<div style="background:linear-gradient(135deg,#065f46 0%,#0f172a 100%);color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<div>' +
+            '<div style="font-size:15.5px;font-weight:800;">WhatsApp Login Credentials Sender (Live from Database)</div>' +
+            '<div style="font-size:11.5px;color:#a7f3d0;">1-Click personalized Student ID, Password, Web Portal &amp; APK link via official WhatsApp</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span id="ejj-wa-stat-tot" style="background:rgba(255,255,255,.15);padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;">Total: 0</span>' +
+            '<span id="ejj-wa-stat-sent" style="background:rgba(16,185,129,.35);padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;">Sent: 0</span>' +
+            '<button type="button" id="ejj-wa-close" style="border:none;background:rgba(255,255,255,.22);color:#fff;width:30px;height:30px;border-radius:8px;font-size:18px;font-weight:700;cursor:pointer;">&times;</button>' +
+          '</div>' +
+        '</div>' +
+        // Body: 2-column grid
+        '<div style="padding:14px 16px;overflow-y:auto;flex:1;display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start;">' +
+          // Left: Editable Template
+          '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">' +
+            '<div style="font-size:13px;font-weight:800;color:#065f46;">1. Message Template (Editable)</div>' +
+            '<textarea id="ejj-wa-tpl" rows="13" class="ejj-wa-inp" style="width:100%;line-height:1.45;"></textarea>' +
+            '<div style="font-size:11px;color:#64748b;">Variables: <code>{name}</code>, <code>{class}</code>, <code>{batch}</code>, <code>{id}</code>, <code>{password}</code></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" id="ejj-wa-reset-tpl" class="ejj-wa-btn" style="background:#f1f5f9;color:#334155;padding:6px 10px;font-size:11.5px;">Reset Template</button>' +
+              '<button type="button" id="ejj-wa-reset-sent" class="ejj-wa-btn" style="background:#fee2e2;color:#991b1b;padding:6px 10px;font-size:11.5px;">Reset Sent Marks</button>' +
+            '</div>' +
+            '<div style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:9px;padding:8px 10px;font-size:11.5px;line-height:1.45;">' +
+              '<strong>ভিডিও পাঠানোর টিপস:</strong> Send on WhatsApp ক্লিক করলে মেসেজ অটো টাইপ হয়ে ওপেন হবে—এরপর গাইড MP4 ভিডিওটি ড্র্যাগ করে Send দিন!' +
+            '</div>' +
+          '</div>' +
+          // Right: Live Active Students List
+          '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;max-height:calc(94vh - 120px);">' +
+            '<div style="padding:10px 12px;border-bottom:1px solid #e2e8f0;background:#f8fafc;display:flex;gap:7px;flex-wrap:wrap;align-items:center;">' +
+              '<input id="ejj-wa-search" type="search" class="ejj-wa-inp" placeholder="Search name, ID, phone..." style="flex:1.4;min-width:150px;" />' +
+              '<select id="ejj-wa-cls" class="ejj-wa-inp" style="flex:1;min-width:110px;"><option value="All">All Classes</option></select>' +
+              '<select id="ejj-wa-batch" class="ejj-wa-inp" style="flex:1;min-width:115px;"><option value="All">All Batches</option></select>' +
+              '<button type="button" id="ejj-wa-reload" class="ejj-wa-btn" style="background:#e2e8f0;color:#1e293b;padding:7px 11px;">Refresh</button>' +
+            '</div>' +
+            '<div style="overflow:auto;flex:1;">' +
+              '<table class="ejj-wa-tbl">' +
+                '<thead><tr><th>#</th><th>Student &amp; Class</th><th>ID &amp; Password</th><th>WhatsApp</th><th>Action</th></tr></thead>' +
+                '<tbody id="ejj-wa-tbody"></tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(m);
+    document.getElementById('ejj-wa-close').onclick = function () { m.style.display = 'none'; };
+    m.addEventListener('click', function (ev) { if (ev.target === m) m.style.display = 'none'; });
+
+    var tplEl = document.getElementById('ejj-wa-tpl');
+    tplEl.value = localStorage.getItem(LS_TPL) || DEFAULT_TPL;
+    tplEl.oninput = function () { localStorage.setItem(LS_TPL, this.value); };
+
+    document.getElementById('ejj-wa-reset-tpl').onclick = function () {
+      tplEl.value = DEFAULT_TPL;
+      localStorage.setItem(LS_TPL, DEFAULT_TPL);
+    };
+    document.getElementById('ejj-wa-reset-sent').onclick = function () {
+      sentMap = {};
+      localStorage.setItem(LS_SENT, '{}');
+      renderWaTable();
+    };
+    document.getElementById('ejj-wa-search').oninput = renderWaTable;
+    document.getElementById('ejj-wa-cls').onchange = renderWaTable;
+    document.getElementById('ejj-wa-batch').onchange = renderWaTable;
+    document.getElementById('ejj-wa-reload').onclick = loadLiveStudents;
+    return m;
+  }
+
+  function renderWaTable() {
+    var tbody = document.getElementById('ejj-wa-tbody');
+    if (!tbody) return;
+    var q = ((document.getElementById('ejj-wa-search') || {}).value || '').trim().toLowerCase();
+    var clsF = (document.getElementById('ejj-wa-cls') || {}).value || 'All';
+    var batF = (document.getElementById('ejj-wa-batch') || {}).value || 'All';
+
+    var filtered = waStudents.filter(function (s) {
+      if (clsF !== 'All' && String(s.className || s.class || '') !== clsF) return false;
+      var b = String(s.batch || s.batchName || '').trim();
+      if (batF !== 'All' && b !== batF) return false;
+      if (q) {
+        var hay = ((s.studentName || '') + ' ' + (s.admissionNo || '') + ' ' + (s.whatsapp || '') + ' ' + (s.contact || '') + ' ' + b).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    var sentCnt = 0;
+    filtered.forEach(function (s) { if (sentMap[s.admissionNo]) sentCnt++; });
+    document.getElementById('ejj-wa-stat-tot').textContent = 'Showing: ' + filtered.length;
+    document.getElementById('ejj-wa-stat-sent').textContent = 'Sent: ' + sentCnt;
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:28px;color:#64748b;">No active students match this filter.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(function (s, idx) {
+      var adm = String(s.admissionNo || '');
+      var isSent = !!sentMap[adm];
+      var waRaw = s.whatsapp || s.contact || s.fatherPhone || '';
+      var waFormatted = formatBdPhone(waRaw);
+      var bStr = String(s.batch || s.batchName || '').trim();
+      return '<tr class="' + (isSent ? 'is-sent' : '') + '">' +
+        '<td><strong>' + (idx + 1) + '</strong></td>' +
+        '<td>' +
+          '<div style="font-weight:800;color:#0f172a;">' + esc(s.studentName || 'Student') + '</div>' +
+          '<div style="font-size:11px;color:#475569;">' + esc(s.className || s.class || '-') + (bStr ? ' • <span style="color:#065f46;font-weight:700;">' + esc(bStr) + '</span>' : '') + '</div>' +
+        '</td>' +
+        '<td style="font-family:Consolas,monospace;font-size:12px;">' +
+          '<div>ID: <strong>' + esc(adm) + '</strong></div>' +
+          '<div>Pass: <strong>' + esc(s.contact || waRaw || '-') + '</strong></div>' +
+        '</td>' +
+        '<td style="font-family:Consolas,monospace;font-size:12px;">' + (waFormatted ? ('+' + esc(waFormatted)) : '<span style="color:#b91c1c;">No Phone</span>') + '</td>' +
+        '<td>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+            '<button type="button" class="ejj-wa-btn" data-wa-send="' + esc(adm) + '" style="padding:5px 10px;font-size:11.5px;' + (isSent ? 'background:#dcfce7;color:#166534;border:1px solid #86efac;' : 'background:#16a34a;color:#fff;') + '">' +
+              (isSent ? '&#10003; Sent (Resend)' : 'Send WhatsApp') +
+            '</button>' +
+            '<button type="button" class="ejj-wa-btn" data-wa-copy="' + esc(adm) + '" style="padding:5px 9px;font-size:11.5px;background:#e2e8f0;color:#1e293b;">Copy</button>' +
+          '</div>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('[data-wa-send]').forEach(function (btn) {
+      btn.onclick = function () {
+        var adm = this.getAttribute('data-wa-send');
+        var stu = waStudents.find(function (x) { return String(x.admissionNo) === adm; });
+        if (!stu) return;
+        var phone = formatBdPhone(stu.whatsapp || stu.contact || stu.fatherPhone || '');
+        if (!phone) { alert('No WhatsApp/phone number found for ' + stu.studentName); return; }
+        var txt = encodeURIComponent(buildMsg(stu));
+        window.open('https://wa.me/' + phone + '?text=' + txt, '_blank', 'noopener');
+        sentMap[adm] = true;
+        localStorage.setItem(LS_SENT, JSON.stringify(sentMap));
+        renderWaTable();
+      };
+    });
+
+    tbody.querySelectorAll('[data-wa-copy]').forEach(function (btn) {
+      btn.onclick = function () {
+        var adm = this.getAttribute('data-wa-copy');
+        var stu = waStudents.find(function (x) { return String(x.admissionNo) === adm; });
+        if (!stu) return;
+        var msg = buildMsg(stu);
+        var self = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () {
+            self.textContent = 'Copied ✓';
+            setTimeout(function () { self.textContent = 'Copy'; }, 1200);
+          });
+        }
+      };
+    });
+  }
+
+  function loadLiveStudents() {
+    var tbody = document.getElementById('ejj-wa-tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:28px;color:#475569;font-weight:700;">Loading active students from database...</td></tr>';
+    if (!hasGas()) return;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        var all = (res && Array.isArray(res.students)) ? res.students : [];
+        waStudents = all.filter(function (s) {
+          return String(s.status || 'Active').trim().toLowerCase() === 'active';
+        });
+
+        var clsSet = {}, batSet = {};
+        waStudents.forEach(function (s) {
+          var c = String(s.className || s.class || '').trim();
+          var b = String(s.batch || s.batchName || '').trim();
+          if (c) clsSet[c] = true;
+          if (b) batSet[b] = true;
+        });
+
+        var clsSel = document.getElementById('ejj-wa-cls');
+        if (clsSel) {
+          clsSel.innerHTML = '<option value="All">All Classes</option>' +
+            Object.keys(clsSet).sort().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+        }
+        var batSel = document.getElementById('ejj-wa-batch');
+        if (batSel) {
+          batSel.innerHTML = '<option value="All">All Batches</option>' +
+            Object.keys(batSet).sort().map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+        }
+        renderWaTable();
+      })
+      .withFailureHandler(function (err) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#b91c1c;">Error: ' + esc(err && err.message ? err.message : err) + '</td></tr>';
+      })
+      .getStudentsInitData();
+  }
+
+  function openWaModal() {
+    var m = ensureModal();
+    m.style.display = 'flex';
+    loadLiveStudents();
+  }
+
+  function injectHeaderButton() {
+    if (document.getElementById('ejj-open-wa-sender-btn')) return;
+    var btns = document.querySelectorAll('button, a');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (/\+?\s*New Admission/i.test((b.textContent || '').trim())) {
+        var waBtn = document.createElement('button');
+        waBtn.id = 'ejj-open-wa-sender-btn';
+        waBtn.type = 'button';
+        waBtn.className = 'ejj-wa-btn';
+        waBtn.style.cssText = 'background:#16a34a;color:#fff;margin-right:8px;box-shadow:0 3px 10px rgba(22,163,74,.25);';
+        waBtn.innerHTML = '&#128172; WhatsApp Login Sender';
+        waBtn.onclick = openWaModal;
+        if (b.parentNode) {
+          b.parentNode.insertBefore(waBtn, b);
+        }
+        break;
+      }
+    }
+  }
+
+  injectHeaderButton();
+  setInterval(injectHeaderButton, 750);
+})();
+</script>
+<!-- EJJ_STU_WA_SENDER_END -->
 </div>
         <div data-tab="fees" class="admin-tab-panel hidden"><div id="tab-fees" class="admin-tab-panel hidden space-y-6">
   <!-- Official Payment Numbers -->
