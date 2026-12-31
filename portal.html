@@ -7317,7 +7317,7 @@
         '</div>' +
       '</div>';
 
-    target.innerHTML = '';
+    Array.prototype.slice.call(target.children).forEach(function (ch) { ch.style.display = 'none'; });
     target.appendChild(root);
 
     document.getElementById('ejj-pa-add-btn').onclick = openAddModal;
