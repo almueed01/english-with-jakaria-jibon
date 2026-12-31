@@ -2432,6 +2432,178 @@
 })();
 </script>
 <!-- EJJ_STU_WA_SENDER_END -->
+
+<!-- EJJ_BATCH_SAVE_FIX_V4_START -->
+<script>
+(function () {
+  if (window.__EJJ_BATCH_SAVE_FIX_V4__) return;
+  window.__EJJ_BATCH_SAVE_FIX_V4__ = true;
+
+  var batchMap = {};
+  var activeAdm = '';
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function combineBatch(name, time) {
+    var n = String(name || '').trim();
+    var t = String(time || '').trim();
+    if (n && t) return n + ' (' + t + ')';
+    return n || t || '';
+  }
+
+  function splitBatch(val) {
+    var s = String(val || '').trim();
+    var m = s.match(/^(.+?)s*((.+))$/);
+    if (m) return { name: m[1].trim(), time: m[2].trim() };
+    return { name: s, time: '' };
+  }
+
+  function extractAdmFromText(txt) {
+    var m = String(txt || '').match(/(20d{4,}|[A-Z]{2,}d{3,})/);
+    return m ? m[1] : '';
+  }
+
+  function loadLiveBatches() {
+    if (!hasGas()) return;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        var list = (res && (res.students || res.data)) || [];
+        if (!Array.isArray(list)) return;
+        list.forEach(function (s) {
+          var adm = String(s.admissionNo || s.admission_no || '').trim();
+          var b = String(s.batch || s.batchName || '').trim();
+          if (adm) batchMap[adm] = b;
+        });
+        paintTableAndBiodata();
+      })
+      .withFailureHandler(function () {})
+      .getStudentsInitData();
+  }
+
+  function paintTableAndBiodata() {
+    // 1. Decorate Students table CLASS column with green Batch pill
+    document.querySelectorAll('table').forEach(function (tbl) {
+      var head = (tbl.querySelector('thead') ? tbl.querySelector('thead').textContent : '').toLowerCase();
+      if (head.indexOf('student') === -1 || head.indexOf('class') === -1) return;
+      tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+        var tds = tr.querySelectorAll('td');
+        if (tds.length < 3) return;
+        var adm = extractAdmFromText(tds[0].textContent || '');
+        if (!adm) return;
+        var b = batchMap[adm] || '';
+        var pill = tds[1].querySelector('.ejj-stu-batch-pill-v4');
+        // Remove any stale old pill
+        var oldPill = tds[1].querySelector('.ejj-stu-batch-pill');
+        if (oldPill) oldPill.remove();
+        if (b) {
+          if (!pill) {
+            pill = document.createElement('div');
+            pill.className = 'ejj-stu-batch-pill-v4';
+            pill.style.cssText = 'display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:10.5px;font-weight:800;';
+            tds[1].appendChild(pill);
+          }
+          if (pill.textContent !== b) pill.textContent = b;
+        } else if (pill) {
+          pill.remove();
+        }
+      });
+    });
+
+    // 2. Decorate Student Biodata modal (both header subtitle & details grid)
+    var modals = document.querySelectorAll('div, section');
+    for (var i = 0; i < modals.length; i++) {
+      var el = modals[i];
+      if (el.children.length > 3) continue;
+      var txt = (el.textContent || '').trim();
+      var m = txt.match(/Students*ID:s*(20d{4,}|[A-Z]{2,}d{3,})/i);
+      if (m) {
+        var adm = m[1];
+        var b = batchMap[adm] || '';
+        var existing = el.parentNode && el.parentNode.querySelector('.ejj-bio-batch-v4');
+        if (b) {
+          if (!existing && el.parentNode) {
+            existing = document.createElement('div');
+            existing.className = 'ejj-bio-batch-v4';
+            existing.style.cssText = 'font-size:12.5px;color:#065f46;font-weight:800;margin-top:3px;';
+            el.parentNode.insertBefore(existing, el.nextSibling);
+          }
+          if (existing && existing.textContent !== 'Batch: ' + b) {
+            existing.textContent = 'Batch: ' + b;
+          }
+        } else if (existing) {
+          existing.remove();
+        }
+      }
+    }
+
+    // 3. Populate Edit Modal inputs if open for activeAdm
+    var nInp = document.getElementById('ejj-edit-batch-name');
+    var tInp = document.getElementById('ejj-edit-batch-time');
+    if (nInp && tInp && activeAdm && nInp.getAttribute('data-v4-adm') !== activeAdm) {
+      var sp = splitBatch(batchMap[activeAdm] || '');
+      nInp.value = sp.name;
+      tInp.value = sp.time;
+      nInp.setAttribute('data-v4-adm', activeAdm);
+    }
+  }
+
+  function saveBatchDirectly(adm, combined) {
+    if (!adm || !hasGas()) return;
+    batchMap[adm] = combined;
+    paintTableAndBiodata();
+    window.google.script.run
+      .withSuccessHandler(function () {
+        setTimeout(loadLiveBatches, 350);
+      })
+      .withFailureHandler(function (err) {
+        var msg = (err && err.message) ? err.message : String(err || '');
+        if (/column.*batch/i.test(msg)) {
+          alert('Supabase students table needs the batch column. Please run this 1-line SQL in Supabase SQL Editor:\n\nALTER TABLE students ADD COLUMN IF NOT EXISTS batch TEXT DEFAULT '';');
+        }
+      })
+      .updateStudentRecord({ admissionNo: adm, batch: combined, batchName: combined });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button, a');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+
+    // Capture which student's Edit / Photo or Biodata button was clicked
+    if (/Edits*/s*Photo/i.test(txt) || /^Biodata$/i.test(txt)) {
+      var tr = btn.closest('tr');
+      if (tr) {
+        var adm = extractAdmFromText(tr.textContent || '');
+        if (adm) activeAdm = adm;
+      }
+      setTimeout(paintTableAndBiodata, 120);
+      setTimeout(paintTableAndBiodata, 350);
+      return;
+    }
+
+    // Intercept "Save Changes" inside Edit Student modal (bypasses Proxy bug!)
+    if (/Saves*Changes/i.test(txt)) {
+      var nInp = document.getElementById('ejj-edit-batch-name');
+      var tInp = document.getElementById('ejj-edit-batch-time');
+      if (nInp || tInp) {
+        var combined = combineBatch(nInp ? nInp.value : '', tInp ? tInp.value : '');
+        var adm = activeAdm || (nInp && (nInp.getAttribute('data-v4-adm') || nInp.getAttribute('data-adm'))) || '';
+        if (adm) {
+          saveBatchDirectly(adm, combined);
+          // Re-send after 550ms in case native Save Changes finished slightly later
+          setTimeout(function () { saveBatchDirectly(adm, combined); }, 550);
+        }
+      }
+    }
+  }, true);
+
+  setTimeout(loadLiveBatches, 600);
+  setInterval(paintTableAndBiodata, 800);
+})();
+</script>
+<!-- EJJ_BATCH_SAVE_FIX_V4_END -->
 </div>
         <div data-tab="fees" class="admin-tab-panel hidden"><div id="tab-fees" class="admin-tab-panel hidden space-y-6">
   <!-- Official Payment Numbers -->
@@ -10257,6 +10429,71 @@ var settingsClassesCache = [];
 })();
 </script>
 <!-- EJJ_SP_FEES_SYNC_END -->
+
+<!-- EJJ_SP_BATCH_SYNC_START -->
+<script>
+(function () {
+  if (window.__EJJ_SP_BATCH_SYNC__) return;
+  window.__EJJ_SP_BATCH_SYNC__ = true;
+
+  var spBatch = '';
+
+  function paintSpBatch() {
+    if (!spBatch) return;
+    // 1. Add Batch badge beside "ID: 2027008 • Class 9" in top bar & overview header
+    var els = document.querySelectorAll('div, p, span');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length > 1) continue;
+      var txt = (el.textContent || '').trim();
+      if (/^ID:s*d+s*[•·-]s*Classs+/i.test(txt) && txt.indexOf(spBatch) === -1) {
+        el.textContent = txt + ' • ' + spBatch;
+      }
+    }
+    // 2. Add Batch & Time item inside Overview Biodata grid (right after Class)
+    var labels = document.querySelectorAll('div, span, p');
+    for (var j = 0; j < labels.length; j++) {
+      var lb = labels[j];
+      if (lb.children.length === 0 && /^Class$/i.test((lb.textContent || '').trim())) {
+        var cell = lb.parentElement;
+        var grid = cell && cell.parentElement;
+        if (grid && !grid.querySelector('.ejj-sp-batch-cell')) {
+          var clone = cell.cloneNode(true);
+          clone.className = (clone.className || '') + ' ejj-sp-batch-cell';
+          var kids = clone.querySelectorAll('div, span, p, strong, b');
+          if (kids.length >= 2) {
+            kids[0].textContent = 'Batch & Time';
+            kids[1].textContent = spBatch;
+            kids[1].style.color = '#065f46';
+          } else {
+            clone.innerHTML = '<div style="font-size:11px;color:#64748b;">Batch &amp; Time</div><div style="font-size:13px;font-weight:700;color:#065f46;">' + spBatch + '</div>';
+          }
+          grid.insertBefore(clone, cell.nextSibling);
+        }
+      }
+    }
+  }
+
+  function loadSpBatch() {
+    if (!(window.google && window.google.script && window.google.script.run)) return;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        var stu = (res && (res.student || res.profile)) || {};
+        var b = String(stu.batch || stu.batchName || '').trim();
+        if (b) {
+          spBatch = b;
+          paintSpBatch();
+        }
+      })
+      .withFailureHandler(function () {})
+      .getStudentPortalData();
+  }
+
+  setTimeout(loadSpBatch, 650);
+  setInterval(paintSpBatch, 900);
+})();
+</script>
+<!-- EJJ_SP_BATCH_SYNC_END -->
 </body></html>'
     );
     w.document.close();
