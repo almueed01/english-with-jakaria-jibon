@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ejj-portal-v2026-12-31-fresh2';
+const CACHE_NAME = 'ejj-portal-v2026-12-31-exam-pro';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {
   event.waitUntil(
