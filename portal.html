@@ -3176,6 +3176,37 @@
 })();
 </script>
 <!-- EJJ_FEE_SYNC_FIX_END -->
+
+<!-- EJJ_FEES_TYPE_PASS_START -->
+<script>
+(function () {
+  if (window.__EJJ_FEES_TYPE_PASS__) return;
+  window.__EJJ_FEES_TYPE_PASS__ = true;
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!btn || !(window.google && window.google.script && window.google.script.run)) return;
+    var txt = (btn.textContent || '').trim();
+    if (!/Save Class Fee/i.test(txt)) return;
+
+    var card = btn.closest('.card, section, div[class*="bg-white"], div[class*="rounded"]') || document;
+    var selects = card.querySelectorAll('select');
+    var clsSel = selects[0];
+    var typeSel = selects.length > 1 ? selects[1] : null;
+    var amtInp = card.querySelector('input[type="number"], input[type="text"]');
+    var clsVal = clsSel ? String(clsSel.value || '').trim() : '';
+    var typeVal = typeSel ? String(typeSel.value || (typeSel.selectedOptions && typeSel.selectedOptions[0] && typeSel.selectedOptions[0].textContent) || 'regular').trim() : 'regular';
+    var amtVal = amtInp ? Number(amtInp.value || 0) : 0;
+
+    if (clsVal && amtVal >= 0 && /model|admis/i.test(typeVal)) {
+      window.google.script.run
+        .withSuccessHandler(function () {})
+        .saveClassMonthlyFee({ className: clsVal, amount: amtVal, feeType: typeVal, applyToStudents: true });
+    }
+  }, true);
+})();
+</script>
+<!-- EJJ_FEES_TYPE_PASS_END -->
 </div>
         <div data-tab="results" class="admin-tab-panel hidden"><div id="tab-results" class="admin-tab-panel hidden space-y-6">
   <!-- Bulk Marks Entry Card -->
@@ -10067,6 +10098,165 @@ var settingsClassesCache = [];
   })();
 </script>
 
+
+<!-- EJJ_SP_FEES_SYNC_START -->
+<script>
+(function () {
+  if (window.__EJJ_SP_FEES_SYNC__) return;
+  window.__EJJ_SP_FEES_SYNC__ = true;
+
+  var state = {
+    regular: 0,
+    model: 0,
+    admission: 0,
+    bkash: '',
+    nagad: '',
+    rocket: '',
+    loaded: false
+  };
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function getSelectedFeeAmount() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var opts = Array.prototype.slice.call(sels[i].options || []).map(function (o) {
+        return String(o.textContent || o.value || '').toLowerCase();
+      }).join(' ');
+      if (opts.indexOf('regular') !== -1 || opts.indexOf('model') !== -1 || opts.indexOf('admission') !== -1) {
+        var val = String(sels[i].value || (sels[i].selectedOptions && sels[i].selectedOptions[0] && sels[i].selectedOptions[0].textContent) || '').toLowerCase();
+        if (val.indexOf('model') !== -1) return state.model;
+        if (val.indexOf('admis') !== -1) return state.admission;
+        return state.regular;
+      }
+    }
+    return state.regular;
+  }
+
+  function syncDom() {
+    if (!state.loaded) return;
+
+    // 1. Update Overview "Regular Monthly Fee" card value
+    var allEls = document.querySelectorAll('div, p, span, h1, h2, h3, h4, strong, b');
+    for (var i = 0; i < allEls.length; i++) {
+      var el = allEls[i];
+      if (el.children.length === 0) {
+        var t = (el.textContent || '').trim();
+        if (/^Regular:s*৳?s*d[d,]*$/i.test(t)) {
+          var nextR = 'Regular: ৳' + state.regular;
+          if (t !== nextR) el.textContent = nextR;
+        } else if (/^Model Test:s*৳?s*d[d,]*$/i.test(t)) {
+          var nextM = 'Model Test: ৳' + state.model;
+          if (t !== nextM) el.textContent = nextM;
+        } else if (/^Admission:s*৳?s*d[d,]*$/i.test(t)) {
+          var nextA = 'Admission: ৳' + state.admission;
+          if (t !== nextA) el.textContent = nextA;
+        } else if (/^Regular Monthly Fee$/i.test(t)) {
+          var card = el.parentElement;
+          if (card) {
+            var nums = card.querySelectorAll('div, p, span, h2, h3, strong, b');
+            for (var j = 0; j < nums.length; j++) {
+              var nt = (nums[j].textContent || '').trim();
+              if (nums[j] !== el && nums[j].children.length === 0 && /^৳?s*d[d,]*$/.test(nt)) {
+                var nextOv = '৳' + state.regular;
+                if (nt !== nextOv) nums[j].textContent = nextOv;
+              }
+            }
+          }
+        } else if (/^BKASHs*(OFFICIAL)$/i.test(t) && state.bkash) {
+          updateSiblingPhone(el, state.bkash);
+        } else if (/^NAGADs*(OFFICIAL)$/i.test(t) && state.nagad) {
+          updateSiblingPhone(el, state.nagad);
+        } else if (/^ROCKETs*(OFFICIAL)$/i.test(t) && state.rocket) {
+          updateSiblingPhone(el, state.rocket);
+        }
+      }
+    }
+
+    // 2. Update "Submit Payment (৳...)" button
+    var btns = document.querySelectorAll('button');
+    var activeAmt = getSelectedFeeAmount();
+    for (var b = 0; b < btns.length; b++) {
+      var bt = (btns[b].textContent || '').trim();
+      if (/^Submit Payments*(৳?s*d[d,]*)$/i.test(bt)) {
+        var nextBt = 'Submit Payment (৳' + activeAmt + ')';
+        if (bt !== nextBt) btns[b].textContent = nextBt;
+      }
+    }
+  }
+
+  function updateSiblingPhone(labelEl, num) {
+    var box = labelEl.parentElement;
+    if (!box) return;
+    var kids = box.querySelectorAll('div, p, span, strong, b');
+    for (var k = 0; k < kids.length; k++) {
+      if (kids[k] !== labelEl && kids[k].children.length === 0) {
+        var txt = (kids[k].textContent || '').trim();
+        if (/^[ds-+]{6,}$/.test(txt) && txt !== num) {
+          kids[k].textContent = num;
+        }
+      }
+    }
+  }
+
+  function fetchLiveStudentFees() {
+    if (!hasGas()) return;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res) return;
+        var fs = res.feeStructure || {};
+        var stu = res.student || res.profile || {};
+        state.regular = Number(res.monthlyFee ?? res.regularFee ?? fs.regular ?? stu.monthlyFee ?? 0) || 0;
+        state.model = Number(res.modelFee ?? res.modelTestFee ?? fs.model ?? stu.modelFee ?? 0) || 0;
+        state.admission = Number(res.admissionFee ?? fs.admission ?? stu.admissionFee ?? 0) || 0;
+
+        var pn = res.paymentNumbers || {};
+        var cfg = res.config || {};
+        var pick = function (a, b, c, d) {
+          var arr = [a, b, c, d];
+          for (var i = 0; i < arr.length; i++) {
+            var v = String(arr[i] || '').trim();
+            if (v && v !== '01700-000000') return v;
+          }
+          return '';
+        };
+        state.bkash = pick(pn.bkash, cfg.bkash, cfg.bkashNumber, cfg.bkash_number);
+        state.nagad = pick(pn.nagad, cfg.nagad, cfg.nagadNumber, cfg.nagad_number);
+        state.rocket = pick(pn.rocket, cfg.rocket, cfg.rocketNumber, cfg.rocket_number);
+        state.loaded = true;
+        syncDom();
+      })
+      .withFailureHandler(function () {})
+      .getStudentPortalData();
+  }
+
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.tagName === 'SELECT') {
+      setTimeout(syncDom, 40);
+    }
+  }, true);
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (btn && /refresh/i.test((btn.textContent || '').trim())) {
+      setTimeout(fetchLiveStudentFees, 350);
+    }
+    setTimeout(syncDom, 120);
+  }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(fetchLiveStudentFees, 500);
+    });
+  } else {
+    setTimeout(fetchLiveStudentFees, 500);
+  }
+  setInterval(syncDom, 700);
+})();
+</script>
+<!-- EJJ_SP_FEES_SYNC_END -->
 </body></html>'
     );
     w.document.close();
