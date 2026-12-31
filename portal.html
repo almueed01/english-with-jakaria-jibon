@@ -1492,7 +1492,7 @@
       (isErr ? '#dc2626' : '#059669') +
       ';';
     document.body.appendChild(d);
-    setTimeout(function () { if (d && d.parentNode) d.remove(); }, isErr ? 6000 : 3000);
+    setTimeout(function () { if (d && d.parentNode) d.remove(); }, isErr ? 6000 : 3500);
   }
 
   function parseBatchString(raw) {
@@ -1546,6 +1546,18 @@
     return nm;
   }
 
+  function readEditStateFromDOM() {
+    var box = document.getElementById('ejj-edit7d-box');
+    if (!box) return serializeBatch(editState);
+    var nmInp = box.querySelector('#ejj-edit7d-name');
+    if (nmInp) editState.name = nmInp.value;
+    box.querySelectorAll('[data-7dt]').forEach(function (inp) {
+      var d = inp.getAttribute('data-7dt');
+      if (d) editState.days[d] = inp.value;
+    });
+    return serializeBatch(editState);
+  }
+
   function formatShortSummary(raw) {
     var p = parseBatchString(raw);
     var dayKeys = DAYS.filter(function (d) { return p.days[d] !== undefined; });
@@ -1557,6 +1569,32 @@
   function extractAdm(txt) {
     var m = String(txt || '').match(/\b(20\d{4,}|[A-Z]{2,}\d{3,})\b/);
     return m ? m[1] : '';
+  }
+
+  function resolveEditAdm(modal, headingText) {
+    if (activeEditAdm) return activeEditAdm;
+    if (headingText) {
+      var nmMatch = headingText.match(/Edit Student\s*[\u2014\u2013\-]\s*(.+)$/i);
+      if (nmMatch) {
+        var key = nmMatch[1].trim().toLowerCase();
+        if (nameToAdm[key]) return nameToAdm[key];
+      }
+    }
+    if (modal) {
+      var labels = modal.querySelectorAll('label');
+      for (var i = 0; i < labels.length; i++) {
+        if (/^Full Name/i.test((labels[i].textContent || '').trim())) {
+          var inp = labels[i].parentNode && labels[i].parentNode.querySelector('input');
+          if (inp && inp.value) {
+            var k2 = inp.value.trim().toLowerCase();
+            if (nameToAdm[k2]) return nameToAdm[k2];
+          }
+        }
+      }
+      var fromModal = extractAdm(modal.textContent || '');
+      if (fromModal) return fromModal;
+    }
+    return '';
   }
 
   function loadBatches() {
@@ -1584,7 +1622,6 @@
       .getStudentsInitData();
   }
 
-  // Reusable 7-Day Widget builder (used in BOTH Edit Student modal AND New Admission form)
   function buildSchedulerWidget(prefix, stateObj, onChange) {
     var box = document.createElement('div');
     box.id = prefix + '-box';
@@ -1686,7 +1723,6 @@
       if (/^Batch\s*&\s*Time/i.test(lt)) {
         var wrap = labels[i].parentNode;
         if (!wrap || wrap.closest('#ejj-edit7d-box')) continue;
-        // Skip if inside Edit Student modal
         var modalCheck = wrap.closest('[class*="fixed"], [class*="modal"]');
         if (modalCheck && /Edit Student/i.test(modalCheck.textContent || '')) continue;
         var origInp = wrap.querySelector('input');
@@ -1705,29 +1741,26 @@
     }
   }
 
-  function injectEditScheduler() {
+  function findEditModal() {
     var headings = document.querySelectorAll('h2, h3, h4, div');
-    var modal = null;
-    var headingText = '';
     for (var i = 0; i < headings.length; i++) {
       var el = headings[i];
       if (el.children.length > 1) continue;
       var t = (el.textContent || '').trim();
       if (/^Edit Student\b/i.test(t)) {
-        headingText = t;
-        modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (el.parentNode && el.parentNode.parentNode);
-        break;
+        var modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (el.parentNode && el.parentNode.parentNode);
+        return { modal: modal, headingText: t };
       }
     }
-    if (!modal || document.getElementById('ejj-edit7d-box')) return;
+    return null;
+  }
 
-    // Fallback: resolve admissionNo from modal heading or Full Name input if click didn't catch it
-    if (!activeEditAdm) {
-      var nmMatch = headingText.match(/Edit Student\s*[\u2014\u2013\-]\s*(.+)$/i);
-      if (nmMatch && nameToAdm[nmMatch[1].trim().toLowerCase()]) {
-        activeEditAdm = nameToAdm[nmMatch[1].trim().toLowerCase()];
-      }
-    }
+  function injectEditScheduler() {
+    var found = findEditModal();
+    if (!found || !found.modal || document.getElementById('ejj-edit7d-box')) return;
+    var modal = found.modal;
+
+    activeEditAdm = resolveEditAdm(modal, found.headingText);
 
     var labels = modal.querySelectorAll('label');
     var clsWrap = null;
@@ -1836,21 +1869,24 @@
       var adm = m[1];
       var raw = batchMap[adm] || '';
       var box = el.parentNode && el.parentNode.querySelector('.ejj-7d-bio');
-      if (!raw) { if (box) box.remove(); continue; }
-      var parsed = parseBatchString(raw);
       if (!box && el.parentNode) {
         box = document.createElement('div');
         box.className = 'ejj-7d-bio';
-        box.style.cssText = 'margin-top:6px;padding:6px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;line-height:1.45;';
         el.parentNode.appendChild(box);
       }
+      if (!box) continue;
+      if (!raw) {
+        box.style.cssText = 'margin-top:8px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:11.5px;font-weight:600;';
+        box.innerHTML = '<b>Batch &amp; Schedule:</b> Not Assigned Yet (click Edit / Photo to set)';
+        continue;
+      }
+      var parsed = parseBatchString(raw);
+      box.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;line-height:1.45;';
       var dayLines = DAYS.filter(function (d) { return parsed.days[d] !== undefined; }).map(function (d) {
         return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px;"><b>' + d + ':</b> ' + esc(parsed.days[d] || 'Time TBD') + '</span>';
       }).join('');
-      if (box) {
-        box.innerHTML = (parsed.name ? '<div>Batch: <b>' + esc(parsed.name) + '</b></div>' : '<div><b>Batch Schedule</b></div>') +
-          (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : '');
-      }
+      box.innerHTML = (parsed.name ? '<div>Batch: <b>' + esc(parsed.name) + '</b></div>' : '<div><b>Batch Schedule</b></div>') +
+        (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : '');
     }
   }
 
@@ -1873,8 +1909,8 @@
     schedulePaint();
     window.google.script.run
       .withSuccessHandler(function () {
-        if (showFeedback) showToast('Batch schedule saved & synced to Student Portal!');
-        setTimeout(loadBatches, 350);
+        if (showFeedback) showToast('Batch saved for ' + adm + ' & synced to Student Portal!');
+        setTimeout(loadBatches, 400);
       })
       .withFailureHandler(function (err) {
         var msg = (err && err.message) ? err.message : String(err || 'Batch save failed');
@@ -1892,9 +1928,10 @@
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
 
-    if (/Edit\s*\/\s*Photo/i.test(txt)) {
+    if (/Edit\s*\/\s*Photo|Upload\s*\/\s*Edit\s*Photo/i.test(txt)) {
       var tr = btn.closest('tr');
-      activeEditAdm = tr ? extractAdm(tr.textContent || '') : '';
+      var modalBio = btn.closest('[class*="fixed"], [class*="modal"]');
+      activeEditAdm = tr ? extractAdm(tr.textContent || '') : (modalBio ? extractAdm(modalBio.textContent || '') : '');
       setTimeout(injectEditScheduler, 60);
       setTimeout(injectEditScheduler, 220);
       return;
@@ -1907,10 +1944,15 @@
     }
 
     if (/Save\s*Changes/i.test(txt) && document.getElementById('ejj-edit7d-box')) {
-      var serialized = serializeBatch(editState);
-      if (activeEditAdm) {
-        saveBatchNow(activeEditAdm, serialized, true);
-        setTimeout(function () { saveBatchNow(activeEditAdm, serialized, false); }, 700);
+      var found = findEditModal();
+      var adm = resolveEditAdm(found && found.modal, found && found.headingText);
+      var serialized = readEditStateFromDOM();
+      if (adm) {
+        activeEditAdm = adm;
+        saveBatchNow(adm, serialized, true);
+        setTimeout(function () { saveBatchNow(adm, serialized, false); }, 800);
+      } else {
+        showToast('Could not detect Student ID for batch save.', true);
       }
     }
   }, true);
@@ -2730,7 +2772,7 @@
       (isErr ? '#dc2626' : '#059669') +
       ';';
     document.body.appendChild(d);
-    setTimeout(function () { if (d && d.parentNode) d.remove(); }, isErr ? 6000 : 3000);
+    setTimeout(function () { if (d && d.parentNode) d.remove(); }, isErr ? 6000 : 3500);
   }
 
   function parseBatchString(raw) {
@@ -2784,6 +2826,18 @@
     return nm;
   }
 
+  function readEditStateFromDOM() {
+    var box = document.getElementById('ejj-edit7d-box');
+    if (!box) return serializeBatch(editState);
+    var nmInp = box.querySelector('#ejj-edit7d-name');
+    if (nmInp) editState.name = nmInp.value;
+    box.querySelectorAll('[data-7dt]').forEach(function (inp) {
+      var d = inp.getAttribute('data-7dt');
+      if (d) editState.days[d] = inp.value;
+    });
+    return serializeBatch(editState);
+  }
+
   function formatShortSummary(raw) {
     var p = parseBatchString(raw);
     var dayKeys = DAYS.filter(function (d) { return p.days[d] !== undefined; });
@@ -2795,6 +2849,32 @@
   function extractAdm(txt) {
     var m = String(txt || '').match(/\b(20\d{4,}|[A-Z]{2,}\d{3,})\b/);
     return m ? m[1] : '';
+  }
+
+  function resolveEditAdm(modal, headingText) {
+    if (activeEditAdm) return activeEditAdm;
+    if (headingText) {
+      var nmMatch = headingText.match(/Edit Student\s*[\u2014\u2013\-]\s*(.+)$/i);
+      if (nmMatch) {
+        var key = nmMatch[1].trim().toLowerCase();
+        if (nameToAdm[key]) return nameToAdm[key];
+      }
+    }
+    if (modal) {
+      var labels = modal.querySelectorAll('label');
+      for (var i = 0; i < labels.length; i++) {
+        if (/^Full Name/i.test((labels[i].textContent || '').trim())) {
+          var inp = labels[i].parentNode && labels[i].parentNode.querySelector('input');
+          if (inp && inp.value) {
+            var k2 = inp.value.trim().toLowerCase();
+            if (nameToAdm[k2]) return nameToAdm[k2];
+          }
+        }
+      }
+      var fromModal = extractAdm(modal.textContent || '');
+      if (fromModal) return fromModal;
+    }
+    return '';
   }
 
   function loadBatches() {
@@ -2822,7 +2902,6 @@
       .getStudentsInitData();
   }
 
-  // Reusable 7-Day Widget builder (used in BOTH Edit Student modal AND New Admission form)
   function buildSchedulerWidget(prefix, stateObj, onChange) {
     var box = document.createElement('div');
     box.id = prefix + '-box';
@@ -2924,7 +3003,6 @@
       if (/^Batch\s*&\s*Time/i.test(lt)) {
         var wrap = labels[i].parentNode;
         if (!wrap || wrap.closest('#ejj-edit7d-box')) continue;
-        // Skip if inside Edit Student modal
         var modalCheck = wrap.closest('[class*="fixed"], [class*="modal"]');
         if (modalCheck && /Edit Student/i.test(modalCheck.textContent || '')) continue;
         var origInp = wrap.querySelector('input');
@@ -2943,29 +3021,26 @@
     }
   }
 
-  function injectEditScheduler() {
+  function findEditModal() {
     var headings = document.querySelectorAll('h2, h3, h4, div');
-    var modal = null;
-    var headingText = '';
     for (var i = 0; i < headings.length; i++) {
       var el = headings[i];
       if (el.children.length > 1) continue;
       var t = (el.textContent || '').trim();
       if (/^Edit Student\b/i.test(t)) {
-        headingText = t;
-        modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (el.parentNode && el.parentNode.parentNode);
-        break;
+        var modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (el.parentNode && el.parentNode.parentNode);
+        return { modal: modal, headingText: t };
       }
     }
-    if (!modal || document.getElementById('ejj-edit7d-box')) return;
+    return null;
+  }
 
-    // Fallback: resolve admissionNo from modal heading or Full Name input if click didn't catch it
-    if (!activeEditAdm) {
-      var nmMatch = headingText.match(/Edit Student\s*[\u2014\u2013\-]\s*(.+)$/i);
-      if (nmMatch && nameToAdm[nmMatch[1].trim().toLowerCase()]) {
-        activeEditAdm = nameToAdm[nmMatch[1].trim().toLowerCase()];
-      }
-    }
+  function injectEditScheduler() {
+    var found = findEditModal();
+    if (!found || !found.modal || document.getElementById('ejj-edit7d-box')) return;
+    var modal = found.modal;
+
+    activeEditAdm = resolveEditAdm(modal, found.headingText);
 
     var labels = modal.querySelectorAll('label');
     var clsWrap = null;
@@ -3074,21 +3149,24 @@
       var adm = m[1];
       var raw = batchMap[adm] || '';
       var box = el.parentNode && el.parentNode.querySelector('.ejj-7d-bio');
-      if (!raw) { if (box) box.remove(); continue; }
-      var parsed = parseBatchString(raw);
       if (!box && el.parentNode) {
         box = document.createElement('div');
         box.className = 'ejj-7d-bio';
-        box.style.cssText = 'margin-top:6px;padding:6px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;line-height:1.45;';
         el.parentNode.appendChild(box);
       }
+      if (!box) continue;
+      if (!raw) {
+        box.style.cssText = 'margin-top:8px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:11.5px;font-weight:600;';
+        box.innerHTML = '<b>Batch &amp; Schedule:</b> Not Assigned Yet (click Edit / Photo to set)';
+        continue;
+      }
+      var parsed = parseBatchString(raw);
+      box.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;line-height:1.45;';
       var dayLines = DAYS.filter(function (d) { return parsed.days[d] !== undefined; }).map(function (d) {
         return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px;"><b>' + d + ':</b> ' + esc(parsed.days[d] || 'Time TBD') + '</span>';
       }).join('');
-      if (box) {
-        box.innerHTML = (parsed.name ? '<div>Batch: <b>' + esc(parsed.name) + '</b></div>' : '<div><b>Batch Schedule</b></div>') +
-          (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : '');
-      }
+      box.innerHTML = (parsed.name ? '<div>Batch: <b>' + esc(parsed.name) + '</b></div>' : '<div><b>Batch Schedule</b></div>') +
+        (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : '');
     }
   }
 
@@ -3111,8 +3189,8 @@
     schedulePaint();
     window.google.script.run
       .withSuccessHandler(function () {
-        if (showFeedback) showToast('Batch schedule saved & synced to Student Portal!');
-        setTimeout(loadBatches, 350);
+        if (showFeedback) showToast('Batch saved for ' + adm + ' & synced to Student Portal!');
+        setTimeout(loadBatches, 400);
       })
       .withFailureHandler(function (err) {
         var msg = (err && err.message) ? err.message : String(err || 'Batch save failed');
@@ -3130,9 +3208,10 @@
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
 
-    if (/Edit\s*\/\s*Photo/i.test(txt)) {
+    if (/Edit\s*\/\s*Photo|Upload\s*\/\s*Edit\s*Photo/i.test(txt)) {
       var tr = btn.closest('tr');
-      activeEditAdm = tr ? extractAdm(tr.textContent || '') : '';
+      var modalBio = btn.closest('[class*="fixed"], [class*="modal"]');
+      activeEditAdm = tr ? extractAdm(tr.textContent || '') : (modalBio ? extractAdm(modalBio.textContent || '') : '');
       setTimeout(injectEditScheduler, 60);
       setTimeout(injectEditScheduler, 220);
       return;
@@ -3145,10 +3224,15 @@
     }
 
     if (/Save\s*Changes/i.test(txt) && document.getElementById('ejj-edit7d-box')) {
-      var serialized = serializeBatch(editState);
-      if (activeEditAdm) {
-        saveBatchNow(activeEditAdm, serialized, true);
-        setTimeout(function () { saveBatchNow(activeEditAdm, serialized, false); }, 700);
+      var found = findEditModal();
+      var adm = resolveEditAdm(found && found.modal, found && found.headingText);
+      var serialized = readEditStateFromDOM();
+      if (adm) {
+        activeEditAdm = adm;
+        saveBatchNow(adm, serialized, true);
+        setTimeout(function () { saveBatchNow(adm, serialized, false); }, 800);
+      } else {
+        showToast('Could not detect Student ID for batch save.', true);
       }
     }
   }, true);
@@ -9857,8 +9941,7 @@ var settingsClassesCache = [];
   }
 
   function injectOverviewBatchCard() {
-    if (!st.batch) return;
-    // Find the "Status" card inside Overview profile grid to place Batch & Schedule right beside/below it
+    // Always show a dedicated Batch & Class Schedule card inside Overview profile grid
     var els = document.querySelectorAll('div, span, p');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
@@ -9871,23 +9954,31 @@ var settingsClassesCache = [];
         if (!existing) {
           existing = document.createElement('div');
           existing.id = 'ejj-sp-batch-card';
-          existing.style.cssText = 'grid-column:1 / -1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:2px;';
           grid.appendChild(existing);
         }
-        var p = parseBatch(st.batch);
-        var chips = DAYS.filter(function (d) { return p.days[d] !== undefined; }).map(function (d) {
-          return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:2px 8px;margin:3px 6px 0 0;font-size:12px;color:#065f46;"><b>' + d + ':</b> ' + esc(p.days[d] || 'Time TBD') + '</span>';
-        }).join('');
-        existing.innerHTML =
-          '<div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
-          (p.name ? '<div style="font-size:13.5px;font-weight:800;color:#064e3b;margin-top:2px;">' + esc(p.name) + '</div>' : '') +
-          (chips ? '<div style="margin-top:2px;">' + chips + '</div>' : (!p.name ? '<div style="font-size:13px;font-weight:700;color:#064e3b;">' + esc(st.batch) + '</div>' : ''));
+        if (!st.batch) {
+          existing.style.cssText = 'grid-column:1 / -1;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;margin-top:2px;';
+          existing.innerHTML =
+            '<div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
+            '<div style="font-size:13px;font-weight:600;color:#475569;margin-top:2px;">Not Assigned Yet</div>';
+        } else {
+          var p = parseBatch(st.batch);
+          var chips = DAYS.filter(function (d) { return p.days[d] !== undefined; }).map(function (d) {
+            return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:2px 8px;margin:3px 6px 0 0;font-size:12px;color:#065f46;"><b>' + d + ':</b> ' + esc(p.days[d] || 'Time TBD') + '</span>';
+          }).join('');
+          existing.style.cssText = 'grid-column:1 / -1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:2px;';
+          existing.innerHTML =
+            '<div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
+            (p.name ? '<div style="font-size:13.5px;font-weight:800;color:#064e3b;margin-top:2px;">' + esc(p.name) + '</div>' : '') +
+            (chips ? '<div style="margin-top:2px;">' + chips + '</div>' : (!p.name ? '<div style="font-size:13px;font-weight:700;color:#064e3b;">' + esc(st.batch) + '</div>' : ''));
+        }
         break;
       }
     }
   }
 
   function applyAll() {
+    injectOverviewBatchCard();
     if (!st.ready) return;
     var activeAmt = getSelectedFeeAmount();
     var batchTag = shortBatch(st.batch);
@@ -9928,8 +10019,6 @@ var settingsClassesCache = [];
         el.textContent = t + ' \u2022 ' + batchTag;
       }
     }
-
-    injectOverviewBatchCard();
   }
 
   function schedule() {
