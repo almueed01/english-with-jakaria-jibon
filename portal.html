@@ -6105,10 +6105,14 @@
   .ejj-pc-inp:focus{outline:none;border-color:#065f46;box-shadow:0 0 0 2px rgba(6,95,70,.15);}
   .ejj-pc-table-wrap table{border-collapse:collapse;margin:6px 0;font-size:12px;width:100%;}
   .ejj-pc-table-wrap td,.ejj-pc-table-wrap th{border:1px solid #475569;padding:5px 8px;text-align:center;}
+  .ejj-pc-qbtn{border:1px solid #cbd5e1;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;background:#f8fafc;color:#334155;}
+  .ejj-pc-qbtn.ok{background:#dcfce7;border-color:#86efac;color:#166534;}
+  .ejj-pc-qbtn.no{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
 </style>
-<script id="ejj-phase-bc-v1">
+<script id="ejj-phase-bc-v2">
 (function () {
-  var MAX_OCR_BYTES = 10 * 1024 * 1024; // 10 MB cap
+  var MAX_OCR_BYTES = 10 * 1024 * 1024;
+  var activeExamTab = 1; // 1=Create, 2=Question Bank, 3=Published, 4=Sessions & Submissions
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -6120,6 +6124,101 @@
 
   function hasGas() {
     return !!(window.google && window.google.script && window.google.script.run);
+  }
+
+  // --------------------------------------------------------------------------
+  // FIX 1 & 2: Strict Tab Detection & Visibility Isolation
+  // --------------------------------------------------------------------------
+  function detectActiveExamTab() {
+    var btns = document.querySelectorAll('button, [role="tab"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var t = (b.textContent || '').trim();
+      var num = 0;
+      if (/^1\.\s*Create/i.test(t)) num = 1;
+      else if (/^2\.\s*Question\s*Bank/i.test(t)) num = 2;
+      else if (/^3\.\s*Published/i.test(t)) num = 3;
+      else if (/^4\.\s*Sessions/i.test(t)) num = 4;
+      if (!num) continue;
+
+      if (!b.getAttribute('data-ejj-tab-hook')) {
+        b.setAttribute('data-ejj-tab-hook', String(num));
+        b.addEventListener('click', (function (n) {
+          return function () {
+            activeExamTab = n;
+            setTimeout(syncTabVisibility, 25);
+            setTimeout(syncTabVisibility, 180);
+          };
+        })(num));
+      }
+
+      // Detect active tab via classes or computed dark-indigo background
+      var cls = (b.className || '').toLowerCase();
+      var bg = '';
+      try { bg = window.getComputedStyle(b).backgroundColor || ''; } catch (e) {}
+      var isIndigo = bg.indexOf('49, 46, 129') !== -1 || bg.indexOf('55, 48, 163') !== -1 || bg.indexOf('67, 56, 202') !== -1 || bg.indexOf('79, 70, 229') !== -1 || bg.indexOf('6, 95, 70') !== -1;
+      if (cls.indexOf('active') !== -1 || cls.indexOf('bg-indigo') !== -1 || isIndigo) {
+        activeExamTab = num;
+      }
+    }
+    return activeExamTab;
+  }
+
+  function findTab4ContentAnchor() {
+    // Look strictly for headings INSIDE Tab 4's body (never tab buttons!)
+    var els = document.querySelectorAll('h2, h3, h4, .card-title, div');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.tagName === 'BUTTON' || el.closest('button')) continue;
+      if (el.children.length > 1) continue;
+      var txt = (el.textContent || '').trim();
+      if (/^Submitted Answer Sheets/i.test(txt) || /^Student Timer & Lock Control/i.test(txt)) {
+        // Walk up to the row/grid wrapper that holds both cards in Tab 4
+        var card = el.closest('.card, [class*="bg-white"], [class*="rounded"]');
+        if (card && card.parentNode) return card.parentNode;
+        return el.parentNode;
+      }
+    }
+    return null;
+  }
+
+  function syncTabVisibility() {
+    var tab = detectActiveExamTab();
+
+    // 1. Question Bank & Exam Builder ONLY visible on Tab 2
+    var paRoot = document.getElementById('ejj-phase-a-root');
+    if (paRoot) {
+      paRoot.style.display = (tab === 2) ? 'block' : 'none';
+    }
+
+    // 2. Teacher Script Checking Bar ONLY visible on Tab 4 (and NEVER inside top tab bar)
+    var bar = document.getElementById('ejj-pc-launch-bar');
+    if (bar) {
+      // If somehow inside a button flex bar, remove so it re-mounts cleanly in Tab 4
+      if (bar.parentNode && bar.parentNode.querySelector('button[data-ejj-tab-hook="4"]')) {
+        bar.parentNode.removeChild(bar);
+        bar = null;
+      }
+    }
+    if (!bar) {
+      var anchor = findTab4ContentAnchor();
+      if (anchor && anchor.parentNode) {
+        bar = document.createElement('div');
+        bar.id = 'ejj-pc-launch-bar';
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:11px 16px;margin:0 0 14px 0;width:100%;box-sizing:border-box;';
+        bar.innerHTML =
+          '<div>' +
+            '<div style="font-size:13.5px;font-weight:800;color:#065f46;">Teacher Script Checking &amp; Grading</div>' +
+            '<div style="font-size:11.5px;color:#047857;">View &amp; grade all student scripts, add per-question marks &amp; comments, and send instant Push Notification.</div>' +
+          '</div>' +
+          '<button type="button" id="ejj-pc-open-btn" class="ejj-pc-btn" style="background:#065f46;color:#fff;padding:8px 16px;">&#128221; Open Script Grading Queue</button>';
+        anchor.parentNode.insertBefore(bar, anchor);
+        document.getElementById('ejj-pc-open-btn').onclick = function () { openGradingModal(); };
+      }
+    }
+    if (bar) {
+      bar.style.display = (tab === 4) ? 'flex' : 'none';
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -6143,7 +6242,7 @@
           '<div style="font-size:12.5px;font-weight:800;color:#312e81;">&#128196; Auto-Scan PDF / Image (Gemini Vision OCR)</div>' +
           '<div style="font-size:11px;color:#475569;">Upload multi-page PDF or photo (max 10 MB). Extracts passages, MCQs, written &amp; HTML tables into Question Bank.</div>' +
         '</div>' +
-        '<span style="background:#312e81;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;">PHASE B OCR</span>' +
+        '<span style="background:#312e81;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;">OCR SCAN</span>' +
       '</div>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
         '<input type="file" id="ejj-pb-ocr-file" accept="application/pdf,image/*" style="flex:1;min-width:190px;font-size:12px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;" />' +
@@ -6159,30 +6258,17 @@
       var btn = document.getElementById('ejj-pb-ocr-btn');
       var file = fileInp && fileInp.files && fileInp.files[0];
 
-      if (!file) {
-        st.style.color = '#b91c1c';
-        st.textContent = 'Please choose a PDF or image file first.';
-        return;
-      }
-      if (file.size > MAX_OCR_BYTES) {
-        st.style.color = '#b91c1c';
-        st.textContent = 'File is too large (' + (file.size / 1048576).toFixed(1) + ' MB). Max allowed is 10 MB.';
-        return;
-      }
-      if (!hasGas()) {
-        st.style.color = '#b91c1c';
-        st.textContent = 'Backend connection unavailable.';
-        return;
-      }
+      if (!file) { st.style.color = '#b91c1c'; st.textContent = 'Please choose a PDF or image file first.'; return; }
+      if (file.size > MAX_OCR_BYTES) { st.style.color = '#b91c1c'; st.textContent = 'File too large (' + (file.size / 1048576).toFixed(1) + ' MB). Max 10 MB.'; return; }
+      if (!hasGas()) { st.style.color = '#b91c1c'; st.textContent = 'Backend connection unavailable.'; return; }
 
       var title = (document.getElementById('ejj-pa-a-title').value || '').trim() || file.name.replace(/\.[^.]+$/, '');
       var topic = (document.getElementById('ejj-pa-a-topic').value || 'Model Question').trim();
       var cls = (document.getElementById('ejj-pa-a-cls').value || 'All').trim();
 
-      btn.disabled = true;
-      btn.textContent = 'Scanning OCR...';
+      btn.disabled = true; btn.textContent = 'Scanning OCR...';
       st.style.color = '#3730a3';
-      st.textContent = 'Uploading & running Gemini Vision OCR (may take 10–30 sec for multi-page PDF)...';
+      st.textContent = 'Uploading & running Gemini Vision OCR (10–30 sec for multi-page PDF)...';
 
       var reader = new FileReader();
       reader.onload = function () {
@@ -6193,8 +6279,7 @@
 
         window.google.script.run
           .withSuccessHandler(function (res) {
-            btn.disabled = false;
-            btn.textContent = 'Scan & Save to Bank';
+            btn.disabled = false; btn.textContent = 'Scan & Save to Bank';
             var cnt = (res && res.count) ? res.count : 0;
             st.style.color = '#065f46';
             st.textContent = 'Saved! Extracted ' + cnt + ' question section(s) into Question Bank.';
@@ -6208,39 +6293,31 @@
             }, 900);
           })
           .withFailureHandler(function (err) {
-            btn.disabled = false;
-            btn.textContent = 'Scan & Save to Bank';
+            btn.disabled = false; btn.textContent = 'Scan & Save to Bank';
             st.style.color = '#b91c1c';
             st.textContent = 'OCR Error: ' + (err && err.message ? err.message : err);
           })
           .ocrPdfOrImageToBank({
-            title: title,
-            topic: topic,
-            className: cls,
-            base64Data: base64Data,
-            mimeType: mimeType,
-            fileName: file.name
+            title: title, topic: topic, className: cls,
+            base64Data: base64Data, mimeType: mimeType, fileName: file.name
           });
       };
       reader.onerror = function () {
-        btn.disabled = false;
-        btn.textContent = 'Scan & Save to Bank';
-        st.style.color = '#b91c1c';
-        st.textContent = 'Failed to read file.';
+        btn.disabled = false; btn.textContent = 'Scan & Save to Bank';
+        st.style.color = '#b91c1c'; st.textContent = 'Failed to read file.';
       };
       reader.readAsDataURL(file);
     };
   }
 
   // --------------------------------------------------------------------------
-  // PHASE C: Teacher Script Checking & Per-Question Grading Modal
+  // PHASE C: Teacher Script Checking & All-Students Grading Queue
   // --------------------------------------------------------------------------
   var pcState = {
     exams: [],
     submissions: [],
     filteredSubs: [],
     currentIndex: 0,
-    loaded: false,
     loading: false,
     activeBreakdown: []
   };
@@ -6254,7 +6331,6 @@
         pcState.loading = false;
         pcState.exams = Array.isArray(res && res.exams) ? res.exams : [];
         pcState.submissions = Array.isArray(res && res.submissions) ? res.submissions : [];
-        pcState.loaded = true;
         if (cb) cb(null, res);
       })
       .withFailureHandler(function (err) {
@@ -6275,17 +6351,11 @@
   function normalizeAnswersArray(ansRaw) {
     if (Array.isArray(ansRaw)) return ansRaw;
     if (ansRaw && typeof ansRaw === 'object') {
-      return Object.keys(ansRaw).map(function (k) {
-        return { qNo: k, answer: ansRaw[k] };
-      });
+      return Object.keys(ansRaw).map(function (k) { return { qNo: k, answer: ansRaw[k] }; });
     }
     if (typeof ansRaw === 'string') {
-      try {
-        var parsed = JSON.parse(ansRaw);
-        return normalizeAnswersArray(parsed);
-      } catch (e) {
-        return ansRaw ? [{ qNo: 1, answer: ansRaw }] : [];
-      }
+      try { return normalizeAnswersArray(JSON.parse(ansRaw)); }
+      catch (e) { return ansRaw ? [{ qNo: 1, answer: ansRaw }] : []; }
     }
     return [];
   }
@@ -6304,9 +6374,7 @@
     }
     var byIdx = arr[idx];
     if (byIdx != null) {
-      if (typeof byIdx === 'object') {
-        return String(byIdx.answer != null ? byIdx.answer : (byIdx.studentAnswer != null ? byIdx.studentAnswer : (byIdx.text != null ? byIdx.text : '')));
-      }
+      if (typeof byIdx === 'object') return String(byIdx.answer != null ? byIdx.answer : (byIdx.studentAnswer != null ? byIdx.studentAnswer : (byIdx.text != null ? byIdx.text : '')));
       return String(byIdx);
     }
     return '';
@@ -6328,12 +6396,28 @@
     return (t === 'MCQ' || t === 'OMR') && Array.isArray(q.options) && q.options.length >= 2;
   }
 
-  function autoCheckMcqCorrect(q, studentAns) {
+  function resolveAnswerKeyForQ(ex, q, idx) {
+    var direct = String(q.answer != null ? q.answer : (q.correctAnswer != null ? q.correctAnswer : (q.correct != null ? q.correct : ''))).trim();
+    if (direct) return direct;
+    var ak = ex && ex.answerKey;
+    if (!ak) return '';
+    var qNo = String((q && (q.qNo || q.number)) || (idx + 1));
+    if (Array.isArray(ak)) {
+      var item = ak[idx];
+      if (item && typeof item === 'object') return String(item.answer || item.correct || '').trim();
+      return String(item || '').trim();
+    }
+    if (typeof ak === 'object') {
+      return String(ak[qNo] || ak[String(idx + 1)] || ak['q' + (idx + 1)] || ak[String(idx)] || '').trim();
+    }
+    return '';
+  }
+
+  function autoCheckMcqCorrect(ex, q, idx, studentAns) {
     var s = String(studentAns || '').trim();
-    var correct = String(q.answer != null ? q.answer : (q.correctAnswer != null ? q.correctAnswer : (q.correct != null ? q.correct : ''))).trim();
+    var correct = resolveAnswerKeyForQ(ex, q, idx);
     if (!correct || !s) return null;
     if (s.toLowerCase() === correct.toLowerCase()) return true;
-    // Handle single-letter option matching (e.g. "A" vs "A) ..." or "a")
     var sLet = s.match(/^\(?([A-Da-d])\)?[.\s):]?/);
     var cLet = correct.match(/^\(?([A-Da-d])\)?[.\s):]?/);
     if (sLet && cLet && sLet[1].toLowerCase() === cLet[1].toLowerCase()) return true;
@@ -6347,9 +6431,9 @@
     m.id = 'ejj-pc-modal';
     m.style.cssText = 'display:none;position:fixed;inset:0;z-index:10200;background:rgba(15,23,42,.72);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:12px;';
     m.innerHTML =
-      '<div style="background:#f8fafc;border-radius:16px;width:100%;max-width:920px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(15,23,42,.42);font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;">' +
+      '<div style="background:#f8fafc;border-radius:16px;width:100%;max-width:960px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(15,23,42,.42);font-family:Segoe UI,Noto Sans Bengali,Arial,sans-serif;">' +
         // Header
-        '<div style="background:#065f46;color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+        '<div style="background:#065f46;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
           '<div style="min-width:200px;">' +
             '<div id="ejj-pc-title" style="font-size:15px;font-weight:800;">Teacher Script Grading</div>' +
             '<div id="ejj-pc-sub" style="font-size:11.5px;opacity:.92;"></div>' +
@@ -6361,14 +6445,21 @@
             '<button type="button" id="ejj-pc-close" style="margin-left:6px;border:none;background:rgba(255,255,255,.22);color:#fff;width:30px;height:30px;border-radius:8px;font-size:18px;font-weight:700;cursor:pointer;">&times;</button>' +
           '</div>' +
         '</div>' +
-        // Live Score Summary Bar
-        '<div style="background:#fff;border-bottom:1px solid #e2e8f0;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+        // Filter & Student Selector Bar (Jump to ANY student!)
+        '<div style="background:#fff;border-bottom:1px solid #e2e8f0;padding:9px 18px;display:flex;flex-direction:column;gap:8px;">' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-            '<span id="ejj-pc-pill-mcq" class="ejj-pc-pill" style="background:#dcfce7;color:#166534;">Auto MCQ: 0 / 0</span>' +
-            '<span id="ejj-pc-pill-wr" class="ejj-pc-pill" style="background:#e0e7ff;color:#3730a3;">Written / Table: 0 / 0</span>' +
-            '<span id="ejj-pc-pill-tot" class="ejj-pc-pill" style="background:#065f46;color:#fff;font-size:12.5px;">Total: 0 / 0</span>' +
+            '<select id="ejj-pc-exam-filter" class="ejj-pc-inp" style="min-width:170px;flex:1;"></select>' +
+            '<select id="ejj-pc-student-picker" class="ejj-pc-inp" style="min-width:230px;flex:1.6;font-weight:700;color:#0f172a;"></select>' +
+            '<input id="ejj-pc-search" type="search" class="ejj-pc-inp" placeholder="Search student name or ID..." style="min-width:170px;flex:1;" />' +
           '</div>' +
-          '<select id="ejj-pc-exam-filter" class="ejj-pc-inp" style="min-width:190px;max-width:260px;"></select>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span id="ejj-pc-pill-mcq" class="ejj-pc-pill" style="background:#dcfce7;color:#166534;">Auto MCQ: 0 / 0</span>' +
+              '<span id="ejj-pc-pill-wr" class="ejj-pc-pill" style="background:#e0e7ff;color:#3730a3;">Written / Table: 0 / 0</span>' +
+              '<span id="ejj-pc-pill-tot" class="ejj-pc-pill" style="background:#065f46;color:#fff;font-size:12.5px;">Total: 0 / 0</span>' +
+            '</div>' +
+            '<span id="ejj-pc-queue-count" style="font-size:11.5px;font-weight:700;color:#475569;"></span>' +
+          '</div>' +
         '</div>' +
         // Body
         '<div id="ejj-pc-body" style="padding:14px 18px;overflow-y:auto;flex:1;"></div>' +
@@ -6397,17 +6488,50 @@
     document.getElementById('ejj-pc-next').onclick = function () {
       if (pcState.currentIndex < pcState.filteredSubs.length - 1) { pcState.currentIndex++; renderCurrentSubmission(); }
     };
-    document.getElementById('ejj-pc-exam-filter').onchange = function () {
-      var val = this.value;
-      pcState.filteredSubs = val === '__ALL__'
-        ? pcState.submissions.slice()
-        : pcState.submissions.filter(function (s) { return String(s.examId || '') === val; });
-      pcState.currentIndex = 0;
-      renderCurrentSubmission();
+    document.getElementById('ejj-pc-exam-filter').onchange = applyModalFilters;
+    document.getElementById('ejj-pc-search').oninput = applyModalFilters;
+    document.getElementById('ejj-pc-student-picker').onchange = function () {
+      var idx = Number(this.value);
+      if (!isNaN(idx) && idx >= 0 && idx < pcState.filteredSubs.length) {
+        pcState.currentIndex = idx;
+        renderCurrentSubmission();
+      }
     };
     document.getElementById('ejj-pc-save').onclick = function () { saveCurrentGrade(false); };
     document.getElementById('ejj-pc-save-next').onclick = function () { saveCurrentGrade(true); };
     return m;
+  }
+
+  function refreshStudentPickerDropdown() {
+    var picker = document.getElementById('ejj-pc-student-picker');
+    if (!picker) return;
+    if (!pcState.filteredSubs.length) {
+      picker.innerHTML = '<option value="">No matching students</option>';
+      return;
+    }
+    picker.innerHTML = pcState.filteredSubs.map(function (s, i) {
+      var tag = Number(s.marks || 0) > 0 ? ('✓ ' + s.marks + 'm') : 'Pending';
+      return '<option value="' + i + '"' + (i === pcState.currentIndex ? ' selected' : '') + '>' +
+        esc((i + 1) + '. ' + (s.studentName || 'Student') + ' (' + (s.admissionNo || '-') + ') • ' + (s.examTitle || 'Exam') + ' [' + tag + ']') +
+        '</option>';
+    }).join('');
+    document.getElementById('ejj-pc-queue-count').textContent = 'Showing ' + pcState.filteredSubs.length + ' of ' + pcState.submissions.length + ' scripts';
+  }
+
+  function applyModalFilters() {
+    var examVal = (document.getElementById('ejj-pc-exam-filter') || {}).value || '__ALL__';
+    var q = ((document.getElementById('ejj-pc-search') || {}).value || '').trim().toLowerCase();
+    pcState.filteredSubs = pcState.submissions.filter(function (s) {
+      if (examVal !== '__ALL__' && String(s.examId || '') !== examVal) return false;
+      if (q) {
+        var hay = ((s.studentName || '') + ' ' + (s.admissionNo || '') + ' ' + (s.examTitle || '') + ' ' + (s.className || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    pcState.currentIndex = 0;
+    refreshStudentPickerDropdown();
+    renderCurrentSubmission();
   }
 
   function recalcLiveTotals() {
@@ -6433,6 +6557,8 @@
     st.textContent = '';
 
     var list = pcState.filteredSubs;
+    refreshStudentPickerDropdown();
+
     if (!list.length) {
       document.getElementById('ejj-pc-title').textContent = 'Teacher Script Grading';
       document.getElementById('ejj-pc-sub').textContent = 'No submissions found';
@@ -6441,7 +6567,7 @@
       document.getElementById('ejj-pc-next').disabled = true;
       pcState.activeBreakdown = [];
       recalcLiveTotals();
-      body.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#64748b;font-size:13px;">No student submissions found for this filter.</div>';
+      body.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#64748b;font-size:13px;">No student submissions match this filter.</div>';
       return;
     }
 
@@ -6462,7 +6588,6 @@
     var existingBd = Array.isArray(sub.breakdown) ? sub.breakdown : [];
     pcState.activeBreakdown = [];
 
-    // Case A: Digital / Hybrid Exam with questions array
     if (questions.length > 0) {
       var html = '';
       questions.forEach(function (q, idx) {
@@ -6480,7 +6605,7 @@
           initComment = String(prevG.comment || '');
           if (typeof prevG.correct === 'boolean') autoStatus = prevG.correct;
         } else if (isMcq) {
-          autoStatus = autoCheckMcqCorrect(q, stuAns);
+          autoStatus = autoCheckMcqCorrect(ex, q, idx, stuAns);
           initMarks = autoStatus === true ? maxM : 0;
         }
 
@@ -6497,13 +6622,9 @@
         var qLabel = (q && q.label) ? q.label : ('QUESTION ' + (idx + 1) + (isMcq ? ' (MCQ)' : ' (Written)'));
         var badgeHtml = '';
         if (isMcq) {
-          if (autoStatus === true) {
-            badgeHtml = '<span style="background:#dcfce7;color:#166534;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">Auto-Graded &#10003; Correct</span>';
-          } else if (autoStatus === false) {
-            badgeHtml = '<span style="background:#fee2e2;color:#991b1b;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">Auto-Graded &#10007; Incorrect</span>';
-          } else {
-            badgeHtml = '<span style="background:#fef3c7;color:#92400e;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">MCQ • Review</span>';
-          }
+          if (autoStatus === true) badgeHtml = '<span style="background:#dcfce7;color:#166534;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">Auto-Graded &#10003; Correct</span>';
+          else if (autoStatus === false) badgeHtml = '<span style="background:#fee2e2;color:#991b1b;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">Auto-Graded &#10007; Incorrect</span>';
+          else badgeHtml = '<span style="background:#fef3c7;color:#92400e;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">MCQ • Quick Grade</span>';
         } else {
           badgeHtml = '<span style="background:#e0e7ff;color:#3730a3;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">Manual Grading</span>';
         }
@@ -6530,19 +6651,20 @@
               '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:' + (stuAns ? '#065f46' : '#64748b') + ';margin-bottom:2px;">Student Answer</div>' +
               '<div style="font-size:12.5px;color:#0f172a;white-space:pre-wrap;">' + (stuAns ? esc(stuAns) : '<em style="color:#94a3b8;">Not answered</em>') + '</div>' +
             '</div>' +
-            '<div style="margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+            '<div style="margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
               '<label style="font-size:12px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:5px;">' +
                 'Marks:' +
-                '<input type="number" step="0.5" min="0" max="' + maxM + '" data-pc-idx="' + idx + '" class="ejj-pc-inp ejj-pc-mark-inp" value="' + initMarks + '" style="width:72px;font-weight:800;text-align:center;" />' +
+                '<input type="number" step="0.5" min="0" max="' + maxM + '" data-pc-idx="' + idx + '" class="ejj-pc-inp ejj-pc-mark-inp" value="' + initMarks + '" style="width:68px;font-weight:800;text-align:center;" />' +
                 '<span style="color:#64748b;font-weight:600;">/ ' + maxM + '</span>' +
               '</label>' +
-              '<input type="text" data-pc-idx="' + idx + '" class="ejj-pc-inp ejj-pc-cmt-inp" placeholder="Teacher Comment (optional)..." value="' + esc(initComment) + '" style="flex:1;min-width:220px;" />' +
+              '<button type="button" class="ejj-pc-qbtn ok" data-qset="' + idx + '" data-qval="' + maxM + '">&#10003; ' + maxM + '</button>' +
+              '<button type="button" class="ejj-pc-qbtn no" data-qset="' + idx + '" data-qval="0">&#10007; 0</button>' +
+              '<input type="text" data-pc-idx="' + idx + '" class="ejj-pc-inp ejj-pc-cmt-inp" placeholder="Teacher Comment (optional)..." value="' + esc(initComment) + '" style="flex:1;min-width:200px;" />' +
             '</div>' +
           '</div>';
       });
       body.innerHTML = html;
     } else {
-      // Case B: PDF Exam (no structured questions array)
       var totalM = Number((ex && ex.totalMarks) || 100) || 100;
       var prevFirst = existingBd[0] || {};
       var initMarksPdf = Number(sub.marks || prevFirst.marks || 0);
@@ -6573,7 +6695,6 @@
         '</div>';
     }
 
-    // Bind live inputs
     body.querySelectorAll('.ejj-pc-mark-inp').forEach(function (inp) {
       inp.oninput = function () {
         var idx = Number(this.getAttribute('data-pc-idx'));
@@ -6585,12 +6706,24 @@
         recalcLiveTotals();
       };
     });
+    body.querySelectorAll('[data-qset]').forEach(function (btn) {
+      btn.onclick = function () {
+        var idx = Number(this.getAttribute('data-qset'));
+        var v = Number(this.getAttribute('data-qval'));
+        var inp = body.querySelector('.ejj-pc-mark-inp[data-pc-idx="' + idx + '"]');
+        if (inp) inp.value = v;
+        if (pcState.activeBreakdown[idx]) {
+          pcState.activeBreakdown[idx].marks = v;
+          pcState.activeBreakdown[idx].awarded = v;
+          pcState.activeBreakdown[idx].correct = v > 0;
+        }
+        recalcLiveTotals();
+      };
+    });
     body.querySelectorAll('.ejj-pc-cmt-inp').forEach(function (inp) {
       inp.oninput = function () {
         var idx = Number(this.getAttribute('data-pc-idx'));
-        if (pcState.activeBreakdown[idx]) {
-          pcState.activeBreakdown[idx].comment = this.value;
-        }
+        if (pcState.activeBreakdown[idx]) pcState.activeBreakdown[idx].comment = this.value;
       };
     });
 
@@ -6607,41 +6740,31 @@
     var sendPush = !!(document.getElementById('ejj-pc-push') && document.getElementById('ejj-pc-push').checked);
 
     var totals = recalcLiveTotals();
-    saveBtn.disabled = true;
-    nextBtn.disabled = true;
-    st.style.color = '#3730a3';
-    st.textContent = 'Saving marks & publishing result...';
+    saveBtn.disabled = true; nextBtn.disabled = true;
+    st.style.color = '#3730a3'; st.textContent = 'Saving marks & publishing result...';
 
     var payloadBreakdown = pcState.activeBreakdown.map(function (b) {
       return {
-        qNo: b.qNo,
-        marks: b.marks,
-        awarded: b.marks,
-        maxMarks: b.maxMarks,
-        correct: b.correct,
-        comment: String(b.comment || '').trim()
+        qNo: b.qNo, marks: b.marks, awarded: b.marks, maxMarks: b.maxMarks,
+        correct: b.correct, comment: String(b.comment || '').trim()
       };
     });
 
     window.google.script.run
       .withSuccessHandler(function (res) {
-        saveBtn.disabled = false;
-        nextBtn.disabled = false;
+        saveBtn.disabled = false; nextBtn.disabled = false;
         sub.marks = totals.totGot;
         sub.breakdown = payloadBreakdown;
+        refreshStudentPickerDropdown();
         var gradeTxt = (res && res.grade) ? (' • Grade ' + res.grade) : '';
         st.style.color = '#065f46';
         st.textContent = 'Saved! ' + totals.totGot + '/' + totals.totMax + gradeTxt + (sendPush ? ' (Push sent)' : '');
         if (goNext && pcState.currentIndex < list.length - 1) {
-          setTimeout(function () {
-            pcState.currentIndex++;
-            renderCurrentSubmission();
-          }, 350);
+          setTimeout(function () { pcState.currentIndex++; renderCurrentSubmission(); }, 350);
         }
       })
       .withFailureHandler(function (err) {
-        saveBtn.disabled = false;
-        nextBtn.disabled = false;
+        saveBtn.disabled = false; nextBtn.disabled = false;
         st.style.color = '#b91c1c';
         st.textContent = 'Error: ' + (err && err.message ? err.message : err);
       })
@@ -6654,10 +6777,10 @@
       });
   }
 
-  function openGradingModal(targetSubId, targetExamId) {
+  function openGradingModal(targetSubId, targetStudentAdm, targetExamTitle) {
     var modal = ensureGradingModal();
     modal.style.display = 'flex';
-    document.getElementById('ejj-pc-body').innerHTML = '<div style="text-align:center;padding:40px;color:#475569;font-weight:700;">Loading submissions &amp; questions...</div>';
+    document.getElementById('ejj-pc-body').innerHTML = '<div style="text-align:center;padding:40px;color:#475569;font-weight:700;">Loading all student submissions &amp; questions...</div>';
 
     fetchGradingData(function (err) {
       if (err) {
@@ -6665,7 +6788,7 @@
         return;
       }
       var sel = document.getElementById('ejj-pc-exam-filter');
-      var opts = '<option value="__ALL__">All Exams (' + pcState.submissions.length + ')</option>';
+      var opts = '<option value="__ALL__">All Exams (' + pcState.submissions.length + ' scripts)</option>';
       var seen = {};
       pcState.submissions.forEach(function (s) {
         var eid = String(s.examId || '');
@@ -6676,21 +6799,16 @@
         }
       });
       sel.innerHTML = opts;
-
-      if (targetExamId && seen[String(targetExamId)]) {
-        sel.value = String(targetExamId);
-        pcState.filteredSubs = pcState.submissions.filter(function (s) { return String(s.examId || '') === String(targetExamId); });
-      } else {
-        sel.value = '__ALL__';
-        pcState.filteredSubs = pcState.submissions.slice();
-      }
-
+      document.getElementById('ejj-pc-search').value = '';
+      pcState.filteredSubs = pcState.submissions.slice();
       pcState.currentIndex = 0;
-      if (targetSubId) {
+
+      if (targetSubId || targetStudentAdm) {
         for (var i = 0; i < pcState.filteredSubs.length; i++) {
-          if (String(pcState.filteredSubs[i].subId || pcState.filteredSubs[i].id) === String(targetSubId)) {
-            pcState.currentIndex = i;
-            break;
+          var s = pcState.filteredSubs[i];
+          if (targetSubId && String(s.subId || s.id) === String(targetSubId)) { pcState.currentIndex = i; break; }
+          if (targetStudentAdm && String(s.admissionNo) === String(targetStudentAdm) && (!targetExamTitle || String(s.examTitle) === String(targetExamTitle))) {
+            pcState.currentIndex = i; break;
           }
         }
       }
@@ -6700,72 +6818,49 @@
 
   window.openEjjScriptGradingModal = openGradingModal;
 
-  // Inject quick "Open Script Grading" toolbar button inside 4. Sessions & Submissions section
-  function injectSubmissionsGradingTrigger() {
-    if (document.getElementById('ejj-pc-launch-bar')) return;
-    var candidates = document.querySelectorAll('h2, h3, h4, .card-title, button, div');
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      var txt = (el.textContent || '').trim();
-      if (el.children.length <= 2 && /^4\.\s*Sessions\s*&\s*Submissions/i.test(txt)) {
-        var bar = document.createElement('div');
-        bar.id = 'ejj-pc-launch-bar';
-        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px 14px;margin:10px 0;';
-        bar.innerHTML =
-          '<div>' +
-            '<div style="font-size:13px;font-weight:800;color:#065f46;">Teacher Script Checking &amp; Grading (Phase C)</div>' +
-            '<div style="font-size:11.5px;color:#047857;">Auto-graded MCQ badges, manual Written/Table marks, per-question comments &amp; instant student Push Notification.</div>' +
-          '</div>' +
-          '<button type="button" id="ejj-pc-open-btn" class="ejj-pc-btn" style="background:#065f46;color:#fff;padding:8px 16px;">&#128221; Open Script Grading Queue</button>';
-        if (el.parentNode) {
-          el.parentNode.insertBefore(bar, el.nextSibling);
-          document.getElementById('ejj-pc-open-btn').onclick = function () { openGradingModal(); };
-        }
-        break;
-      }
-    }
-  }
-
-  // Also inject per-row "Grade Script" button inside submissions tables
+  // Decorate every row inside "Submitted Answer Sheets & Auto-Grading" with a 1-click "Grade Script" button
   function decorateSubmissionRows() {
     var tables = document.querySelectorAll('table');
     tables.forEach(function (tbl) {
       var headerTxt = (tbl.querySelector('thead') ? tbl.querySelector('thead').textContent : '').toLowerCase();
-      if (headerTxt.indexOf('submission') === -1 && headerTxt.indexOf('marks') === -1 && headerTxt.indexOf('student') === -1) return;
+      if (headerTxt.indexOf('answer sheet') === -1 && headerTxt.indexOf('auto-check') === -1) return;
       var rows = tbl.querySelectorAll('tbody tr');
       rows.forEach(function (tr) {
         if (tr.getAttribute('data-ejj-pc-done')) return;
-        var rowTxt = tr.textContent || '';
-        var subMatch = rowTxt.match(/SUB_[A-Za-z0-9_]+/);
-        var lastTd = tr.querySelector('td:last-child');
-        if (lastTd && (subMatch || /grade/i.test(lastTd.textContent || ''))) {
-          tr.setAttribute('data-ejj-pc-done', '1');
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ejj-pc-btn';
-          btn.style.cssText = 'background:#065f46;color:#fff;margin-left:5px;padding:4px 9px;font-size:11px;';
-          btn.textContent = 'Grade Script';
-          btn.onclick = function (ev) {
-            ev.stopPropagation();
-            openGradingModal(subMatch ? subMatch[0] : null);
-          };
-          lastTd.appendChild(btn);
-        }
+        var tds = tr.querySelectorAll('td');
+        if (tds.length < 4) return;
+        tr.setAttribute('data-ejj-pc-done', '1');
+        var stuLines = (tds[0].textContent || '').trim().split(/\s+/);
+        var admGuess = stuLines[stuLines.length - 1] || '';
+        var examTitleGuess = (tds[1].textContent || '').trim();
+        var subMatch = (tr.innerHTML || '').match(/SUB_[A-Za-z0-9_]+/);
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ejj-pc-btn';
+        btn.style.cssText = 'background:#065f46;color:#fff;margin-left:6px;padding:4px 9px;font-size:11px;';
+        btn.textContent = 'Grade Script';
+        btn.onclick = function (ev) {
+          ev.stopPropagation();
+          openGradingModal(subMatch ? subMatch[0] : null, admGuess, examTitleGuess);
+        };
+        tds[2].appendChild(btn);
       });
     });
   }
 
   function boot() {
+    syncTabVisibility();
     injectOcrIntoAddModal();
-    injectSubmissionsGradingTrigger();
     decorateSubmissionRows();
   }
 
   boot();
+  setInterval(syncTabVisibility, 500);
   var timer = null;
   var mo = new MutationObserver(function () {
     clearTimeout(timer);
-    timer = setTimeout(boot, 180);
+    timer = setTimeout(boot, 160);
   });
   if (document.body) mo.observe(document.body, { childList: true, subtree: true });
 })();
