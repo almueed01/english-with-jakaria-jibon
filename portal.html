@@ -2510,7 +2510,6 @@
     '7:00 PM - 8:30 PM'
   ];
 
-  // Full New Admission field list for Edit Student modal (auto-skips any field already present in modal)
   var FULL_BIO_FIELDS = [
     { key: 'dob', label: 'Date of Birth', type: 'date', match: /date\s*of\s*birth|\bdob\b/i },
     { key: 'gender', label: 'Gender', type: 'select', options: ['', 'Male', 'Female', 'Other'], match: /^gender$/i },
@@ -2952,7 +2951,6 @@
 
     activeEditAdm = resolveEditAdm(modal, found.headingText);
 
-    // Ensure modal card is cleanly scrollable with all biodata fields
     var card = modal.querySelector('[class*="bg-white"], [class*="rounded-xl"], [class*="rounded-2xl"], .modal-content');
     if (card && !card.dataset.ejjScrollReady) {
       card.dataset.ejjScrollReady = '1';
@@ -3257,7 +3255,6 @@
     }
   }, true);
 
-  // Zero MutationObserver! Lightweight guarded sync only when relevant view/modal is open
   setTimeout(function () { loadBatches(false); schedulePaint(); }, 350);
   setInterval(function () {
     if (document.hidden) return;
@@ -12391,7 +12388,7 @@ var settingsClassesCache = [];
   window.__EJJ_SP_MASTER_SYNC__ = true;
 
   var DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  var st = { regular: 0, model: 0, admission: 0, bkash: '', nagad: '', rocket: '', batch: '', ready: false };
+  var st = { adm: '', regular: 0, model: 0, admission: 0, bkash: '', nagad: '', rocket: '', batch: '', ready: false };
   var queued = false;
   var fetching = false;
 
@@ -12407,20 +12404,11 @@ var settingsClassesCache = [];
     return r.width > 0 && r.height > 0;
   }
 
-  function getStudentPortalRoot() {
-    var candidates = document.querySelectorAll('#studentPortalView, #student-portal-view, [data-view="student-portal"], #sp-root');
-    for (var i = 0; i < candidates.length; i++) {
-      if (isVisible(candidates[i])) return candidates[i];
-    }
-    var btns = document.querySelectorAll('button');
-    for (var j = 0; j < btns.length; j++) {
-      if (!isVisible(btns[j])) continue;
-      var t = (btns[j].textContent || '').trim();
-      if (/^Submit Payment\s*\(/i.test(t) || /^Pay Fees$/i.test(t) || /^Overview$/i.test(t)) {
-        return document.body;
-      }
-    }
-    return null;
+  function isStudentPortalOpen() {
+    if (!document.body) return false;
+    var txt = document.body.innerText || '';
+    if (!/Student Portal/i.test(txt)) return false;
+    return /Sign Out/i.test(txt) || /Admission No/i.test(txt) || /Back to Overview/i.test(txt) || /Regular Monthly Fee/i.test(txt);
   }
 
   function esc(s) {
@@ -12468,8 +12456,8 @@ var settingsClassesCache = [];
     return (p.name ? p.name + ' (' : '') + dk.join(', ') + (p.name ? ')' : '');
   }
 
-  function getSelectedFeeAmount(root) {
-    var sels = root.querySelectorAll('select');
+  function getSelectedFeeAmount() {
+    var sels = document.querySelectorAll('select');
     for (var i = 0; i < sels.length; i++) {
       if (!isVisible(sels[i])) continue;
       var v = String(sels[i].value || '').toLowerCase();
@@ -12493,8 +12481,8 @@ var settingsClassesCache = [];
     }
   }
 
-  function injectOverviewBatchCard(root) {
-    var els = root.querySelectorAll('div, span, p');
+  function injectOverviewBatchCard() {
+    var els = document.querySelectorAll('div, span, p');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.children.length > 0 || !isVisible(el)) continue;
@@ -12533,14 +12521,13 @@ var settingsClassesCache = [];
   }
 
   function applyAll() {
-    var root = getStudentPortalRoot();
-    if (!root) return;
-    injectOverviewBatchCard(root);
+    if (!isStudentPortalOpen()) return;
+    injectOverviewBatchCard();
     if (!st.ready) return;
-    var activeAmt = getSelectedFeeAmount(root);
+    var activeAmt = getSelectedFeeAmount();
     var batchTag = shortBatch(st.batch);
 
-    var els = root.querySelectorAll('span, div, p, strong, b, button');
+    var els = document.querySelectorAll('span, div, p, strong, b, button');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.children.length > 2 || !isVisible(el)) continue;
@@ -12586,26 +12573,25 @@ var settingsClassesCache = [];
 
   function detectAdmNo() {
     try {
-      var root = getStudentPortalRoot();
-      if (!root) return '';
-      var m = (root.innerText || '').match(/\b(20\d{4,})\b/);
+      var txt = document.body ? (document.body.innerText || '') : '';
+      var m = txt.match(/\b(20\d{4,})\b/);
       if (m) return m[1];
     } catch (e) {}
     return '';
   }
 
-  function fetchData() {
-    if (!hasGas() || fetching) return;
-    var root = getStudentPortalRoot();
-    if (!root) return;
-    fetching = true;
+  function fetchData(force) {
+    if (!hasGas() || (fetching && !force)) return;
+    if (!isStudentPortalOpen()) return;
     var adm = detectAdmNo();
+    fetching = true;
     var runner = window.google.script.run
       .withSuccessHandler(function (res) {
         fetching = false;
         if (!res) return;
         var fs = res.feeStructure || {};
         var stu = res.student || res.profile || {};
+        st.adm = adm || String(stu.admissionNo || stu.admission_no || '');
         st.regular = Number(res.monthlyFee ?? res.regularFee ?? fs.regular ?? stu.monthlyFee ?? 0) || 0;
         st.model = Number(res.modelFee ?? res.modelTestFee ?? fs.model ?? stu.modelFee ?? 0) || 0;
         st.admission = Number(res.admissionFee ?? fs.admission ?? stu.admissionFee ?? 0) || 0;
@@ -12634,23 +12620,33 @@ var settingsClassesCache = [];
   }
 
   document.addEventListener('change', function (ev) {
-    if (ev.target && ev.target.tagName === 'SELECT' && getStudentPortalRoot()) schedule();
+    if (ev.target && ev.target.tagName === 'SELECT' && isStudentPortalOpen()) schedule();
   });
   document.addEventListener('click', function (ev) {
-    var btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!isStudentPortalOpen()) return;
+    var btn = ev.target && ev.target.closest && ev.target.closest('button, [role="button"], .cursor-pointer, div');
     if (!btn) return;
     var t = (btn.textContent || '').trim();
     if (/^Refresh$/i.test(t)) {
-      setTimeout(fetchData, 250);
-    } else if (/Overview|Pay Fees|Online Exams|Results|Notices/i.test(t)) {
-      setTimeout(applyAll, 140);
-      if (!st.ready) setTimeout(fetchData, 250);
+      setTimeout(function () { fetchData(true); }, 250);
+    } else if (/Regular Monthly Fee|Paid Receipts|Back to Overview|Online Exams|Published Results|Pay Fees|Overview/i.test(t)) {
+      setTimeout(applyAll, 120);
+      setTimeout(applyAll, 380);
+      if (!st.ready) setTimeout(function () { fetchData(false); }, 180);
     }
   });
 
-  // Zero MutationObserver! Gentle one-time init + light visible-only check
-  setTimeout(fetchData, 450);
-  setTimeout(function () { if (!st.ready) fetchData(); else applyAll(); }, 1800);
+  // Zero MutationObserver! Lightweight 900ms check ONLY while Student Portal is open
+  setTimeout(function () { fetchData(false); applyAll(); }, 350);
+  setInterval(function () {
+    if (document.hidden || !isStudentPortalOpen()) return;
+    var curAdm = detectAdmNo();
+    if (!st.ready || (curAdm && st.adm && curAdm !== st.adm)) {
+      fetchData(false);
+    } else {
+      applyAll();
+    }
+  }, 900);
 })();
 </script>
 <!-- EJJ_SP_MASTER_SYNC_END -->
