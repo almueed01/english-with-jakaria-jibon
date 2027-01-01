@@ -3449,74 +3449,6 @@
 })();
 </script>
 <!-- EJJ_7DAY_BATCH_MASTER_END -->
-
-<!-- EJJ_LIVE_STU_COUNT_START -->
-<script>
-(function () {
-  if (window.__EJJ_LIVE_STU_COUNT_STUDENTS__) return;
-  window.__EJJ_LIVE_STU_COUNT_STUDENTS__ = true;
-
-  function countVisibleStudents() {
-    // Strategy A: Count visible data rows in the primary student table
-    var tables = document.querySelectorAll('table');
-    for (var i = 0; i < tables.length; i++) {
-      var tbl = tables[i];
-      if (tbl.offsetParent === null) continue;
-      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
-      if (!/(student|name|admission|id|roll)/.test(th)) continue;
-      var trs = tbl.querySelectorAll('tbody tr');
-      var vis = 0;
-      for (var r = 0; r < trs.length; r++) {
-        var tr = trs[r];
-        if (tr.style.display === 'none' || tr.hidden) continue;
-        var txt = (tr.textContent || '').trim();
-        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
-        vis++;
-      }
-      return { count: vis, anchor: tbl };
-    }
-
-    // Strategy B: Fallback to Student <select> dropdown (e.g. Marksheet single-student view)
-    var sels = document.querySelectorAll('select');
-    for (var s = 0; s < sels.length; s++) {
-      var sel = sels[s];
-      if (sel.offsetParent === null) continue;
-      var opts = Array.prototype.slice.call(sel.options || []);
-      var hasStu = opts.some(function (o) { return /202\d/.test(o.value + ' ' + o.text); });
-      if (!hasStu) continue;
-      var cnt = opts.filter(function (o) {
-        var v = (o.value || '').trim();
-        var t = (o.text || '').trim();
-        return Boolean(v) && !/^(select|choose|all)/i.test(t);
-      }).length;
-      return { count: cnt, anchor: sel.closest('div.bg-white, section, .rounded-xl, .rounded-2xl') || sel.parentElement };
-    }
-    return null;
-  }
-
-  function renderBadge() {
-    var info = countVisibleStudents();
-    if (!info || !info.anchor || !info.anchor.parentNode) return;
-    var badge = document.getElementById('ejj-stu-count-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'ejj-stu-count-badge';
-      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
-      info.anchor.parentNode.insertBefore(badge, info.anchor);
-    }
-    var txt = 'Showing ' + info.count + ' Student' + (info.count === 1 ? '' : 's');
-    if (badge.textContent !== txt) badge.textContent = txt;
-  }
-
-  document.addEventListener('change', function () { setTimeout(renderBadge, 180); setTimeout(renderBadge, 650); });
-  document.addEventListener('input', function () { setTimeout(renderBadge, 150); });
-  document.addEventListener('click', function () { setTimeout(renderBadge, 350); });
-  setTimeout(renderBadge, 600);
-  setTimeout(renderBadge, 1600);
-})();
-</script>
-<!-- EJJ_LIVE_STU_COUNT_END -->
-
 <!-- EJJ_ALLCLASS_FILTER_START -->
 <script>
 (function () {
@@ -3545,6 +3477,64 @@
 })();
 </script>
 <!-- EJJ_ALLCLASS_FILTER_END -->
+
+<!-- EJJ_UNIFIED_STU_COUNT_START -->
+<script>
+(function () {
+  if (window.__EJJ_UNIFIED_STU_COUNT__) return;
+  window.__EJJ_UNIFIED_STU_COUNT__ = true;
+
+  function updateAllVisibleTables() {
+    // Remove any legacy duplicate badges first
+    ['ejj-stu-count-badge', 'ejj-res-count-badge', 'ejj-ms-count-badge'].forEach(function (oldId) {
+      var el = document.getElementById(oldId);
+      if (el) el.remove();
+    });
+
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      if (!tbl.parentNode || tbl.offsetParent === null) continue;
+      // Skip Exam Tab 4/5 tables (they have their own filter+count bar) and Fees Tab 2 (has #ejj-fees-stu-count)
+      if (tbl.parentNode.querySelector('.ejj-oe-fbar') || tbl.parentNode.querySelector('#ejj-fees-stu-count')) continue;
+
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/(student|parents|admission|roll|marks)/.test(th)) continue;
+      if (/mode\s*&\s*answer|permission|answer\s*sheet/.test(th)) continue;
+
+      var trs = tbl.querySelectorAll('tbody tr');
+      var vis = 0;
+      for (var r = 0; r < trs.length; r++) {
+        var tr = trs[r];
+        if (tr.style.display === 'none' || tr.hidden) continue;
+        var txt = (tr.textContent || '').trim();
+        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
+        vis++;
+      }
+
+      var badge = tbl.previousElementSibling;
+      if (!badge || !badge.classList || !badge.classList.contains('ejj-one-count-pill')) {
+        badge = document.createElement('div');
+        badge.className = 'ejj-one-count-pill';
+        badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
+        tbl.parentNode.insertBefore(badge, tbl);
+      }
+      var nextTxt = 'Showing ' + vis + ' Student' + (vis === 1 ? '' : 's');
+      if (badge.textContent !== nextTxt) badge.textContent = nextTxt;
+    }
+  }
+
+  document.addEventListener('click', function () {
+    setTimeout(updateAllVisibleTables, 250);
+    setTimeout(updateAllVisibleTables, 1100);
+  });
+  document.addEventListener('change', function () { setTimeout(updateAllVisibleTables, 200); setTimeout(updateAllVisibleTables, 900); });
+  document.addEventListener('input', function () { setTimeout(updateAllVisibleTables, 180); });
+  setTimeout(updateAllVisibleTables, 600);
+  setTimeout(updateAllVisibleTables, 1800);
+})();
+</script>
+<!-- EJJ_UNIFIED_STU_COUNT_END -->
 </div>
         <div data-tab="fees" class="admin-tab-panel hidden"><div id="tab-fees" class="admin-tab-panel hidden space-y-6">
   <!-- Official Payment Numbers -->
@@ -5219,74 +5209,6 @@
       .deleteExamResult(resultId);
   }
 </script>
-
-<!-- EJJ_LIVE_STU_COUNT_START -->
-<script>
-(function () {
-  if (window.__EJJ_LIVE_STU_COUNT_RESULTS__) return;
-  window.__EJJ_LIVE_STU_COUNT_RESULTS__ = true;
-
-  function countVisibleStudents() {
-    // Strategy A: Count visible data rows in the primary student table
-    var tables = document.querySelectorAll('table');
-    for (var i = 0; i < tables.length; i++) {
-      var tbl = tables[i];
-      if (tbl.offsetParent === null) continue;
-      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
-      if (!/(student|name|admission|id|roll)/.test(th)) continue;
-      var trs = tbl.querySelectorAll('tbody tr');
-      var vis = 0;
-      for (var r = 0; r < trs.length; r++) {
-        var tr = trs[r];
-        if (tr.style.display === 'none' || tr.hidden) continue;
-        var txt = (tr.textContent || '').trim();
-        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
-        vis++;
-      }
-      return { count: vis, anchor: tbl };
-    }
-
-    // Strategy B: Fallback to Student <select> dropdown (e.g. Marksheet single-student view)
-    var sels = document.querySelectorAll('select');
-    for (var s = 0; s < sels.length; s++) {
-      var sel = sels[s];
-      if (sel.offsetParent === null) continue;
-      var opts = Array.prototype.slice.call(sel.options || []);
-      var hasStu = opts.some(function (o) { return /202\d/.test(o.value + ' ' + o.text); });
-      if (!hasStu) continue;
-      var cnt = opts.filter(function (o) {
-        var v = (o.value || '').trim();
-        var t = (o.text || '').trim();
-        return Boolean(v) && !/^(select|choose|all)/i.test(t);
-      }).length;
-      return { count: cnt, anchor: sel.closest('div.bg-white, section, .rounded-xl, .rounded-2xl') || sel.parentElement };
-    }
-    return null;
-  }
-
-  function renderBadge() {
-    var info = countVisibleStudents();
-    if (!info || !info.anchor || !info.anchor.parentNode) return;
-    var badge = document.getElementById('ejj-res-count-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'ejj-res-count-badge';
-      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
-      info.anchor.parentNode.insertBefore(badge, info.anchor);
-    }
-    var txt = 'Showing ' + info.count + ' Student' + (info.count === 1 ? '' : 's');
-    if (badge.textContent !== txt) badge.textContent = txt;
-  }
-
-  document.addEventListener('change', function () { setTimeout(renderBadge, 180); setTimeout(renderBadge, 650); });
-  document.addEventListener('input', function () { setTimeout(renderBadge, 150); });
-  document.addEventListener('click', function () { setTimeout(renderBadge, 350); });
-  setTimeout(renderBadge, 600);
-  setTimeout(renderBadge, 1600);
-})();
-</script>
-<!-- EJJ_LIVE_STU_COUNT_END -->
-
 <!-- EJJ_ALLCLASS_FILTER_START -->
 <script>
 (function () {
@@ -6026,74 +5948,6 @@
 
     const win = window.open('', '_blank');
     win.document.write(`<html><head><title>${msEsc(cls)} Results</title></head><body>${pagesHtml}
-
-<!-- EJJ_LIVE_STU_COUNT_START -->
-<script>
-(function () {
-  if (window.__EJJ_LIVE_STU_COUNT_MARKSHEET__) return;
-  window.__EJJ_LIVE_STU_COUNT_MARKSHEET__ = true;
-
-  function countVisibleStudents() {
-    // Strategy A: Count visible data rows in the primary student table
-    var tables = document.querySelectorAll('table');
-    for (var i = 0; i < tables.length; i++) {
-      var tbl = tables[i];
-      if (tbl.offsetParent === null) continue;
-      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
-      if (!/(student|name|admission|id|roll)/.test(th)) continue;
-      var trs = tbl.querySelectorAll('tbody tr');
-      var vis = 0;
-      for (var r = 0; r < trs.length; r++) {
-        var tr = trs[r];
-        if (tr.style.display === 'none' || tr.hidden) continue;
-        var txt = (tr.textContent || '').trim();
-        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
-        vis++;
-      }
-      return { count: vis, anchor: tbl };
-    }
-
-    // Strategy B: Fallback to Student <select> dropdown (e.g. Marksheet single-student view)
-    var sels = document.querySelectorAll('select');
-    for (var s = 0; s < sels.length; s++) {
-      var sel = sels[s];
-      if (sel.offsetParent === null) continue;
-      var opts = Array.prototype.slice.call(sel.options || []);
-      var hasStu = opts.some(function (o) { return /202\d/.test(o.value + ' ' + o.text); });
-      if (!hasStu) continue;
-      var cnt = opts.filter(function (o) {
-        var v = (o.value || '').trim();
-        var t = (o.text || '').trim();
-        return Boolean(v) && !/^(select|choose|all)/i.test(t);
-      }).length;
-      return { count: cnt, anchor: sel.closest('div.bg-white, section, .rounded-xl, .rounded-2xl') || sel.parentElement };
-    }
-    return null;
-  }
-
-  function renderBadge() {
-    var info = countVisibleStudents();
-    if (!info || !info.anchor || !info.anchor.parentNode) return;
-    var badge = document.getElementById('ejj-ms-count-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'ejj-ms-count-badge';
-      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
-      info.anchor.parentNode.insertBefore(badge, info.anchor);
-    }
-    var txt = 'Showing ' + info.count + ' Student' + (info.count === 1 ? '' : 's');
-    if (badge.textContent !== txt) badge.textContent = txt;
-  }
-
-  document.addEventListener('change', function () { setTimeout(renderBadge, 180); setTimeout(renderBadge, 650); });
-  document.addEventListener('input', function () { setTimeout(renderBadge, 150); });
-  document.addEventListener('click', function () { setTimeout(renderBadge, 350); });
-  setTimeout(renderBadge, 600);
-  setTimeout(renderBadge, 1600);
-})();
-</script>
-<!-- EJJ_LIVE_STU_COUNT_END -->
-
 <!-- EJJ_ALLCLASS_FILTER_START -->
 <script>
 (function () {
@@ -8645,6 +8499,449 @@
 })();
 </script>
 <!-- EJJ_OE_ALLCLASS_END -->
+
+<!-- EJJ_OE_TABS_345_PRO_START -->
+<style id="ejj-oe-345-style">
+  .ejj-oe-fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px 0;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;}
+  .ejj-oe-finp{flex:1;min-width:190px;padding:7px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#fff;color:#0f172a;}
+  .ejj-oe-fsel{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#fff;color:#0f172a;font-weight:600;}
+  .ejj-oe-fcnt{display:inline-flex;align-items:center;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:800;}
+  .ejj-viewq-btn{background:#2563eb;color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:6px;}
+  .ejj-viewq-btn:hover{background:#1d4ed8;}
+  .ejj-345-modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;}
+  .ejj-345-modal{background:#fff;border-radius:14px;width:100%;max-width:860px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif;}
+  .ejj-345-mhd{background:#1e1b4b;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .ejj-345-mbd{padding:16px 18px;overflow-y:auto;flex:1;color:#0f172a;font-size:13px;line-height:1.55;}
+  .ejj-345-mft{padding:11px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ejj-345-qbox{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff;}
+  .ejj-345-ans{background:#f0fdf4;border-left:3px solid #16a34a;padding:8px 11px;border-radius:6px;margin-top:7px;font-size:12.5px;white-space:pre-wrap;color:#14532d;}
+  .ejj-345-tbl{width:100%;border-collapse:collapse;margin:6px 0;font-size:12px;}
+  .ejj-345-tbl th,.ejj-345-tbl td{border:1px solid #334155;padding:5px 8px;text-align:left;vertical-align:top;}
+  .ejj-345-tbl th{background:#f1f5f9;font-weight:800;}
+</style>
+<script>
+(function () {
+  if (window.__EJJ_OE_TABS_345_PRO__) return;
+  window.__EJJ_OE_TABS_345_PRO__ = true;
+
+  var examCache = { exams: [], submissions: [], sessions: [], fetchedAt: 0 };
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function ensureExamData(cb, force) {
+    if (!force && examCache.fetchedAt && (Date.now() - examCache.fetchedAt < 15000) && (examCache.exams.length || examCache.submissions.length)) {
+      if (cb) cb(examCache);
+      return;
+    }
+    if (!hasGas()) { if (cb) cb(examCache); return; }
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        if (res) {
+          examCache.exams = Array.isArray(res.exams) ? res.exams : [];
+          examCache.submissions = Array.isArray(res.submissions) ? res.submissions : [];
+          examCache.sessions = Array.isArray(res.sessions) ? res.sessions : [];
+          examCache.fetchedAt = Date.now();
+        }
+        if (cb) cb(examCache);
+      })
+      .withFailureHandler(function () { if (cb) cb(examCache); })
+      .getAdminExamCenterData();
+  }
+
+  function openModal(title, bodyHtml, footerHtml) {
+    var old = document.getElementById('ejj-345-modal-bg');
+    if (old) old.remove();
+    var bg = document.createElement('div');
+    bg.id = 'ejj-345-modal-bg';
+    bg.className = 'ejj-345-modal-bg';
+    bg.innerHTML =
+      '<div class="ejj-345-modal">' +
+        '<div class="ejj-345-mhd">' +
+          '<div style="font-weight:800;font-size:14.5px;">' + title + '</div>' +
+          '<button type="button" id="ejj-345-mclose" style="background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:7px;padding:4px 11px;font-weight:800;cursor:pointer;">&times;</button>' +
+        '</div>' +
+        '<div class="ejj-345-mbd" id="ejj-345-mbd">' + bodyHtml + '</div>' +
+        '<div class="ejj-345-mft" id="ejj-345-mft">' + (footerHtml || '') + '</div>' +
+      '</div>';
+    document.body.appendChild(bg);
+    document.getElementById('ejj-345-mclose').onclick = function () { bg.remove(); };
+    bg.addEventListener('click', function (ev) { if (ev.target === bg) bg.remove(); });
+    return bg;
+  }
+
+  function renderQuestionsHtml(questions) {
+    if (!Array.isArray(questions) || !questions.length) {
+      return '<div style="color:#64748b;padding:16px;text-align:center;">No digital questions found for this exam.</div>';
+    }
+    var seenPass = {};
+    return questions.map(function (q, idx) {
+      var passHtml = '';
+      var p = String(q.passage || '').trim();
+      if (p && !seenPass[p]) {
+        seenPass[p] = true;
+        passHtml = '<div style="background:#eff6ff;border-left:3px solid #2563eb;padding:9px 12px;border-radius:6px;margin-bottom:10px;white-space:pre-wrap;font-size:12.5px;color:#1e3a8a;"><b>Passage:</b>\n' + esc(p) + '</div>';
+      }
+      var content = q.html
+        ? String(q.html).replace(/<table/gi, '<table class="ejj-345-tbl"')
+        : '<div style="white-space:pre-wrap;">' + esc(q.text || q.question || q.prompt || '') + '</div>';
+      var opts = Array.isArray(q.options) && q.options.length
+        ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:6px;font-size:12.5px;color:#1e293b;">' +
+            q.options.map(function (o) { return '<div>' + esc(o) + '</div>'; }).join('') +
+          '</div>'
+        : '';
+      return passHtml +
+        '<div class="ejj-345-qbox">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
+            '<span style="font-weight:800;color:#312e81;font-size:12px;">Q' + (idx + 1) + (q.type ? ' • ' + esc(q.type) : '') + '</span>' +
+            '<span style="font-size:11.5px;font-weight:700;color:#475569;">' + esc(q.marks || 1) + ' mark(s)</span>' +
+          '</div>' +
+          content + opts +
+        '</div>';
+    }).join('');
+  }
+
+  // ---- (A) Tab 3: View Question button in Published Online Exams ----
+  function openViewExamQuestion(titleHint, classHint) {
+    openModal('Loading Question Paper...', '<div style="padding:24px;text-align:center;color:#64748b;">Fetching exam questions...</div>', '');
+    ensureExamData(function (cache) {
+      var tLow = String(titleHint || '').trim().toLowerCase();
+      var ex = cache.exams.find(function (e) {
+        return String(e.title || '').trim().toLowerCase() === tLow;
+      }) || cache.exams.find(function (e) {
+        return tLow && String(e.title || '').toLowerCase().indexOf(tLow) !== -1;
+      }) || cache.exams[0];
+
+      if (!ex) {
+        openModal('Question Paper', '<div style="padding:20px;color:#b91c1c;">Could not find exam details. Please refresh and try again.</div>', '');
+        return;
+      }
+      var qs = Array.isArray(ex.questions_json) ? ex.questions_json : (Array.isArray(ex.questions) ? ex.questions : []);
+      var header =
+        '<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">' +
+          '<div style="font-size:18px;font-weight:900;color:#0f172a;">English with Jakaria Jibon</div>' +
+          '<div style="font-size:13.5px;font-weight:700;color:#312e81;margin-top:2px;">' + esc(ex.title) + '</div>' +
+          '<div style="font-size:12px;color:#475569;margin-top:3px;">Class: ' + esc(ex.class || classHint || 'All') + ' &nbsp;|&nbsp; Subject: ' + esc(ex.subject || 'English') + ' &nbsp;|&nbsp; Time: ' + esc(ex.duration_min || ex.duration || 30) + ' mins &nbsp;|&nbsp; Full Marks: ' + esc(ex.total_marks || '') + '</div>' +
+        '</div>';
+      var pdfLink = ex.pdf_url ? '<div style="margin-bottom:10px;"><a href="' + esc(ex.pdf_url) + '" target="_blank" style="color:#2563eb;font-weight:700;text-decoration:underline;">Open Attached Question PDF</a></div>' : '';
+      var body = header + pdfLink + renderQuestionsHtml(qs);
+      var foot =
+        '<div style="font-size:12px;color:#64748b;">' + qs.length + ' Question(s)</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" id="ejj-345-printq" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;">Print / Save PDF</button>' +
+          '<button type="button" id="ejj-345-okq" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;">Close</button>' +
+        '</div>';
+      var bg = openModal('Published Exam Question Paper — ' + esc(ex.title), body, foot);
+      document.getElementById('ejj-345-okq').onclick = function () { bg.remove(); };
+      document.getElementById('ejj-345-printq').onclick = function () {
+        var w = window.open('', '_blank');
+        if (!w) return;
+        w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(ex.title) + '</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:24px;color:#0f172a;max-width:820px;margin:auto;}table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12.5px;}th,td{border:1px solid #334155;padding:5px 8px;text-align:left;}th{background:#f1f5f9;}.ejj-345-qbox{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid;}</style></head><body>' + body + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+        w.document.close();
+      };
+    }, true);
+  }
+
+  function injectPublishedViewButtons() {
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/mode\s*&\s*answer\s*key|duration/.test(th)) continue;
+      var rows = tbl.querySelectorAll('tbody tr');
+      for (var r = 0; r < rows.length; r++) {
+        var tr = rows[r];
+        if (tr.querySelector('.ejj-viewq-btn')) continue;
+        var actCell = tr.lastElementChild;
+        if (!actCell || !/edit answer key|delete/i.test(actCell.textContent || '')) continue;
+        var titleTxt = (tr.cells[0] && tr.cells[0].textContent || '').trim();
+        var clsTxt = (tr.cells[1] && tr.cells[1].textContent || '').trim();
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ejj-viewq-btn';
+        btn.textContent = 'View Question';
+        btn.setAttribute('data-etitle', titleTxt);
+        btn.setAttribute('data-ecls', clsTxt);
+        btn.addEventListener('click', function () {
+          openViewExamQuestion(this.getAttribute('data-etitle'), this.getAttribute('data-ecls'));
+        });
+        actCell.insertBefore(btn, actCell.firstChild);
+      }
+    }
+  }
+
+  // ---- (B) Tab 5: Fix "View PDF" opening raw HTML source from Supabase Storage ----
+  function openRenderedHtmlUrl(url, title) {
+    var w = window.open('', '_blank');
+    if (!w) { alert('Please allow pop-ups to view the Answer Sheet.'); return; }
+    w.document.write('<!doctype html><html><body style="font-family:sans-serif;padding:30px;color:#334155;">Loading formatted Answer Sheet...</body></html>');
+    fetch(url)
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var toolbar = '<div class="no-print" style="position:sticky;top:0;background:#1e1b4b;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-family:sans-serif;z-index:999;"><b>' + esc(title || 'Student Answer Sheet') + '</b><button onclick="window.print()" style="background:#10b981;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-weight:700;cursor:pointer;">Print / Save as PDF</button></div><style>@media print{.no-print{display:none!important;}}</style>';
+        var patched = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + toolbar; }) : (toolbar + html);
+        w.document.open();
+        w.document.write(patched);
+        w.document.close();
+      })
+      .catch(function () {
+        w.location.href = url;
+      });
+  }
+
+  // ---- (C) Tab 5: Working Interactive "Grade Script" Modal ----
+  function openGradeScriptModal(tr) {
+    var stuCell = (tr.cells[0] && tr.cells[0].textContent || '').trim();
+    var exCell = (tr.cells[1] && tr.cells[1].textContent || '').trim();
+    var admMatch = stuCell.match(/\b(20\d{4,8})\b/);
+    var admNo = admMatch ? admMatch[1] : '';
+    var pdfLinkEl = tr.querySelector('a[href*=".html"], a[href*=".pdf"]');
+    var rowPdfUrl = pdfLinkEl ? pdfLinkEl.href : '';
+
+    openModal('Loading Student Script...', '<div style="padding:26px;text-align:center;color:#64748b;">Loading student answers &amp; question paper...</div>', '');
+
+    ensureExamData(function (cache) {
+      var sub = cache.submissions.find(function (s) {
+        var sameAdm = admNo && String(s.admission_no || s.admissionNo || '') === admNo;
+        var sameEx = exCell && String(s.exam_title || s.examTitle || '').toLowerCase().indexOf(exCell.toLowerCase().slice(0, 12)) !== -1;
+        return sameAdm && sameEx;
+      }) || cache.submissions.find(function (s) {
+        return admNo && String(s.admission_no || s.admissionNo || '') === admNo;
+      }) || cache.submissions[0];
+
+      if (!sub) {
+        openModal('Grade Script', '<div style="padding:20px;color:#b91c1c;">Submission record not found. Click Refresh and try again.</div>', '');
+        return;
+      }
+
+      var subId = String(sub.sub_id || sub.subId || '');
+      var ex = cache.exams.find(function (e) { return String(e.exam_id || e.examId) === String(sub.exam_id || sub.examId); });
+      var qs = (ex && Array.isArray(ex.questions_json)) ? ex.questions_json : [];
+      var ansMap = {};
+      if (Array.isArray(sub.answers_json)) {
+        sub.answers_json.forEach(function (a, i) {
+          if (a && typeof a === 'object') ansMap[String(a.qNo || (i + 1))] = a.answer || a.value || a.selected || '';
+          else ansMap[String(i + 1)] = String(a || '');
+        });
+      } else if (sub.answers_json && typeof sub.answers_json === 'object') {
+        Object.keys(sub.answers_json).forEach(function (k) { ansMap[k] = sub.answers_json[k]; });
+      }
+
+      var totalFull = qs.reduce(function (s, q) { return s + Number(q.marks || 1); }, 0) || Number(ex && ex.total_marks || 100);
+      var currentMarks = Number(sub.marks || 0);
+
+      var qHtml = '';
+      if (qs.length) {
+        qHtml = qs.map(function (q, idx) {
+          var qKey = String(idx + 1);
+          var stuAns = ansMap[qKey] ?? ansMap['q' + qKey] ?? ansMap[String(idx)] ?? '';
+          var maxM = Number(q.marks || 1);
+          var qBody = q.html ? String(q.html).replace(/<table/gi, '<table class="ejj-345-tbl"') : '<div style="white-space:pre-wrap;">' + esc(q.text || q.question || '') + '</div>';
+          return '<div class="ejj-345-qbox">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+              '<span style="font-weight:800;color:#312e81;">Question ' + (idx + 1) + ' (Max ' + maxM + ')</span>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<span style="font-size:11.5px;font-weight:700;color:#475569;">Give Marks:</span>' +
+                '<input type="number" class="ejj-qmark-inp" min="0" max="' + maxM + '" step="0.5" value="0" style="width:64px;padding:4px 7px;border:1.5px solid #818cf8;border-radius:7px;font-weight:800;text-align:center;" />' +
+              '</div>' +
+            '</div>' +
+            qBody +
+            '<div class="ejj-345-ans"><b>Student Answer:</b> ' + (String(stuAns).trim() ? esc(stuAns) : '<i style="color:#64748b;">(No answer written)</i>') + '</div>' +
+          '</div>';
+        }).join('');
+      } else {
+        qHtml = '<div id="ejj-345-rawsheet" style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#f8fafc;">Loading Answer Sheet...</div>';
+      }
+
+      var header =
+        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div><div style="font-weight:800;font-size:14px;color:#0f172a;">' + esc(sub.student_name || stuCell) + ' <span style="color:#4f46e5;">(' + esc(sub.admission_no || admNo) + ')</span></div>' +
+          '<div style="font-size:12px;color:#475569;">' + esc(sub.exam_title || exCell) + ' &bull; Class: ' + esc(sub.class || '') + ' &bull; Full Marks: ' + totalFull + '</div></div>' +
+          (rowPdfUrl ? '<button type="button" id="ejj-345-openfull" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">Open Printable Sheet</button>' : '') +
+        '</div>';
+
+      var footer =
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<span style="font-weight:800;font-size:13px;color:#0f172a;">Final Total Marks:</span>' +
+          '<input id="ejj-345-totmarks" type="number" min="0" step="0.5" value="' + esc(currentMarks) + '" style="width:82px;padding:6px 10px;border:2px solid #059669;border-radius:8px;font-weight:900;font-size:14px;text-align:center;" />' +
+          '<span id="ejj-345-gstatus" style="font-size:12px;font-weight:700;"></span>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" id="ejj-345-savegrade" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:800;cursor:pointer;">Save &amp; Publish Marks</button>' +
+          '<button type="button" id="ejj-345-cancelgrade" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">Close</button>' +
+        '</div>';
+
+      var bg = openModal('Grade Student Answer Script', header + qHtml, footer);
+
+      if (rowPdfUrl && document.getElementById('ejj-345-openfull')) {
+        document.getElementById('ejj-345-openfull').onclick = function () { openRenderedHtmlUrl(rowPdfUrl, (sub.student_name || '') + ' — Answer Sheet'); };
+      }
+      if (!qs.length && rowPdfUrl && document.getElementById('ejj-345-rawsheet')) {
+        fetch(rowPdfUrl).then(function (r) { return r.text(); }).then(function (h) {
+          var box = document.getElementById('ejj-345-rawsheet');
+          if (box) box.innerHTML = h;
+        }).catch(function () {});
+      }
+
+      // Auto-sum per-question inputs into Final Total Marks
+      var qInps = bg.querySelectorAll('.ejj-qmark-inp');
+      var totInp = document.getElementById('ejj-345-totmarks');
+      qInps.forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          var sum = 0;
+          qInps.forEach(function (x) { sum += Number(x.value || 0); });
+          if (totInp) totInp.value = String(sum);
+        });
+      });
+
+      document.getElementById('ejj-345-cancelgrade').onclick = function () { bg.remove(); };
+      document.getElementById('ejj-345-savegrade').onclick = function () {
+        var st = document.getElementById('ejj-345-gstatus');
+        var val = Number(totInp ? totInp.value : 0);
+        if (!subId) { st.style.color = '#b91c1c'; st.textContent = 'Missing submission ID.'; return; }
+        st.style.color = '#3730a3'; st.textContent = 'Saving marks...';
+        window.google.script.run
+          .withSuccessHandler(function () {
+            st.style.color = '#059669'; st.textContent = 'Saved & published to Student Portal!';
+            var rowMarkInp = tr.querySelector('input[type="number"]');
+            if (rowMarkInp) rowMarkInp.value = String(val);
+            examCache.fetchedAt = 0;
+            setTimeout(function () {
+              bg.remove();
+              if (typeof loadAdminExamCenter === 'function') loadAdminExamCenter();
+            }, 700);
+          })
+          .withFailureHandler(function (err) {
+            st.style.color = '#b91c1c'; st.textContent = 'Error: ' + (err && err.message ? err.message : err);
+          })
+          .gradeStudentExamSubmission({ subId: subId, marks: val });
+      };
+    }, true);
+  }
+
+  // Global click capture for Grade Script button & View PDF (.html) links in Tab 5
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button, a');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+
+    if (/^Grade\s*Script$/i.test(txt)) {
+      var tr = btn.closest('tr');
+      if (tr) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openGradeScriptModal(tr);
+      }
+      return;
+    }
+
+    if (/^View\s*PDF$/i.test(txt) && btn.tagName === 'A' && btn.href && /\.html(?:\?|$)/i.test(btn.href)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openRenderedHtmlUrl(btn.href, 'Student Answer Sheet');
+    }
+  }, true);
+
+  // ---- (D) Tab 4 & Tab 5: Search + Class Filter Bars ----
+  function attachTableFilterBar(tbl, barId, placeholder) {
+    if (!tbl || !tbl.parentNode) return;
+    var bar = document.getElementById(barId);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = barId;
+      bar.className = 'ejj-oe-fbar';
+      bar.innerHTML =
+        '<input type="text" class="ejj-oe-finp" placeholder="' + esc(placeholder) + '" />' +
+        '<select class="ejj-oe-fsel"><option value="">All Classes</option></select>' +
+        '<span class="ejj-oe-fcnt">Showing 0</span>';
+      tbl.parentNode.insertBefore(bar, tbl);
+
+      var inp = bar.querySelector('input');
+      var sel = bar.querySelector('select');
+      var apply = function () { filterRows(tbl, bar); };
+      inp.addEventListener('input', apply);
+      sel.addEventListener('change', apply);
+    }
+    populateClassOptions(tbl, bar);
+    filterRows(tbl, bar);
+  }
+
+  function populateClassOptions(tbl, bar) {
+    var sel = bar.querySelector('select');
+    if (!sel) return;
+    var curVal = sel.value;
+    var existing = {};
+    Array.prototype.slice.call(sel.options).forEach(function (o) { existing[o.value] = true; });
+    var rows = tbl.querySelectorAll('tbody tr');
+    rows.forEach(function (tr) {
+      var m = (tr.textContent || '').match(/Class\s+\d+/gi);
+      if (m) {
+        m.forEach(function (c) {
+          var clean = c.replace(/\s+/g, ' ').trim();
+          if (!existing[clean]) {
+            existing[clean] = true;
+            var opt = document.createElement('option');
+            opt.value = clean;
+            opt.textContent = clean;
+            sel.appendChild(opt);
+          }
+        });
+      }
+    });
+    if (curVal) sel.value = curVal;
+  }
+
+  function filterRows(tbl, bar) {
+    var q = (bar.querySelector('input').value || '').toLowerCase().trim();
+    var cls = (bar.querySelector('select').value || '').toLowerCase().trim();
+    var rows = tbl.querySelectorAll('tbody tr');
+    var vis = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var txt = (tr.textContent || '').toLowerCase();
+      if (!txt.trim() || /loading|no submission|no session|no student|no record/i.test(txt)) continue;
+      var okQ = !q || txt.indexOf(q) !== -1;
+      var okC = !cls || txt.indexOf(cls) !== -1;
+      tr.style.display = (okQ && okC) ? '' : 'none';
+      if (okQ && okC) vis++;
+    }
+    var cnt = bar.querySelector('.ejj-oe-fcnt');
+    if (cnt) cnt.textContent = 'Showing ' + vis + ' Record' + (vis === 1 ? '' : 's');
+  }
+
+  function setupTab45Filters() {
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (/permission/.test(th) && /status/.test(th)) {
+        attachTableFilterBar(tbl, 'ejj-oe-tab4-fbar', 'Search student name, ID, or exam...');
+      } else if (/answer\s*sheet/.test(th) && /marks/.test(th)) {
+        attachTableFilterBar(tbl, 'ejj-oe-tab5-fbar', 'Search student name, ID, or exam to grade...');
+      }
+    }
+  }
+
+  function tick() {
+    injectPublishedViewButtons();
+    setupTab45Filters();
+  }
+
+  document.addEventListener('click', function () { setTimeout(tick, 250); setTimeout(tick, 900); });
+  setTimeout(tick, 600);
+  setTimeout(tick, 1800);
+})();
+</script>
+<!-- EJJ_OE_TABS_345_PRO_END -->
 </body></html>
 
 
