@@ -366,6 +366,7 @@ window.EJJ_DEFAULT_SITE_DATA = {
     "showFaq": true,
     "showContact": true,
     "bgTexture": "diagonal",
+    "bgTextureOpacity": 25,
     "bgPrograms": "#f5f3ff",
     "bgAchievers": "#fffbeb",
     "bgServices": "#ecfdf5",

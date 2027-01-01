@@ -1015,7 +1015,7 @@
       --bg-faq: #f8fafc;
       --bg-contact: #ecfdf5;
       --bg-footer: #2e1065;
-      --sec-tex: repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.028) 0px, rgba(15, 23, 42, 0.028) 14px, transparent 14px, transparent 28px);
+      --sec-tex: repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.008) 0px, rgba(15, 23, 42, 0.008) 14px, transparent 14px, transparent 28px);
       --sec-tex-size: auto;
       --bg-photo: none;
       --bg-photo-opacity: 0.12;
@@ -1268,6 +1268,15 @@
   (function () {
     var API_URL = 'https://rirfpanvcsbnsdhkhgic.supabase.co/functions/v1/dynamic-task';
     var CONFIG_KEY = 'ejj_homepage_cms_v2';
+    var EJJ_ANON_KEY = '';
+    function apiHeaders() {
+      var h = { 'Content-Type': 'application/json' };
+      if (EJJ_ANON_KEY && EJJ_ANON_KEY.indexOf('__EJJ_ANON') === -1) {
+        h['apikey'] = EJJ_ANON_KEY;
+        h['Authorization'] = 'Bearer ' + EJJ_ANON_KEY;
+      }
+      return h;
+    }
     var DATA = JSON.parse(JSON.stringify(window.EJJ_DEFAULT_SITE_DATA || {}));
     var HERO_IDX = 0;
     var HERO_TIMER = null;
@@ -1318,17 +1327,23 @@
       if (d.bgFooter) root.style.setProperty('--bg-footer', d.bgFooter);
 
       var tex = d.bgTexture || 'diagonal';
-      if (tex === 'dots') {
-        root.style.setProperty('--sec-tex', 'radial-gradient(rgba(15, 23, 42, 0.08) 1.25px, transparent 1.25px)');
-        root.style.setProperty('--sec-tex-size', '22px 22px');
-      } else if (tex === 'grid') {
-        root.style.setProperty('--sec-tex', 'linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px)');
-        root.style.setProperty('--sec-tex-size', '28px 28px');
-      } else if (tex === 'none') {
+      var texOp = (d.bgTextureOpacity !== undefined && d.bgTextureOpacity !== null && d.bgTextureOpacity !== '')
+        ? Math.max(0, Math.min(100, Number(d.bgTextureOpacity))) : 25;
+      var tScale = texOp / 100;
+      if (tex === 'none' || tScale <= 0) {
         root.style.setProperty('--sec-tex', 'none');
         root.style.setProperty('--sec-tex-size', 'auto');
+      } else if (tex === 'dots') {
+        var da = (0.08 * tScale).toFixed(4);
+        root.style.setProperty('--sec-tex', 'radial-gradient(rgba(15, 23, 42, ' + da + ') 1.25px, transparent 1.25px)');
+        root.style.setProperty('--sec-tex-size', '22px 22px');
+      } else if (tex === 'grid') {
+        var ga = (0.045 * tScale).toFixed(4);
+        root.style.setProperty('--sec-tex', 'linear-gradient(rgba(15, 23, 42, ' + ga + ') 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, ' + ga + ') 1px, transparent 1px)');
+        root.style.setProperty('--sec-tex-size', '28px 28px');
       } else {
-        root.style.setProperty('--sec-tex', 'repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.03) 0px, rgba(15, 23, 42, 0.03) 14px, transparent 14px, transparent 28px)');
+        var sa = (0.032 * tScale).toFixed(4);
+        root.style.setProperty('--sec-tex', 'repeating-linear-gradient(135deg, rgba(15, 23, 42, ' + sa + ') 0px, rgba(15, 23, 42, ' + sa + ') 14px, transparent 14px, transparent 28px)');
         root.style.setProperty('--sec-tex-size', 'auto');
       }
       if (d.bgImageUrl) {
@@ -1767,16 +1782,18 @@
       var st = document.getElementById('adm-status');
       btn.disabled = true;
       btn.textContent = 'জমা হচ্ছে...';
+      var admPhone = document.getElementById('adm-phone').value.trim();
       var payload = {
         studentName: document.getElementById('adm-name').value.trim(),
         fatherName: document.getElementById('adm-parent').value.trim(),
-        phone: document.getElementById('adm-phone').value.trim(),
+        guardianPhone: admPhone,
+        phone: admPhone,
         studentClass: document.getElementById('adm-class').value.trim(),
         address: document.getElementById('adm-note').value.trim()
       };
       fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: apiHeaders(),
         body: JSON.stringify({ fn: 'submitPublicOnlineAdmission', args: [payload] })
       }).then(function (r) { return r.json(); }).then(function () {
         btn.disabled = false; btn.textContent = 'আবেদন জমা দিন';
@@ -1821,20 +1838,35 @@
     fetch(API_URL + '?t=' + Date.now(), {
       method: 'POST',
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
+      headers: apiHeaders(),
       body: JSON.stringify({ fn: 'getPublicBranding', args: [] })
-    }).then(function (r) { return r.json(); }).then(function (res) {
-      var cfg = (res && res.data) ? res.data : res;
+    }).then(function (r) {
+      if (!r.ok) {
+        console.warn('[EJJ Live Sync] HTTP ' + r.status + ' from getPublicBranding. Check EJJ_ANON_KEY in index.html.');
+        return null;
+      }
+      return r.json();
+    }).then(function (res) {
+      if (!res) return;
+      if (res.ok === false) {
+        console.warn('[EJJ Live Sync] Server returned error:', res.error || res);
+        return;
+      }
+      var cfg = (res && res.data && typeof res.data === 'object') ? res.data : res;
       if (!cfg || typeof cfg !== 'object') return;
       var logo = cfg.schoolLogoUrl || cfg.logoUrl || '';
       if (cfg[CONFIG_KEY]) {
         try {
           var liveCms = JSON.parse(cfg[CONFIG_KEY]);
           DATA = deepMerge(DATA, liveCms);
-        } catch (e) {}
+        } catch (e) {
+          console.warn('[EJJ Live Sync] Invalid CMS JSON:', e);
+        }
       }
       renderAll(logo);
-    }).catch(function () {});
+    }).catch(function (err) {
+      console.warn('[EJJ Live Sync] Failed to load live config:', err);
+    });
   })();
   </script>
 </body>
