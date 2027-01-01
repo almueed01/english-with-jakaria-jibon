@@ -11076,8 +11076,8 @@ var settingsClassesCache = [];
   });
 })();
 </script>
-
-<!-- EJJ_ADMIN_WEBSITE_CMS_START -->
+</div>
+        <!-- EJJ_ADMIN_WEBSITE_CMS_TOPLEVEL_START -->
 <style id="ejj-admin-website-cms-css">
   #tab-websitecms {
     font-family: 'Segoe UI', 'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif;
@@ -11085,7 +11085,7 @@ var settingsClassesCache = [];
   }
   #tab-websitecms * { box-sizing: border-box; }
   .wcms-topcard {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+    background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #be185d 100%);
     color: #ffffff;
     border-radius: 16px;
     padding: 18px 22px;
@@ -11096,291 +11096,84 @@ var settingsClassesCache = [];
     flex-wrap: wrap;
     box-shadow: 0 8px 24px rgba(30, 27, 75, 0.18);
   }
-  .wcms-topcard h2 {
-    margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-  }
-  .wcms-topcard p {
-    margin: 0;
-    font-size: 12.5px;
-    color: #c7d2fe;
-  }
-  .wcms-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .wcms-topcard h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: #ffffff; }
+  .wcms-topcard p { margin: 0; font-size: 12.5px; color: #e9d5ff; }
+  .wcms-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .wcms-btn {
-    border: none;
-    border-radius: 10px;
-    padding: 9px 14px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    text-decoration: none;
-    transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    border: none; border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
   }
-  .wcms-btn:active { transform: scale(0.98); }
   .wcms-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .wcms-btn-publish {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
-  }
-  .wcms-btn-publish:hover { filter: brightness(1.06); }
-  .wcms-btn-ghost {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-  }
-  .wcms-btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
-  .wcms-btn-primary {
-    background: #4f46e5;
-    color: #ffffff;
-  }
-  .wcms-btn-primary:hover { background: #4338ca; }
-  .wcms-btn-soft {
-    background: #eef2ff;
-    color: #3730a3;
-    border: 1px solid #c7d2fe;
-  }
-  .wcms-btn-soft:hover { background: #e0e7ff; }
-  .wcms-btn-danger {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
-  }
-  .wcms-btn-danger:hover { background: #fecaca; }
+  .wcms-btn-publish { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,.35); }
+  .wcms-btn-ghost { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  .wcms-btn-primary { background: #4f46e5; color: #fff; }
+  .wcms-btn-soft { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  .wcms-btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
   .wcms-btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
-
   .wcms-statusbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 10px 14px;
-    font-size: 12.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; font-size: 12.5px;
   }
-  .wcms-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-  }
+  .wcms-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
   .wcms-pill-ok { background: #dcfce7; color: #166534; }
   .wcms-pill-warn { background: #fef3c7; color: #92400e; }
   .wcms-pill-err { background: #fee2e2; color: #991b1b; }
   .wcms-pill-info { background: #e0e7ff; color: #3730a3; }
-
   .wcms-tabs {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    background: #f1f5f9;
-    padding: 6px;
-    border-radius: 13px;
-    border: 1px solid #e2e8f0;
+    display: flex; gap: 6px; flex-wrap: wrap; background: #f1f5f9;
+    padding: 6px; border-radius: 13px; border: 1px solid #e2e8f0;
   }
   .wcms-tab-btn {
-    border: none;
-    background: transparent;
-    color: #475569;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 8px 13px;
-    border-radius: 9px;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    border: none; background: transparent; color: #475569; font-size: 12px; font-weight: 700;
+    padding: 8px 12px; border-radius: 9px; cursor: pointer;
   }
-  .wcms-tab-btn:hover { color: #0f172a; background: rgba(255, 255, 255, 0.65); }
-  .wcms-tab-btn.active {
-    background: #ffffff;
-    color: #4f46e5;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-  }
-
+  .wcms-tab-btn.active { background: #ffffff; color: #4f46e5; box-shadow: 0 2px 8px rgba(15,23,42,.08); }
   .wcms-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 16px 18px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.03);
   }
   .wcms-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #f1f5f9;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9;
   }
-  .wcms-card-head h3 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 800;
-    color: #0f172a;
-  }
-  .wcms-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 12px;
-  }
-  .wcms-grid-3 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-  }
+  .wcms-card-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; }
+  .wcms-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .wcms-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
   .wcms-field { display: flex; flex-direction: column; gap: 4px; }
-  .wcms-field label {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #475569;
-  }
+  .wcms-field label { font-size: 11.5px; font-weight: 700; color: #475569; }
   .wcms-inp, .wcms-sel, .wcms-ta {
-    width: 100%;
-    padding: 8px 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    font-size: 13px;
-    background: #f8fafc;
-    color: #0f172a;
-    outline: none;
-    font-family: inherit;
+    width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+    font-size: 13px; background: #f8fafc; color: #0f172a; outline: none; font-family: inherit;
   }
-  .wcms-inp:focus, .wcms-sel:focus, .wcms-ta:focus {
-    border-color: #4f46e5;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-  }
-  .wcms-item-box {
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 14px;
-    background: #f8fafc;
-    margin-bottom: 12px;
-  }
-  .wcms-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  .wcms-item-title {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: #1e293b;
-  }
-  .wcms-img-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 6px;
-  }
-  .wcms-thumb {
-    width: 72px;
-    height: 72px;
-    border-radius: 10px;
-    object-fit: cover;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-  }
-  .wcms-thumb-wide {
-    width: 140px;
-    height: 72px;
-    border-radius: 10px;
-    object-fit: cover;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-  }
-  .wcms-ach-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 12px;
-  }
-  .wcms-ach-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .wcms-ach-top {
-    display: flex;
-    gap: 11px;
-    align-items: flex-start;
-  }
-  .wcms-ach-photo {
-    width: 70px;
-    height: 82px;
-    border-radius: 10px;
-    object-fit: cover;
-    object-position: top center;
-    border: 2px solid #e2e8f0;
-    background: #ffffff;
-    flex-shrink: 0;
-  }
-  .wcms-check-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    font-weight: 700;
-    color: #334155;
-  }
-  .wcms-check-row label {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-  }
+  .wcms-inp:focus, .wcms-sel:focus, .wcms-ta:focus { border-color: #4f46e5; background: #fff; }
+  .wcms-item-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc; margin-bottom: 12px; }
+  .wcms-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wcms-item-title { font-size: 13.5px; font-weight: 800; color: #1e293b; }
+  .wcms-img-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  .wcms-thumb { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; border: 1px solid #cbd5e1; background: #fff; }
+  .wcms-thumb-wide { width: 136px; height: 68px; border-radius: 10px; object-fit: cover; border: 1px solid #cbd5e1; background: #fff; }
+  .wcms-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .wcms-ach-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .wcms-ach-top { display: flex; gap: 11px; align-items: flex-start; }
+  .wcms-ach-photo { width: 68px; height: 80px; border-radius: 10px; object-fit: cover; object-position: top center; border: 2px solid #e2e8f0; background: #fff; flex-shrink: 0; }
+  .wcms-check-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #334155; }
+  .wcms-check-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
   .wcms-pane { display: none; }
   .wcms-pane.active { display: block; }
   .wcms-upload-lbl {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 11px;
-    border-radius: 8px;
-    background: #eef2ff;
-    color: #3730a3;
-    border: 1px solid #c7d2fe;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px;
+    background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; font-size: 11.5px; font-weight: 700; cursor: pointer;
   }
-  .wcms-upload-lbl:hover { background: #e0e7ff; }
 </style>
 
-<div id="tab-websitecms" class="admin-tab-panel hidden space-y-5">
+<div id="tab-websitecms" data-tab="websitecms" class="admin-tab-panel hidden space-y-5">
   <div class="wcms-topcard">
     <div>
-      <h2>🌐 Website Editor (ওয়েবসাইট কাস্টমাইজেশন)</h2>
-      <p>হোমপেজের ব্যানার, নোটিশ, কোর্স, চান্সপ্রাপ্ত শিক্ষার্থী ও তথ্য এখান থেকেই এডিট করে ১ ক্লিকে লাইভ করুন — আলাদা কোনো লগইন লাগবে না।</p>
+      <h2>🌐 Website Editor (সম্পূর্ণ ওয়েবসাইট কাস্টমাইজেশন)</h2>
+      <p>কালার, সাইজ, হেডিং, ব্যানার, নোটিশ, কোর্স, চান্সপ্রাপ্ত শিক্ষার্থী ও সব সেকশন এখান থেকেই এডিট করে ১ ক্লিকে লাইভ করুন।</p>
     </div>
     <div class="wcms-actions">
-      <button type="button" id="wcms-btn-reload" class="wcms-btn wcms-btn-ghost" onclick="ejjLoadWebsiteCms(true)">🔄 Reload</button>
+      <button type="button" class="wcms-btn wcms-btn-ghost" onclick="ejjLoadWebsiteCms(true)">🔄 Reload</button>
       <a href="https://almueed01.github.io/english-with-jakaria-jibon/" target="_blank" rel="noopener" class="wcms-btn wcms-btn-ghost">👁️ Live Website</a>
       <button type="button" id="wcms-btn-publish" class="wcms-btn wcms-btn-publish" onclick="ejjSaveWebsiteCms()">💾 Save &amp; Publish Live</button>
     </div>
@@ -11388,67 +11181,85 @@ var settingsClassesCache = [];
 
   <div class="wcms-statusbar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span id="wcms-status-pill" class="wcms-pill wcms-pill-info">⏳ Loading...</span>
-      <span id="wcms-status-msg" style="color:#475569;font-weight:600;">ওয়েবসাইটের বর্তমান ডেটা লোড হচ্ছে...</span>
+      <span id="wcms-status-pill" class="wcms-pill wcms-pill-info">⏳ Ready</span>
+      <span id="wcms-status-msg" style="color:#475569;font-weight:600;">যেকোনো অংশ এডিট করে উপরে Save &amp; Publish Live বাটনে ক্লিক করুন।</span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span id="wcms-size-pill" class="wcms-pill wcms-pill-info">0 KB / 650 KB</span>
-    </div>
+    <span id="wcms-size-pill" class="wcms-pill wcms-pill-info">0 KB / 650 KB</span>
   </div>
 
   <div class="wcms-tabs" id="wcms-subtabs">
-    <button type="button" class="wcms-tab-btn active" data-pane="general" onclick="ejjWcmsTab('general')">⚙️ General &amp; Notices</button>
+    <button type="button" class="wcms-tab-btn active" data-pane="design" onclick="ejjWcmsTab('design')">🎨 Design, Color &amp; Headings</button>
+    <button type="button" class="wcms-tab-btn" data-pane="general" onclick="ejjWcmsTab('general')">⚙️ Brand, Phones &amp; Notices</button>
     <button type="button" class="wcms-tab-btn" data-pane="hero" onclick="ejjWcmsTab('hero')">🎞️ Hero Sliders</button>
-    <button type="button" class="wcms-tab-btn" data-pane="programs" onclick="ejjWcmsTab('programs')">📚 Programs / Batches</button>
-    <button type="button" class="wcms-tab-btn" data-pane="achievers" onclick="ejjWcmsTab('achievers')">🏆 Achievers (সাফল্য)</button>
-    <button type="button" class="wcms-tab-btn" data-pane="mentor" onclick="ejjWcmsTab('mentor')">👨‍🏫 Mentor &amp; Services</button>
+    <button type="button" class="wcms-tab-btn" data-pane="programs" onclick="ejjWcmsTab('programs')">📚 Programs</button>
+    <button type="button" class="wcms-tab-btn" data-pane="achievers" onclick="ejjWcmsTab('achievers')">🏆 Achievers</button>
+    <button type="button" class="wcms-tab-btn" data-pane="mentor" onclick="ejjWcmsTab('mentor')">✨ Services &amp; Mentor</button>
+    <button type="button" class="wcms-tab-btn" data-pane="portal" onclick="ejjWcmsTab('portal')">📱 Portal Section</button>
     <button type="button" class="wcms-tab-btn" data-pane="faq" onclick="ejjWcmsTab('faq')">❓ FAQ &amp; Backup</button>
   </div>
 
-  <!-- PANE 1: GENERAL & NOTICES -->
-  <div id="wcms-pane-general" class="wcms-pane active space-y-4">
+  <!-- PANE 0: DESIGN, COLOR, FONT SIZE & SECTION HEADINGS -->
+  <div id="wcms-pane-design" class="wcms-pane active space-y-4">
     <div class="wcms-card">
       <div class="wcms-card-head">
-        <h3>🏢 Brand, Helpline &amp; Address</h3>
+        <h3>🎨 Theme Color, Font Size &amp; Section Show/Hide</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsPreset('#5b21b6','#db2777')">Udvash Purple-Pink</button>
+          <button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsPreset('#1d4ed8','#e11d48')">Royal Blue-Rose</button>
+          <button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsPreset('#047857','#f59e0b')">Emerald-Gold</button>
+        </div>
       </div>
+      <div class="wcms-grid-3">
+        <div class="wcms-field">
+          <label>Primary Brand Color</label>
+          <input type="color" id="wcms-des-primary" class="wcms-inp" style="height:40px;padding:3px;" oninput="ejjWcmsBindDesign('primaryColor', this.value)" />
+        </div>
+        <div class="wcms-field">
+          <label>Accent / Button Color</label>
+          <input type="color" id="wcms-des-accent" class="wcms-inp" style="height:40px;padding:3px;" oninput="ejjWcmsBindDesign('accentColor', this.value)" />
+        </div>
+        <div class="wcms-field">
+          <label>Hero Headline Size: <span id="wcms-hero-scale-lbl">100%</span></label>
+          <input type="range" id="wcms-des-heroscale" min="75" max="130" value="100" oninput="ejjWcmsBindDesign('heroTitleScale', Number(this.value));document.getElementById('wcms-hero-scale-lbl').textContent=this.value+'%';" />
+        </div>
+        <div class="wcms-field">
+          <label>Overall Text Size: <span id="wcms-body-scale-lbl">100%</span></label>
+          <input type="range" id="wcms-des-bodyscale" min="88" max="115" value="100" oninput="ejjWcmsBindDesign('bodyFontScale', Number(this.value));document.getElementById('wcms-body-scale-lbl').textContent=this.value+'%';" />
+        </div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9;">
+        <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:8px;">কোন সেকশন ওয়েবসাইটে দেখাবে (Show / Hide):</div>
+        <div id="wcms-show-toggles" class="wcms-check-row"></div>
+      </div>
+    </div>
+
+    <div class="wcms-card">
+      <div class="wcms-card-head">
+        <h3>📝 All Section Headings &amp; Subtitles (সব সেকশনের শিরোনাম)</h3>
+      </div>
+      <div id="wcms-sections-fields" class="wcms-grid-2"></div>
+    </div>
+  </div>
+
+  <!-- PANE 1: GENERAL & NOTICES -->
+  <div id="wcms-pane-general" class="wcms-pane space-y-4">
+    <div class="wcms-card">
+      <div class="wcms-card-head"><h3>🏢 Brand, Helpline, Address &amp; Map</h3></div>
       <div class="wcms-grid-2">
-        <div class="wcms-field">
-          <label>Website / Brand Name</label>
-          <input type="text" class="wcms-inp" id="wcms-brand-name" oninput="ejjWcmsBindBrand('name', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>Tagline</label>
-          <input type="text" class="wcms-inp" id="wcms-brand-tagline" oninput="ejjWcmsBindBrand('tagline', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>Helpline Phone 1</label>
-          <input type="text" class="wcms-inp" id="wcms-brand-phone" oninput="ejjWcmsBindBrand('phone', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>Helpline Phone 2</label>
-          <input type="text" class="wcms-inp" id="wcms-brand-phone2" oninput="ejjWcmsBindBrand('phone2', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>WhatsApp Number (880...)</label>
-          <input type="text" class="wcms-inp" id="wcms-brand-whatsapp" oninput="ejjWcmsBindBrand('whatsapp', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>Copyright Text</label>
-          <input type="text" class="wcms-inp" id="wcms-brand-copyright" oninput="ejjWcmsBindBrand('copyright', this.value)" />
-        </div>
+        <div class="wcms-field"><label>Website / Brand Name</label><input type="text" class="wcms-inp" id="wcms-brand-name" oninput="ejjWcmsBindBrand('name', this.value)" /></div>
+        <div class="wcms-field"><label>Tagline</label><input type="text" class="wcms-inp" id="wcms-brand-tagline" oninput="ejjWcmsBindBrand('tagline', this.value)" /></div>
+        <div class="wcms-field"><label>Helpline Phone 1</label><input type="text" class="wcms-inp" id="wcms-brand-phone" oninput="ejjWcmsBindBrand('phone', this.value)" /></div>
+        <div class="wcms-field"><label>Helpline Phone 2</label><input type="text" class="wcms-inp" id="wcms-brand-phone2" oninput="ejjWcmsBindBrand('phone2', this.value)" /></div>
+        <div class="wcms-field"><label>WhatsApp Number (880...)</label><input type="text" class="wcms-inp" id="wcms-brand-whatsapp" oninput="ejjWcmsBindBrand('whatsapp', this.value)" /></div>
+        <div class="wcms-field"><label>Copyright Text</label><input type="text" class="wcms-inp" id="wcms-brand-copyright" oninput="ejjWcmsBindBrand('copyright', this.value)" /></div>
       </div>
-      <div class="wcms-field" style="margin-top:12px;">
-        <label>Campus Address</label>
-        <input type="text" class="wcms-inp" id="wcms-brand-address" oninput="ejjWcmsBindBrand('address', this.value)" />
-      </div>
-      <div class="wcms-field" style="margin-top:12px;">
-        <label>Custom Logo (খালি রাখলে পোর্টালের অটো লোগো দেখাবে)</label>
+      <div class="wcms-field" style="margin-top:10px;"><label>Campus Address</label><input type="text" class="wcms-inp" id="wcms-brand-address" oninput="ejjWcmsBindBrand('address', this.value)" /></div>
+      <div class="wcms-field" style="margin-top:10px;"><label>Google Map Embed URL</label><input type="text" class="wcms-inp" id="wcms-brand-map" oninput="ejjWcmsBindBrand('mapEmbedUrl', this.value)" /></div>
+      <div class="wcms-field" style="margin-top:10px;">
+        <label>Custom Logo</label>
         <div class="wcms-img-row">
           <img id="wcms-logo-preview" class="wcms-thumb" alt="Logo" style="display:none;" />
-          <label class="wcms-upload-lbl">
-            📤 Upload Logo
-            <input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadLogo(this)" />
-          </label>
+          <label class="wcms-upload-lbl">📤 Upload Logo<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadLogo(this)" /></label>
           <button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsClearLogo()">✕ Reset Logo</button>
         </div>
       </div>
@@ -11456,7 +11267,7 @@ var settingsClassesCache = [];
 
     <div class="wcms-card">
       <div class="wcms-card-head">
-        <h3>📢 Top Scrolling Notices (টপ নোটিশ বার)</h3>
+        <h3>📢 Top Scrolling Notices</h3>
         <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddNotice()">+ নতুন নোটিশ</button>
       </div>
       <div id="wcms-notices-list"></div>
@@ -11467,8 +11278,8 @@ var settingsClassesCache = [];
   <div id="wcms-pane-hero" class="wcms-pane">
     <div class="wcms-card">
       <div class="wcms-card-head">
-        <h3>🎞️ Hero Banner Sliders (স্লাইডার ব্যানার)</h3>
-        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddSlide()">+ নতুন স্লাইড যোগ করুন</button>
+        <h3>🎞️ Hero Banner Sliders</h3>
+        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddSlide()">+ নতুন স্লাইড</button>
       </div>
       <div id="wcms-slides-list"></div>
     </div>
@@ -11478,8 +11289,8 @@ var settingsClassesCache = [];
   <div id="wcms-pane-programs" class="wcms-pane">
     <div class="wcms-card">
       <div class="wcms-card-head">
-        <h3>📚 Programs &amp; Courses (প্রোগ্রাম ও ব্যাচসমূহ)</h3>
-        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddProgram()">+ নতুন কোর্স যোগ করুন</button>
+        <h3>📚 Programs &amp; Courses</h3>
+        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddProgram()">+ নতুন কোর্স</button>
       </div>
       <div id="wcms-programs-list"></div>
     </div>
@@ -11490,10 +11301,10 @@ var settingsClassesCache = [];
     <div class="wcms-card">
       <div class="wcms-card-head">
         <div>
-          <h3>🏆 Admission Achievers (চান্সপ্রাপ্ত কৃতি শিক্ষার্থী)</h3>
+          <h3>🏆 Admission Achievers (চান্সপ্রাপ্ত শিক্ষার্থী)</h3>
           <div id="wcms-ach-summary" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
-        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddAchiever()">+ নতুন শিক্ষার্থী যোগ করুন</button>
+        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddAchiever()">+ নতুন শিক্ষার্থী</button>
       </div>
       <div id="wcms-achievers-list" class="wcms-ach-grid"></div>
     </div>
@@ -11502,691 +11313,69 @@ var settingsClassesCache = [];
   <!-- PANE 5: MENTOR & SERVICES -->
   <div id="wcms-pane-mentor" class="wcms-pane space-y-4">
     <div class="wcms-card">
-      <div class="wcms-card-head">
-        <h3>👨‍🏫 Mentor Spotlight (স্যারের পরিচিতি)</h3>
-      </div>
+      <div class="wcms-card-head"><h3>👨‍🏫 Mentor Spotlight</h3></div>
       <div class="wcms-grid-2">
-        <div class="wcms-field">
-          <label>Mentor Name</label>
-          <input type="text" class="wcms-inp" id="wcms-mentor-name" oninput="ejjWcmsBindMentor('name', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>Title / Designation</label>
-          <input type="text" class="wcms-inp" id="wcms-mentor-title" oninput="ejjWcmsBindMentor('title', this.value)" />
-        </div>
-        <div class="wcms-field">
-          <label>Highlight Badge</label>
-          <input type="text" class="wcms-inp" id="wcms-mentor-badge" oninput="ejjWcmsBindMentor('badge', this.value)" />
-        </div>
+        <div class="wcms-field"><label>Mentor Name</label><input type="text" class="wcms-inp" id="wcms-mentor-name" oninput="ejjWcmsBindMentor('name', this.value)" /></div>
+        <div class="wcms-field"><label>Title / Designation</label><input type="text" class="wcms-inp" id="wcms-mentor-title" oninput="ejjWcmsBindMentor('title', this.value)" /></div>
+        <div class="wcms-field"><label>Highlight Badge</label><input type="text" class="wcms-inp" id="wcms-mentor-badge" oninput="ejjWcmsBindMentor('badge', this.value)" /></div>
         <div class="wcms-field">
           <label>Mentor Photo</label>
           <div class="wcms-img-row">
             <img id="wcms-mentor-preview" class="wcms-thumb" alt="Mentor" style="display:none;" />
-            <label class="wcms-upload-lbl">
-              📤 Upload Photo
-              <input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadMentorPhoto(this)" />
-            </label>
+            <label class="wcms-upload-lbl">📤 Upload Photo<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadMentorPhoto(this)" /></label>
             <button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsClearMentorPhoto()">✕</button>
           </div>
         </div>
       </div>
-      <div class="wcms-field" style="margin-top:12px;">
-        <label>Bio / Description</label>
-        <textarea rows="3" class="wcms-ta" id="wcms-mentor-bio" oninput="ejjWcmsBindMentor('bio', this.value)"></textarea>
-      </div>
-      <div class="wcms-field" style="margin-top:12px;">
-        <label>Mentor Highlights (প্রতি লাইনে ১টি পয়েন্ট)</label>
-        <textarea rows="4" class="wcms-ta" id="wcms-mentor-highlights" oninput="ejjWcmsBindMentorHighlights(this.value)"></textarea>
-      </div>
+      <div class="wcms-field" style="margin-top:10px;"><label>Bio</label><textarea rows="3" class="wcms-ta" id="wcms-mentor-bio" oninput="ejjWcmsBindMentor('bio', this.value)"></textarea></div>
+      <div class="wcms-field" style="margin-top:10px;"><label>Highlights (প্রতি লাইনে ১টি)</label><textarea rows="4" class="wcms-ta" id="wcms-mentor-highlights" oninput="ejjWcmsBindMentorHighlights(this.value)"></textarea></div>
     </div>
 
     <div class="wcms-card">
       <div class="wcms-card-head">
-        <h3>✨ Unique Services (আমাদের অনন্য সব সেবা পরিক্রমা)</h3>
+        <h3>✨ Unique Services (অনন্য সব সেবা পরিক্রমা)</h3>
         <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddFeature()">+ নতুন সেবা</button>
       </div>
       <div id="wcms-features-list" class="wcms-grid-2"></div>
     </div>
   </div>
 
-  <!-- PANE 6: FAQ & BACKUP -->
+  <!-- PANE 6: PORTAL SHOWCASE -->
+  <div id="wcms-pane-portal" class="wcms-pane">
+    <div class="wcms-card">
+      <div class="wcms-card-head">
+        <h3>📱 Smart Student Portal &amp; App Showcase</h3>
+        <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddPortalBullet()">+ নতুন পয়েন্ট</button>
+      </div>
+      <div class="wcms-grid-3" style="margin-bottom:14px;">
+        <div class="wcms-field"><label>Demo Card Title</label><input class="wcms-inp" id="wcms-ps-title" oninput="ejjWcmsBindPortal('demoTitle', this.value)" /></div>
+        <div class="wcms-field"><label>Demo Score</label><input class="wcms-inp" id="wcms-ps-score" oninput="ejjWcmsBindPortal('demoScore', this.value)" /></div>
+        <div class="wcms-field"><label>Demo Feedback</label><input class="wcms-inp" id="wcms-ps-fb" oninput="ejjWcmsBindPortal('demoFeedback', this.value)" /></div>
+      </div>
+      <div id="wcms-portal-bullets"></div>
+    </div>
+  </div>
+
+  <!-- PANE 7: FAQ & BACKUP -->
   <div id="wcms-pane-faq" class="wcms-pane space-y-4">
     <div class="wcms-card">
       <div class="wcms-card-head">
-        <h3>❓ Frequently Asked Questions (সাধারণ প্রশ্নোত্তর)</h3>
+        <h3>❓ FAQ (সাধারণ প্রশ্নোত্তর)</h3>
         <button type="button" class="wcms-btn wcms-btn-primary wcms-btn-sm" onclick="ejjWcmsAddFaq()">+ নতুন প্রশ্ন</button>
       </div>
       <div id="wcms-faqs-list"></div>
     </div>
-
     <div class="wcms-card">
-      <div class="wcms-card-head">
-        <h3>🛡️ Backup, Restore &amp; Reset</h3>
-      </div>
+      <div class="wcms-card-head"><h3>🛡️ Backup, Restore &amp; Reset</h3></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
         <button type="button" class="wcms-btn wcms-btn-soft" onclick="ejjWcmsDownloadBackup()">📥 Download JSON Backup</button>
-        <label class="wcms-upload-lbl" style="padding:9px 14px;font-size:12.5px;">
-          📤 Restore JSON Backup
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="ejjWcmsRestoreBackup(this)" />
-        </label>
+        <label class="wcms-upload-lbl" style="padding:9px 14px;font-size:12.5px;">📤 Restore JSON Backup<input type="file" accept=".json,application/json" style="display:none;" onchange="ejjWcmsRestoreBackup(this)" /></label>
         <button type="button" class="wcms-btn wcms-btn-danger" onclick="ejjWcmsResetDefault()">↩️ Reset to Default</button>
       </div>
     </div>
   </div>
 </div>
-
-<script id="ejj-admin-website-cms-js">
-(function () {
-  var CONFIG_KEY = 'ejj_homepage_cms_v2';
-  var LIVE_BASE = 'https://almueed01.github.io/english-with-jakaria-jibon/';
-  var FALLBACK_DEFAULT = {"version":2,"brand":{"name":"English with Jakaria Jibon","tagline":"Academic & Admission English Care • Mohammadpur, Dhaka","phone":"01705212151","phone2":"01590022124","whatsapp":"8801705212151","address":"2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka","mapEmbedUrl":"https://www.google.com/maps?q=Tajmahal+Road,+Mohammadpur,+Dhaka&output=embed","mapLinkUrl":"https://maps.google.com/?q=Tajmahal+Road,+Mohammadpur,+Dhaka","portalUrl":"portal.html","apkUrl":"https://github.com/almueed01/english-with-jakaria-jibon/releases/latest/download/english-with-jakaria-jibon.apk","logoUrl":"","copyright":"© 2027 English with Jakaria Jibon. All rights reserved."},"notices":["🎉 অভিনন্দন! আমাদের অ্যাডমিশন ব্যাচ থেকে ৯ জন শিক্ষার্থী DRMC এবং ৫ জন BNMPC-তে চান্স পেয়েছে!","📢 ২০২৭ শিক্ষাবর্ষের নতুন Academic ও Admission ব্যাচে ভর্তি চলছে — কল করুন: 01705212151, 01590022124","📲 আমাদের Android App ইনস্টল করেই রুটিন, ফি রসিদ, অনলাইন এক্সাম ও গ্রেডেড খাতা দেখুন।"],"heroSlides":[{"id":"slide_1","kicker":"ভর্তি পরীক্ষা ২০২৬–২৭ • Admission Batch সাফল্য","bigHeadline":"DRMC-তে ৯ জন ও BNMPC-তে ৫ জন!","highlightBadge":"মোট ৯ জন চান্সপ্রাপ্ত • ৫ জন ডুয়াল সিলেকশন","subtitle":"জাকারিয়া জীবন স্যারের স্পেশাল অ্যাডমিশন ব্যাচ থেকে ঢাকা রেসিডেনসিয়াল মডেল কলেজ (DRMC) ও বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজে (BNMPC) অভাবনীয় সাফল্য!","ctaPrimaryText":"সাফল্যের গ্যালারি দেখুন","ctaPrimaryLink":"#achievers","ctaSecondaryText":"অনলাইন ভর্তি আবেদন","ctaSecondaryAction":"openAdmission","theme":"magenta","imageUrl":""},{"id":"slide_2","kicker":"নতুন শিক্ষাবর্ষ ২০২৭ • নতুন ব্যাচে ভর্তি চলছে","bigHeadline":"Class 5–10, SSC & Admission English","highlightBadge":"অফলাইন + অনলাইন এক্সাম • প্রিন্টেড লেকচার শিট","subtitle":"কনসেপ্ট বেইজড গ্রামার, ফ্রি-হ্যান্ড রাইটিং ও নিয়মিত বোর্ড-স্ট্যান্ডার্ড মডেল টেস্টের মাধ্যমে ইংরেজিতে শতভাগ প্রস্তুতি।","ctaPrimaryText":"প্রোগ্রামসমূহ দেখুন","ctaPrimaryLink":"#programs","ctaSecondaryText":"WhatsApp-এ যোগাযোগ","ctaSecondaryAction":"openWhatsApp","theme":"royal","imageUrl":""},{"id":"slide_3","kicker":"স্মার্ট ডিজিটাল সিস্টেম • Student Portal & App","bigHeadline":"ডিজিটাল এক্সাম, মার্কশিট ও রুটিন","highlightBadge":"টাইমড অনলাইন এক্সাম • ✓/✗ গ্রেডেড খাতা • পুশ নোটিশ","subtitle":"অভিভাবক ও শিক্ষার্থীদের জন্য সম্পূর্ণ ডিজিটাল পোর্টাল এবং হালকা Android App — ফি রসিদ থেকে রেজাল্ট, সবকিছু এক ক্লিকে।","ctaPrimaryText":"📲 Install / Download App","ctaPrimaryLink":"#install-app","ctaSecondaryText":"Open Student Portal","ctaSecondaryAction":"openPortal","theme":"emerald","imageUrl":""}],"programs":[{"id":"prog_admission","category":"Admission Batch","mode":"Offline / Hybrid","type":"Admission Program","badge":"ভর্তি চলছে","cardTag":"ADMISSION 2027","title":"School Admission Batch (DRMC / BNMPC / Cadet)","subtitle":"শীর্ষস্থানীয় স্কুল-কলেজ ভর্তি পরীক্ষার পূর্ণাঙ্গ ইংরেজি প্রস্তুতি","startInfo":"নতুন ব্যাচে ভর্তি চলছে","feeTag":"অফিসে/কলে ফি জানুন","theme":"magenta","imageUrl":"","features":["DRMC, BNMPC ও শীর্ষ স্কুল প্যাটার্নে স্পেশাল লেকচার","অধ্যায়ভিত্তিক প্রিন্টেড শিট ও Vocabulary Booster","সাপ্তাহিক Admission Standard মডেল টেস্ট","ব্যক্তিগত দুর্বলতা চিহ্নিতকরণ ও ডাউট সলভিং","অনলাইন ও অফলাইন — দুইভাবেই এক্সাম দেওয়ার সুযোগ"]},{"id":"prog_ssc","category":"Class 9-10 / SSC","mode":"Offline / Hybrid","type":"Academic Program","badge":"Board Standard","cardTag":"SSC 2027–28","title":"Class 9–10 / SSC Academic English (1st & 2nd Paper)","subtitle":"A+ নিশ্চিত করতে সম্পূর্ণ বোর্ড সিলেবাস ও রাইটিং মাস্টারি","startInfo":"সপ্তাহে ৩ দিন ক্লাস + সাপ্তাহিক এক্সাম","feeTag":"মাসিক ব্যাচ","theme":"royal","imageUrl":"","features":["English 1st & 2nd Paper সম্পূর্ণ বোর্ড সিলেবাস কভার","Seen/Unseen Passage, Grammar ও Free-hand Writing কেয়ার","বোর্ড অনুরূপ Model Question প্র্যাকটিস ও সলভ ক্লাস","Student Portal-এ ডিজিটাল মার্কশিট ও গ্রেডেড খাতা","অভিভাবকের জন্য নিয়মিত অগ্রগতি আপডেট"]},{"id":"prog_junior","category":"Class 6-8","mode":"Offline / Hybrid","type":"Academic Program","badge":"Popular","cardTag":"CLASS 6–8","title":"Class 6–8 Foundation Academic English","subtitle":"ইংরেজির মজবুত ভিত্তি, গ্রামার ও স্কুলে শীর্ষ ফলাফলের ব্যাচ","startInfo":"মর্নিং ও ইভিনিং ব্যাচ সুবিধা","feeTag":"মাসিক ব্যাচ","theme":"emerald","imageUrl":"","features":["বেসিক থেকে অ্যাডভান্সড English Grammar সহজ উপস্থাপনায়","স্কুল সিলেবাস অনুযায়ী সাজানো প্রিন্টেড লেকচার নোটস","বানান, বাক্য গঠন ও প্যারাগ্রাফ-কম্পোজিশন প্র্যাকটিস","প্রতি অধ্যায় শেষে মূল্যায়ন পরীক্ষা ও ফলাফল","ছোট ব্যাচে প্রতিটি শিক্ষার্থীর ওপর ব্যক্তিগত নজর"]},{"id":"prog_modeltest","category":"Model Test","mode":"Offline + Online","type":"Model Test","badge":"Exam Special","cardTag":"MODEL TEST","title":"Special Model Test & Final Revision Batch","subtitle":"পরীক্ষার আগে শেষ মুহূর্তের চূড়ান্ত প্রস্তুতি ও টাইম ম্যানেজমেন্ট","startInfo":"অফলাইন + অনলাইন এক্সাম সিস্টেম","feeTag":"প্যাকেজ / মাসিক","theme":"amber","imageUrl":"","features":["বোর্ড অনুরূপ ফুল-সিলেবাস মডেল টেস্ট ও প্রশ্নব্যাংক","প্রতিটি খাতার নিখুঁত মূল্যায়ন (✓/✗ মার্কিং ও ফিডব্যাক)","অনলাইন পোর্টালে টাইমড এক্সাম ও ইনস্ট্যান্ট রেজাল্ট","দুর্বল টপিকের ওপর স্পেশাল রিভিশন সলভ ক্লাস","ফাইনাল সাজেশন ও এক্সাম টিপস শিট"]},{"id":"prog_class5","category":"Class 5","mode":"Offline","type":"Academic Program","badge":"Foundation","cardTag":"CLASS 5","title":"Class 5 Scholarship & Foundation English","subtitle":"পঞ্চম শ্রেণির বৃত্তি ও অ্যাডমিশন ফাউন্ডেশন প্রস্তুতি","startInfo":"সাপ্তাহিক রুটিন অনুযায়ী ক্লাস","feeTag":"মাসিক ব্যাচ","theme":"purple","imageUrl":"","features":["বেসিক Grammar, Sentence Making ও Comprehension","বৃত্তি ও ক্লাস সিক্স অ্যাডমিশন উপযোগী প্রস্তুতি","রঙিন ও সহজবোধ্য প্রিন্টেড ওয়ার্কশিট","সাপ্তাহিক ক্লাস টেস্ট ও অভিভাবক রিপোর্ট","আনন্দময় পরিবেশে ভীতি কাটিয়ে ইংরেজি শেখা"]},{"id":"prog_writing","category":"Special Care","mode":"Offline / Hybrid","type":"Skill Care","badge":"Skill Boost","cardTag":"WRITING CARE","title":"Grammar Mastery & Free-Hand Writing Care","subtitle":"মুখস্থ নয় — বুঝে নিজে ইংরেজি লেখার দক্ষতা তৈরি","startInfo":"স্পেশাল কেয়ার ব্যাচ","feeTag":"শর্ট কোর্স / মাসিক","theme":"teal","imageUrl":"","features":["Tense, Voice, Narration, Connectors-এর প্র্যাকটিক্যাল প্রয়োগ","নিজে থেকে Paragraph, Letter, Essay ও Report লেখার কৌশল","দৈনন্দিন Vocabulary ও Translation প্র্যাকটিস","প্রতিটি লেখার লাইন-বাই-লাইন কারেকশন","স্কুল-কলেজের সকল শিক্ষার্থীর জন্য উপযোগী"]}],"achievers":[{"id":"ach_1","name":"Nameer Anwar Rishan","photo":"assets/achievers/01_nameer.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_2","name":"Uzan Rivu Dey","photo":"assets/achievers/02_uzan.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_3","name":"Ishan Wrick Dey","photo":"assets/achievers/03_ishan.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_4","name":"Sadman Johayer","photo":"assets/achievers/04_sadman.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_5","name":"Anirudha Bhowmick","photo":"assets/achievers/05_anirudha.jpg","institutions":["DRMC"],"session":"Admission Batch"},{"id":"ach_6","name":"Md. Ahnaf Rashid","photo":"assets/achievers/06_ahnaf.jpg","institutions":["DRMC"],"session":"Admission Batch"},{"id":"ach_7","name":"Md. Nasif Adnin Patowary","photo":"assets/achievers/07_nasif.jpg","institutions":["DRMC"],"session":"Admission Batch"},{"id":"ach_8","name":"Md. Muntasir Rahman Alvee","photo":"assets/achievers/08_alvee.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_9","name":"Tahmid Hasan Taaha","photo":"assets/achievers/09_tahmid.jpg","institutions":["DRMC"],"session":"Admission Batch"}],"mentor":{"name":"Jakaria Jibon","title":"Founder & Chief English Mentor","badge":"Personal Care & Concept-Based Teaching","photo":"","bio":"মুখস্থবিদ্যার বাইরে গিয়ে প্রতিটি শিক্ষার্থীর ইংরেজির মূল ভিত্তি মজবুত করাই আমাদের লক্ষ্য। সহজ উদাহরণ, বোর্ড-স্ট্যান্ডার্ড প্র্যাকটিস শিট এবং নিয়মিত মূল্যায়নের মাধ্যমে শিক্ষার্থীদের আত্মবিশ্বাসী করে তোলা হয় — যাতে স্কুল পরীক্ষা থেকে শুরু করে DRMC, BNMPC-র মতো প্রতিযোগিতামূলক ভর্তি পরীক্ষায় তারা সেরা ফলাফল অর্জন করতে পারে।","highlights":["প্রতিটি শিক্ষার্থীর ব্যক্তিগত দুর্বলতা অনুযায়ী কেয়ার","নিজস্ব সাজানো প্রিন্টেড লেকচার শিট ও প্রশ্নব্যাংক","অভিভাবকদের জন্য স্বচ্ছ ডিজিটাল পোর্টাল ও রিপোর্ট","অফলাইন ক্লাসের পাশাপাশি ডিজিটাল অনলাইন এক্সাম সিস্টেম"]},"features":[{"icon":"🏫","title":"অফলাইন / অনলাইন প্রোগ্রাম","desc":"ক্যাম্পাস ক্লাসের পাশাপাশি ডিজিটাল অনলাইন এক্সাম ও পোর্টাল সুবিধা।"},{"icon":"👨‍🏫","title":"ব্যক্তিগত কেয়ার ও গাইডলাইন","desc":"ছোট ব্যাচে প্রতিটি শিক্ষার্থীর দুর্বলতা চিহ্নিত করে আলাদা যত্ন।"},{"icon":"📚","title":"মানসম্মত স্টাডি ম্যাটেরিয়ালস","desc":"প্রতিটি ক্লাস ও অ্যাডমিশন ব্যাচের জন্য আপডেটেড প্রিন্টেড শিট।"},{"icon":"🎯","title":"কনসেপ্ট বেইজড ক্লাস","desc":"মুখস্থ নয় — সহজ কৌশল ও বাস্তব উদাহরণে গ্রামার ও রাইটিং।"},{"icon":"📝","title":"ইউনিক এক্সাম সিস্টেম","desc":"বোর্ড ও অ্যাডমিশন স্ট্যান্ডার্ড সাপ্তাহিক ও ফাইনাল মডেল টেস্ট।"},{"icon":"✅","title":"✓/✗ গ্রেডেড খাতা রিভিউ","desc":"প্রতিটি প্রশ্নের সঠিক/ভুল মার্কিং ও মন্তব্য সরাসরি পোর্টালে।"},{"icon":"🔔","title":"ইনস্ট্যান্ট নোটিশ ও মার্কশিট","desc":"ফলাফল প্রকাশের সাথে সাথে ফোনে নোটিশ ও PDF মার্কশিট।"},{"icon":"📲","title":"নিজস্ব Android App","desc":"হালকা ও দ্রুত অফিশিয়াল অ্যাপে ফি রসিদ, রুটিন, নোটিশ ও এক্সাম।"}],"faqs":[{"q":"ভর্তি হওয়ার প্রক্রিয়া কী?","a":"ওয়েবসাইটের 'ভর্তি হোন / অনলাইন ভর্তি আবেদন' বাটনে ক্লিক করে ১ মিনিটে ফর্ম পূরণ করতে পারেন, অথবা সরাসরি 01705212151 / 01590022124 নম্বরে কল করে মোহাম্মদপুর তাজমহল রোড ক্যাম্পাসে এসে ভর্তি হতে পারবেন।"},{"q":"অ্যাপ ইনস্টল ও Student Portal-এ লগইন করবো কীভাবে?","a":"উপরে থাকা 'Install App' বাটনে ক্লিক করে সরাসরি অ্যাপ ইনস্টল করতে পারবেন। ভর্তি কনফার্ম হলে পাওয়া Student ID ও রেজিস্টার্ড মোবাইল নম্বর দিয়ে লগইন করা যাবে।"},{"q":"অভিভাবকরা কীভাবে সন্তানের পড়াশোনা ও ফি-এর হিসাব দেখবেন?","a":"আমাদের Student Portal ও Android App-এ লগইন করলেই সন্তানের মাসিক ফি রসিদ, বকেয়া, ৭ দিনের ব্যাচ রুটিন, প্রকাশিত নোটিশ এবং প্রতিটি পরীক্ষার মার্কশিট ও গ্রেডেড খাতা দেখা যায়।"},{"q":"ক্যাম্পাসের ঠিকানা কোথায়?","a":"2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka। যোগাযোগ: 01705212151, 01590022124।"}]};
-
-  var CMS = null;
-  var IS_DIRTY = false;
-  var IS_LOADED = false;
-
-  function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function resolvePreviewImg(src) {
-    if (!src) return '';
-    if (/^(data:|https?:\/\/)/i.test(src)) return src;
-    var host = (window.location && window.location.hostname) ? window.location.hostname : '';
-    if (host.indexOf('github.io') > -1) return src;
-    return LIVE_BASE + src.replace(/^\/+/, '');
-  }
-
-  function mergeWithDefault(raw) {
-    var base = deepClone(FALLBACK_DEFAULT);
-    if (!raw || typeof raw !== 'object') return base;
-    if (raw.brand && typeof raw.brand === 'object') {
-      Object.keys(raw.brand).forEach(function (k) {
-        if (raw.brand[k] !== undefined) base.brand[k] = raw.brand[k];
-      });
-    }
-    if (Array.isArray(raw.notices)) base.notices = raw.notices;
-    if (Array.isArray(raw.heroSlides) && raw.heroSlides.length) base.heroSlides = raw.heroSlides;
-    if (Array.isArray(raw.programs) && raw.programs.length) base.programs = raw.programs;
-    if (Array.isArray(raw.achievers)) base.achievers = raw.achievers;
-    if (raw.mentor && typeof raw.mentor === 'object') {
-      Object.keys(raw.mentor).forEach(function (k) {
-        if (raw.mentor[k] !== undefined) base.mentor[k] = raw.mentor[k];
-      });
-    }
-    if (Array.isArray(raw.features) && raw.features.length) base.features = raw.features;
-    if (Array.isArray(raw.faqs)) base.faqs = raw.faqs;
-    return base;
-  }
-
-  function setStatus(type, pillText, msgText) {
-    var pill = document.getElementById('wcms-status-pill');
-    var msg = document.getElementById('wcms-status-msg');
-    if (pill) {
-      pill.className = 'wcms-pill ' + (type === 'ok' ? 'wcms-pill-ok' : type === 'warn' ? 'wcms-pill-warn' : type === 'err' ? 'wcms-pill-err' : 'wcms-pill-info');
-      pill.textContent = pillText;
-    }
-    if (msg) msg.textContent = msgText || '';
-    updateSizeMeter();
-  }
-
-  function markDirty() {
-    IS_DIRTY = true;
-    setStatus('warn', '● Unsaved Changes', 'পরিবর্তন করা হয়েছে — লাইভ ওয়েবসাইটে দেখাতে "Save & Publish Live" বাটনে ক্লিক করুন।');
-  }
-
-  function updateSizeMeter() {
-    var el = document.getElementById('wcms-size-pill');
-    if (!el || !CMS) return;
-    var kb = Math.round(JSON.stringify(CMS).length / 1024);
-    el.textContent = kb + ' KB / 650 KB';
-    el.className = 'wcms-pill ' + (kb > 600 ? 'wcms-pill-err' : kb > 450 ? 'wcms-pill-warn' : 'wcms-pill-info');
-  }
-
-  function compressImageFile(file, maxW, maxH, quality, cb) {
-    var reader = new FileReader();
-    reader.onload = function (ev) {
-      var img = new Image();
-      img.onload = function () {
-        var w = img.width, h = img.height;
-        var ratio = Math.min(maxW / w, maxH / h, 1);
-        var nw = Math.max(1, Math.round(w * ratio));
-        var nh = Math.max(1, Math.round(h * ratio));
-        var canvas = document.createElement('canvas');
-        canvas.width = nw;
-        canvas.height = nh;
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, nw, nh);
-        ctx.drawImage(img, 0, 0, nw, nh);
-        cb(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.onerror = function () { alert('ছবিটি পড়া যায়নি। অনুগ্রহ করে JPG বা PNG ফাইল দিন।'); };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function renderAll() {
-    if (!CMS) return;
-    renderGeneral();
-    renderSlides();
-    renderPrograms();
-    renderAchievers();
-    renderMentor();
-    renderFeatures();
-    renderFaqs();
-    updateSizeMeter();
-  }
-
-  function renderGeneral() {
-    var b = CMS.brand || {};
-    var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
-    setVal('wcms-brand-name', b.name);
-    setVal('wcms-brand-tagline', b.tagline);
-    setVal('wcms-brand-phone', b.phone);
-    setVal('wcms-brand-phone2', b.phone2);
-    setVal('wcms-brand-whatsapp', b.whatsapp);
-    setVal('wcms-brand-copyright', b.copyright);
-    setVal('wcms-brand-address', b.address);
-
-    var lp = document.getElementById('wcms-logo-preview');
-    if (lp) {
-      if (b.logoUrl) {
-        lp.src = resolvePreviewImg(b.logoUrl);
-        lp.style.display = 'block';
-      } else {
-        lp.style.display = 'none';
-      }
-    }
-
-    var nl = document.getElementById('wcms-notices-list');
-    if (!nl) return;
-    var notices = CMS.notices || [];
-    if (!notices.length) {
-      nl.innerHTML = '<div style="font-size:12.5px;color:#94a3b8;">কোনো নোটিশ নেই। উপরে "+ নতুন নোটিশ" বাটনে ক্লিক করুন।</div>';
-      return;
-    }
-    nl.innerHTML = notices.map(function (txt, idx) {
-      return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">' +
-        '<input type="text" class="wcms-inp" value="' + esc(txt) + '" oninput="ejjWcmsUpdateNotice(' + idx + ', this.value)" />' +
-        '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelNotice(' + idx + ')">✕</button>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderSlides() {
-    var el = document.getElementById('wcms-slides-list');
-    if (!el) return;
-    var themes = ['magenta', 'royal', 'emerald', 'amber', 'purple', 'teal'];
-    var actions = [
-      { v: 'openAdmission', l: 'Online Admission Form' },
-      { v: 'openWhatsApp', l: 'Open WhatsApp' },
-      { v: 'openPortal', l: 'Open Student Portal' },
-      { v: 'openInstall', l: 'Install / Download App' }
-    ];
-    el.innerHTML = (CMS.heroSlides || []).map(function (s, i) {
-      var themeOpts = themes.map(function (t) {
-        return '<option value="' + t + '"' + (s.theme === t ? ' selected' : '') + '>' + t.toUpperCase() + '</option>';
-      }).join('');
-      var actOpts = actions.map(function (a) {
-        return '<option value="' + a.v + '"' + (s.ctaSecondaryAction === a.v ? ' selected' : '') + '>' + a.l + '</option>';
-      }).join('');
-      var imgHtml = s.imageUrl
-        ? '<img class="wcms-thumb-wide" src="' + esc(resolvePreviewImg(s.imageUrl)) + '" alt="Banner" />'
-        : '<span style="font-size:11.5px;color:#64748b;">No custom photo (uses vibrant gradient)</span>';
-
-      return '<div class="wcms-item-box">' +
-        '<div class="wcms-item-top">' +
-          '<span class="wcms-item-title">Slide #' + (i + 1) + ' — ' + esc(s.bigHeadline || 'Untitled') + '</span>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMoveItem(\'heroSlides\',' + i + ',-1)">↑</button>' +
-            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMoveItem(\'heroSlides\',' + i + ',1)">↓</button>' +
-            '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelItem(\'heroSlides\',' + i + ')">Delete</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="wcms-grid-2">' +
-          '<div class="wcms-field"><label>Top Kicker Badge</label><input class="wcms-inp" value="' + esc(s.kicker) + '" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'kicker\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Main Big Headline</label><input class="wcms-inp" value="' + esc(s.bigHeadline) + '" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'bigHeadline\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Highlight Pill</label><input class="wcms-inp" value="' + esc(s.highlightBadge) + '" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'highlightBadge\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Color Theme</label><select class="wcms-sel" onchange="ejjWcmsSetField(\'heroSlides\',' + i + ',\'theme\',this.value)">' + themeOpts + '</select></div>' +
-          '<div class="wcms-field"><label>Primary Button Text</label><input class="wcms-inp" value="' + esc(s.ctaPrimaryText) + '" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'ctaPrimaryText\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Primary Button Link (#achievers / #programs / URL)</label><input class="wcms-inp" value="' + esc(s.ctaPrimaryLink) + '" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'ctaPrimaryLink\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Secondary Button Text</label><input class="wcms-inp" value="' + esc(s.ctaSecondaryText) + '" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'ctaSecondaryText\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Secondary Button Action</label><select class="wcms-sel" onchange="ejjWcmsSetField(\'heroSlides\',' + i + ',\'ctaSecondaryAction\',this.value)">' + actOpts + '</select></div>' +
-        '</div>' +
-        '<div class="wcms-field" style="margin-top:8px;"><label>Subtitle / Description</label><textarea rows="2" class="wcms-ta" oninput="ejjWcmsSetField(\'heroSlides\',' + i + ',\'subtitle\',this.value)">' + esc(s.subtitle) + '</textarea></div>' +
-        '<div class="wcms-img-row" style="margin-top:8px;">' + imgHtml +
-          '<label class="wcms-upload-lbl">📤 Upload Banner Image<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadSlideImg(' + i + ', this)" /></label>' +
-          (s.imageUrl ? '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsClearSlideImg(' + i + ')">✕ Remove Photo</button>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderPrograms() {
-    var el = document.getElementById('wcms-programs-list');
-    if (!el) return;
-    var themes = ['magenta', 'royal', 'emerald', 'amber', 'purple', 'teal'];
-    el.innerHTML = (CMS.programs || []).map(function (p, i) {
-      var themeOpts = themes.map(function (t) {
-        return '<option value="' + t + '"' + (p.theme === t ? ' selected' : '') + '>' + t.toUpperCase() + '</option>';
-      }).join('');
-      var featText = Array.isArray(p.features) ? p.features.join('\n') : '';
-      return '<div class="wcms-item-box">' +
-        '<div class="wcms-item-top">' +
-          '<span class="wcms-item-title">Course #' + (i + 1) + ' — ' + esc(p.title || 'Untitled') + '</span>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMoveItem(\'programs\',' + i + ',-1)">↑</button>' +
-            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMoveItem(\'programs\',' + i + ',1)">↓</button>' +
-            '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelItem(\'programs\',' + i + ')">Delete</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="wcms-grid-3">' +
-          '<div class="wcms-field"><label>Course Title</label><input class="wcms-inp" value="' + esc(p.title) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'title\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Class / Category</label><input class="wcms-inp" value="' + esc(p.category) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'category\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Program Type</label><input class="wcms-inp" value="' + esc(p.type) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'type\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Mode (Offline / Hybrid)</label><input class="wcms-inp" value="' + esc(p.mode) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'mode\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Top Tag (e.g. ADMISSION 2027)</label><input class="wcms-inp" value="' + esc(p.cardTag) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'cardTag\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Badge (e.g. ভর্তি চলছে)</label><input class="wcms-inp" value="' + esc(p.badge) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'badge\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Schedule / Start Info</label><input class="wcms-inp" value="' + esc(p.startInfo) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'startInfo\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Fee Tag</label><input class="wcms-inp" value="' + esc(p.feeTag) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'feeTag\',this.value)" /></div>' +
-          '<div class="wcms-field"><label>Card Theme</label><select class="wcms-sel" onchange="ejjWcmsSetField(\'programs\',' + i + ',\'theme\',this.value)">' + themeOpts + '</select></div>' +
-        '</div>' +
-        '<div class="wcms-field" style="margin-top:8px;"><label>Subtitle</label><input class="wcms-inp" value="' + esc(p.subtitle) + '" oninput="ejjWcmsSetField(\'programs\',' + i + ',\'subtitle\',this.value)" /></div>' +
-        '<div class="wcms-field" style="margin-top:8px;"><label>Features (প্রতি লাইনে ১টি বৈশিষ্ট্য)</label><textarea rows="4" class="wcms-ta" oninput="ejjWcmsSetProgFeatures(' + i + ', this.value)">' + esc(featText) + '</textarea></div>' +
-        '<div class="wcms-img-row" style="margin-top:8px;">' +
-          (p.imageUrl ? '<img class="wcms-thumb-wide" src="' + esc(resolvePreviewImg(p.imageUrl)) + '" alt="Course" />' : '') +
-          '<label class="wcms-upload-lbl">📤 Upload Cover Image (Optional)<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadProgImg(' + i + ', this)" /></label>' +
-          (p.imageUrl ? '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsClearProgImg(' + i + ')">✕ Remove</button>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderAchievers() {
-    var listEl = document.getElementById('wcms-achievers-list');
-    var sumEl = document.getElementById('wcms-ach-summary');
-    if (!listEl) return;
-    var achs = CMS.achievers || [];
-    var drmcCount = 0, bnmpcCount = 0;
-    achs.forEach(function (a) {
-      var insts = Array.isArray(a.institutions) ? a.institutions : [];
-      if (insts.indexOf('DRMC') > -1) drmcCount++;
-      if (insts.indexOf('BNMPC') > -1) bnmpcCount++;
-    });
-    if (sumEl) {
-      sumEl.innerHTML =
-        '<span class="wcms-pill wcms-pill-info">মোট: ' + achs.length + ' জন</span>' +
-        '<span class="wcms-pill wcms-pill-ok">DRMC: ' + drmcCount + ' জন</span>' +
-        '<span class="wcms-pill wcms-pill-warn">BNMPC: ' + bnmpcCount + ' জন</span>';
-    }
-    listEl.innerHTML = achs.map(function (a, i) {
-      var insts = Array.isArray(a.institutions) ? a.institutions : [];
-      var hasDrmc = insts.indexOf('DRMC') > -1;
-      var hasBnmpc = insts.indexOf('BNMPC') > -1;
-      var others = insts.filter(function (x) { return x !== 'DRMC' && x !== 'BNMPC'; }).join(', ');
-      var pSrc = resolvePreviewImg(a.photo);
-      return '<div class="wcms-ach-card">' +
-        '<div class="wcms-ach-top">' +
-          '<img class="wcms-ach-photo" src="' + esc(pSrc) + '" alt="' + esc(a.name) + '" onerror="this.style.opacity=\'0.3\'" />' +
-          '<div style="flex:1;display:flex;flex-direction:column;gap:6px;">' +
-            '<input class="wcms-inp" placeholder="Student Name" value="' + esc(a.name) + '" oninput="ejjWcmsSetField(\'achievers\',' + i + ',\'name\',this.value)" />' +
-            '<input class="wcms-inp" placeholder="Batch / Session (e.g. Admission Batch)" value="' + esc(a.session || '') + '" oninput="ejjWcmsSetField(\'achievers\',' + i + ',\'session\',this.value)" />' +
-            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-              '<label class="wcms-upload-lbl">📷 Photo<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadAchPhoto(' + i + ', this)" /></label>' +
-              '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMoveItem(\'achievers\',' + i + ',-1)">↑</button>' +
-              '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMoveItem(\'achievers\',' + i + ',1)">↓</button>' +
-              '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelItem(\'achievers\',' + i + ')">✕</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="wcms-check-row">' +
-          '<label><input type="checkbox" ' + (hasDrmc ? 'checked' : '') + ' onchange="ejjWcmsToggleAchInst(' + i + ',\'DRMC\',this.checked)" /> DRMC</label>' +
-          '<label><input type="checkbox" ' + (hasBnmpc ? 'checked' : '') + ' onchange="ejjWcmsToggleAchInst(' + i + ',\'BNMPC\',this.checked)" /> BNMPC</label>' +
-          '<input class="wcms-inp" style="flex:1;min-width:110px;padding:5px 8px;font-size:11.5px;" placeholder="Other school (e.g. Cadet)" value="' + esc(others) + '" onchange="ejjWcmsSetAchOther(' + i + ', this.value)" />' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderMentor() {
-    var m = CMS.mentor || {};
-    var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
-    setVal('wcms-mentor-name', m.name);
-    setVal('wcms-mentor-title', m.title);
-    setVal('wcms-mentor-badge', m.badge);
-    setVal('wcms-mentor-bio', m.bio);
-    setVal('wcms-mentor-highlights', Array.isArray(m.highlights) ? m.highlights.join('\n') : '');
-    var mp = document.getElementById('wcms-mentor-preview');
-    if (mp) {
-      if (m.photo) {
-        mp.src = resolvePreviewImg(m.photo);
-        mp.style.display = 'block';
-      } else {
-        mp.style.display = 'none';
-      }
-    }
-  }
-
-  function renderFeatures() {
-    var el = document.getElementById('wcms-features-list');
-    if (!el) return;
-    el.innerHTML = (CMS.features || []).map(function (f, i) {
-      return '<div class="wcms-item-box" style="margin-bottom:0;">' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">' +
-          '<input class="wcms-inp" style="width:62px;text-align:center;" value="' + esc(f.icon) + '" oninput="ejjWcmsSetField(\'features\',' + i + ',\'icon\',this.value)" />' +
-          '<input class="wcms-inp" value="' + esc(f.title) + '" oninput="ejjWcmsSetField(\'features\',' + i + ',\'title\',this.value)" />' +
-          '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelItem(\'features\',' + i + ')">✕</button>' +
-        '</div>' +
-        '<textarea rows="2" class="wcms-ta" oninput="ejjWcmsSetField(\'features\',' + i + ',\'desc\',this.value)">' + esc(f.desc) + '</textarea>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderFaqs() {
-    var el = document.getElementById('wcms-faqs-list');
-    if (!el) return;
-    el.innerHTML = (CMS.faqs || []).map(function (q, i) {
-      return '<div class="wcms-item-box">' +
-        '<div class="wcms-item-top">' +
-          '<span class="wcms-item-title">FAQ #' + (i + 1) + '</span>' +
-          '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelItem(\'faqs\',' + i + ')">Delete</button>' +
-        '</div>' +
-        '<div class="wcms-field"><label>Question</label><input class="wcms-inp" value="' + esc(q.q) + '" oninput="ejjWcmsSetField(\'faqs\',' + i + ',\'q\',this.value)" /></div>' +
-        '<div class="wcms-field" style="margin-top:8px;"><label>Answer</label><textarea rows="2" class="wcms-ta" oninput="ejjWcmsSetField(\'faqs\',' + i + ',\'a\',this.value)">' + esc(q.a) + '</textarea></div>' +
-      '</div>';
-    }).join('');
-  }
-
-  // Global handlers
-  window.ejjWcmsTab = function (pane) {
-    var btns = document.querySelectorAll('#wcms-subtabs .wcms-tab-btn');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].classList.toggle('active', btns[i].getAttribute('data-pane') === pane);
-    }
-    var panes = document.querySelectorAll('#tab-websitecms .wcms-pane');
-    for (var j = 0; j < panes.length; j++) {
-      panes[j].classList.toggle('active', panes[j].id === 'wcms-pane-' + pane);
-    }
-  };
-
-  window.ejjWcmsBindBrand = function (k, v) { if (!CMS) return; CMS.brand[k] = v; markDirty(); };
-  window.ejjWcmsBindMentor = function (k, v) { if (!CMS) return; CMS.mentor[k] = v; markDirty(); };
-  window.ejjWcmsBindMentorHighlights = function (v) {
-    if (!CMS) return;
-    CMS.mentor.highlights = String(v || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
-    markDirty();
-  };
-
-  window.ejjWcmsUploadLogo = function (inp) {
-    if (!inp.files || !inp.files[0]) return;
-    compressImageFile(inp.files[0], 320, 320, 0.85, function (dataUrl) {
-      CMS.brand.logoUrl = dataUrl;
-      renderGeneral();
-      markDirty();
-    });
-  };
-  window.ejjWcmsClearLogo = function () { CMS.brand.logoUrl = ''; renderGeneral(); markDirty(); };
-
-  window.ejjWcmsUploadMentorPhoto = function (inp) {
-    if (!inp.files || !inp.files[0]) return;
-    compressImageFile(inp.files[0], 480, 560, 0.82, function (dataUrl) {
-      CMS.mentor.photo = dataUrl;
-      renderMentor();
-      markDirty();
-    });
-  };
-  window.ejjWcmsClearMentorPhoto = function () { CMS.mentor.photo = ''; renderMentor(); markDirty(); };
-
-  window.ejjWcmsAddNotice = function () { CMS.notices.push('📢 নতুন নোটিশ এখানে লিখুন...'); renderGeneral(); markDirty(); };
-  window.ejjWcmsUpdateNotice = function (i, v) { CMS.notices[i] = v; markDirty(); };
-  window.ejjWcmsDelNotice = function (i) { CMS.notices.splice(i, 1); renderGeneral(); markDirty(); };
-
-  window.ejjWcmsSetField = function (arrKey, idx, field, val) {
-    if (!CMS || !CMS[arrKey] || !CMS[arrKey][idx]) return;
-    CMS[arrKey][idx][field] = val;
-    markDirty();
-  };
-  window.ejjWcmsSetProgFeatures = function (idx, val) {
-    if (!CMS || !CMS.programs[idx]) return;
-    CMS.programs[idx].features = String(val || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
-    markDirty();
-  };
-  window.ejjWcmsMoveItem = function (arrKey, idx, delta) {
-    var arr = CMS[arrKey];
-    var ni = idx + delta;
-    if (!arr || ni < 0 || ni >= arr.length) return;
-    var tmp = arr[idx]; arr[idx] = arr[ni]; arr[ni] = tmp;
-    renderAll();
-    markDirty();
-  };
-  window.ejjWcmsDelItem = function (arrKey, idx) {
-    if (!confirm('আইটেমটি মুছে ফেলতে চান?')) return;
-    CMS[arrKey].splice(idx, 1);
-    renderAll();
-    markDirty();
-  };
-
-  window.ejjWcmsAddSlide = function () {
-    CMS.heroSlides.push({
-      id: 'slide_' + Date.now(),
-      kicker: 'নতুন ব্যাচ ২০২৭',
-      bigHeadline: 'নতুন শিরোনাম এখানে লিখুন',
-      highlightBadge: 'অফলাইন + অনলাইন',
-      subtitle: 'বিস্তারিত বিবরণ এখানে লিখুন।',
-      ctaPrimaryText: 'প্রোগ্রাম দেখুন',
-      ctaPrimaryLink: '#programs',
-      ctaSecondaryText: 'অনলাইন ভর্তি আবেদন',
-      ctaSecondaryAction: 'openAdmission',
-      theme: 'royal',
-      imageUrl: ''
-    });
-    renderSlides();
-    markDirty();
-  };
-  window.ejjWcmsUploadSlideImg = function (idx, inp) {
-    if (!inp.files || !inp.files[0]) return;
-    compressImageFile(inp.files[0], 1100, 620, 0.78, function (dataUrl) {
-      CMS.heroSlides[idx].imageUrl = dataUrl;
-      renderSlides();
-      markDirty();
-    });
-  };
-  window.ejjWcmsClearSlideImg = function (idx) { CMS.heroSlides[idx].imageUrl = ''; renderSlides(); markDirty(); };
-
-  window.ejjWcmsAddProgram = function () {
-    CMS.programs.push({
-      id: 'prog_' + Date.now(),
-      category: 'Class 6-8',
-      mode: 'Offline / Hybrid',
-      type: 'Academic Program',
-      badge: 'ভর্তি চলছে',
-      cardTag: 'NEW BATCH',
-      title: 'নতুন কোর্সের নাম',
-      subtitle: 'সংক্ষিপ্ত বিবরণ',
-      startInfo: 'ভর্তি চলছে',
-      feeTag: 'মাসিক ব্যাচ',
-      theme: 'emerald',
-      imageUrl: '',
-      features: ['নিয়মিত ক্লাস ও প্রিন্টেড লেকচার শিট', 'সাপ্তাহিক মডেল টেস্ট ও ফলাফল']
-    });
-    renderPrograms();
-    markDirty();
-  };
-  window.ejjWcmsUploadProgImg = function (idx, inp) {
-    if (!inp.files || !inp.files[0]) return;
-    compressImageFile(inp.files[0], 720, 420, 0.78, function (dataUrl) {
-      CMS.programs[idx].imageUrl = dataUrl;
-      renderPrograms();
-      markDirty();
-    });
-  };
-  window.ejjWcmsClearProgImg = function (idx) { CMS.programs[idx].imageUrl = ''; renderPrograms(); markDirty(); };
-
-  window.ejjWcmsAddAchiever = function () {
-    CMS.achievers.unshift({
-      id: 'ach_' + Date.now(),
-      name: 'নতুন শিক্ষার্থীর নাম',
-      photo: '',
-      institutions: ['DRMC'],
-      session: 'Admission Batch'
-    });
-    renderAchievers();
-    markDirty();
-  };
-  window.ejjWcmsUploadAchPhoto = function (idx, inp) {
-    if (!inp.files || !inp.files[0]) return;
-    compressImageFile(inp.files[0], 340, 400, 0.80, function (dataUrl) {
-      CMS.achievers[idx].photo = dataUrl;
-      renderAchievers();
-      markDirty();
-    });
-  };
-  window.ejjWcmsToggleAchInst = function (idx, inst, checked) {
-    var a = CMS.achievers[idx];
-    if (!a) return;
-    var list = Array.isArray(a.institutions) ? a.institutions.slice() : [];
-    var pos = list.indexOf(inst);
-    if (checked && pos === -1) list.push(inst);
-    if (!checked && pos > -1) list.splice(pos, 1);
-    a.institutions = list;
-    renderAchievers();
-    markDirty();
-  };
-  window.ejjWcmsSetAchOther = function (idx, val) {
-    var a = CMS.achievers[idx];
-    if (!a) return;
-    var base = (Array.isArray(a.institutions) ? a.institutions : []).filter(function (x) { return x === 'DRMC' || x === 'BNMPC'; });
-    var extras = String(val || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    a.institutions = base.concat(extras);
-    renderAchievers();
-    markDirty();
-  };
-
-  window.ejjWcmsAddFeature = function () {
-    CMS.features.push({ icon: '⭐', title: 'নতুন সেবার শিরোনাম', desc: 'সংক্ষিপ্ত বিবরণ এখানে লিখুন।' });
-    renderFeatures();
-    markDirty();
-  };
-  window.ejjWcmsAddFaq = function () {
-    CMS.faqs.push({ q: 'নতুন প্রশ্ন?', a: 'প্রশ্নের উত্তর এখানে লিখুন।' });
-    renderFaqs();
-    markDirty();
-  };
-
-  window.ejjWcmsDownloadBackup = function () {
-    if (!CMS) return;
-    var blob = new Blob([JSON.stringify(CMS, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'ejj-website-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    a.click();
-  };
-  window.ejjWcmsRestoreBackup = function (inp) {
-    if (!inp.files || !inp.files[0]) return;
-    var reader = new FileReader();
-    reader.onload = function (ev) {
-      try {
-        var parsed = JSON.parse(ev.target.result);
-        CMS = mergeWithDefault(parsed);
-        renderAll();
-        markDirty();
-        alert('Backup লোড হয়েছে! এখন "Save & Publish Live" বাটনে ক্লিক করে লাইভ করুন।');
-      } catch (e) {
-        alert('Invalid JSON file: ' + e.message);
-      }
-    };
-    reader.readAsText(inp.files[0]);
-  };
-  window.ejjWcmsResetDefault = function () {
-    if (!confirm('সব কিছু ডিফল্ট ওয়েবসাইট ডেটায় ফিরিয়ে আনবেন? (এরপর Save & Publish করতে হবে)')) return;
-    CMS = deepClone(FALLBACK_DEFAULT);
-    renderAll();
-    markDirty();
-  };
-
-  window.ejjLoadWebsiteCms = function (force) {
-    if (IS_LOADED && !force && CMS) {
-      renderAll();
-      return;
-    }
-    setStatus('info', '⏳ Loading...', 'ওয়েবসাইটের লাইভ ডেটা আনা হচ্ছে...');
-    if (!window.google || !window.google.script || !window.google.script.run) {
-      CMS = deepClone(FALLBACK_DEFAULT);
-      IS_LOADED = true;
-      renderAll();
-      setStatus('ok', '✓ Default Loaded', 'ডিফল্ট ডেটা লোড হয়েছে।');
-      return;
-    }
-    window.google.script.run
-      .withSuccessHandler(function (cfg) {
-        var parsed = null;
-        if (cfg && typeof cfg === 'object' && cfg[CONFIG_KEY]) {
-          try { parsed = JSON.parse(cfg[CONFIG_KEY]); } catch (e) { parsed = null; }
-        }
-        CMS = mergeWithDefault(parsed);
-        IS_LOADED = true;
-        IS_DIRTY = false;
-        renderAll();
-        setStatus('ok', '✓ Synced Live', parsed ? 'লাইভ ওয়েবসাইটের সর্বশেষ ডেটা লোড হয়েছে।' : 'ডিফল্ট ডেটা লোড হয়েছে — এডিট করে Save & Publish করুন।');
-      })
-      .withFailureHandler(function (err) {
-        CMS = deepClone(FALLBACK_DEFAULT);
-        IS_LOADED = true;
-        renderAll();
-        setStatus('warn', '⚠ Fallback Data', 'লাইভ কনফিগ লোড করা যায়নি (' + (err && err.message ? err.message : err) + '), ডিফল্ট ডেটা দেখানো হচ্ছে।');
-      })
-      .getPublicBranding();
-  };
-
-  window.ejjSaveWebsiteCms = function () {
-    if (!CMS) return;
-    var jsonStr = JSON.stringify(CMS);
-    if (jsonStr.length > 680 * 1024) {
-      alert('ছবির সাইজ বেশি হয়ে গেছে (' + Math.round(jsonStr.length / 1024) + ' KB)। অনুগ্রহ করে কিছু বড় ছবি বাদ দিন বা ছোট ছবি দিন।');
-      return;
-    }
-    var btn = document.getElementById('wcms-btn-publish');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Publishing...'; }
-    setStatus('info', '⏳ Publishing...', 'লাইভ ওয়েবসাইটে সেভ করা হচ্ছে...');
-    var payload = {};
-    payload[CONFIG_KEY] = jsonStr;
-    window.google.script.run
-      .withSuccessHandler(function () {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Publish Live'; }
-        IS_DIRTY = false;
-        setStatus('ok', '✓ Published Live!', 'সফলভাবে সেভ হয়েছে! এখন লাইভ ওয়েবসাইট রিফ্রেশ করলেই আপনার পরিবর্তন দেখা যাবে।');
-      })
-      .withFailureHandler(function (err) {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Publish Live'; }
-        setStatus('err', '✕ Publish Failed', 'সেভ করা যায়নি: ' + (err && err.message ? err.message : err));
-      })
-      .saveSystemConfig(payload);
-  };
-
-  function placeTabWebsiteCms() {
-    var cmsTab = document.getElementById('tab-websitecms');
-    var stTab = document.getElementById('tab-settings');
-    if (cmsTab && stTab && stTab.parentNode && cmsTab.parentNode !== stTab.parentNode) {
-      stTab.parentNode.insertBefore(cmsTab, stTab.nextSibling);
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', placeTabWebsiteCms);
-  setTimeout(placeTabWebsiteCms, 300);
-})();
-</script>
-<!-- EJJ_ADMIN_WEBSITE_CMS_END -->
-</div>
+<!-- EJJ_ADMIN_WEBSITE_CMS_TOPLEVEL_END -->
       </main>
     </div>
   </div>
@@ -15709,6 +14898,510 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 })();
 </script>
 <!-- EJJ_NOTICE_MEDIA_COMPRESS_END -->
+
+<!-- EJJ_ADMIN_WEBSITE_CMS_SCRIPT_START -->
+<script id="ejj-admin-website-cms-js">
+(function () {
+  var CONFIG_KEY = 'ejj_homepage_cms_v2';
+  var LIVE_BASE = 'https://almueed01.github.io/english-with-jakaria-jibon/';
+  var FALLBACK_DEFAULT = {"version":3,"brand":{"name":"English with Jakaria Jibon","tagline":"Academic & Admission English Care • Mohammadpur, Dhaka","phone":"01705212151","phone2":"01590022124","whatsapp":"8801705212151","address":"2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka","mapEmbedUrl":"https://www.google.com/maps?q=Tajmahal+Road,+Mohammadpur,+Dhaka&output=embed","mapLinkUrl":"https://maps.google.com/?q=Tajmahal+Road,+Mohammadpur,+Dhaka","portalUrl":"portal.html","apkUrl":"https://github.com/almueed01/english-with-jakaria-jibon/releases/latest/download/english-with-jakaria-jibon.apk","logoUrl":"","copyright":"© 2027 English with Jakaria Jibon. All rights reserved."},"notices":["🎉 অভিনন্দন! আমাদের অ্যাডমিশন ব্যাচ থেকে ৯ জন শিক্ষার্থী DRMC এবং ৫ জন BNMPC-তে চান্স পেয়েছে!","📢 ২০২৭ শিক্ষাবর্ষের নতুন Academic ও Admission ব্যাচে ভর্তি চলছে — কল করুন: 01705212151, 01590022124","📲 আমাদের Android App ইনস্টল করেই রুটিন, ফি রসিদ, অনলাইন এক্সাম ও গ্রেডেড খাতা দেখুন।"],"heroSlides":[{"id":"slide_1","kicker":"ভর্তি পরীক্ষা ২০২৬–২৭ • Admission Batch সাফল্য","bigHeadline":"DRMC-তে ৯ জন ও BNMPC-তে ৫ জন!","highlightBadge":"মোট ৯ জন চান্সপ্রাপ্ত • ৫ জন ডুয়াল সিলেকশন","subtitle":"জাকারিয়া জীবন স্যারের স্পেশাল অ্যাডমিশন ব্যাচ থেকে ঢাকা রেসিডেনসিয়াল মডেল কলেজ (DRMC) ও বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজে (BNMPC) অভাবনীয় সাফল্য!","ctaPrimaryText":"সাফল্যের গ্যালারি দেখুন","ctaPrimaryLink":"#achievers","ctaSecondaryText":"অনলাইন ভর্তি আবেদন","ctaSecondaryAction":"openAdmission","theme":"magenta","imageUrl":""},{"id":"slide_2","kicker":"নতুন শিক্ষাবর্ষ ২০২৭ • নতুন ব্যাচে ভর্তি চলছে","bigHeadline":"Class 5–10, SSC & Admission English","highlightBadge":"অফলাইন + অনলাইন এক্সাম • প্রিন্টেড লেকচার শিট","subtitle":"কনসেপ্ট বেইজড গ্রামার, ফ্রি-হ্যান্ড রাইটিং ও নিয়মিত বোর্ড-স্ট্যান্ডার্ড মডেল টেস্টের মাধ্যমে ইংরেজিতে শতভাগ প্রস্তুতি।","ctaPrimaryText":"প্রোগ্রামসমূহ দেখুন","ctaPrimaryLink":"#programs","ctaSecondaryText":"WhatsApp-এ যোগাযোগ","ctaSecondaryAction":"openWhatsApp","theme":"royal","imageUrl":""},{"id":"slide_3","kicker":"স্মার্ট ডিজিটাল সিস্টেম • Student Portal & App","bigHeadline":"ডিজিটাল এক্সাম, মার্কশিট ও রুটিন","highlightBadge":"টাইমড অনলাইন এক্সাম • ✓/✗ গ্রেডেড খাতা • পুশ নোটিশ","subtitle":"অভিভাবক ও শিক্ষার্থীদের জন্য সম্পূর্ণ ডিজিটাল পোর্টাল এবং হালকা Android App — ফি রসিদ থেকে রেজাল্ট, সবকিছু এক ক্লিকে।","ctaPrimaryText":"📲 Install / Download App","ctaPrimaryLink":"#install-app","ctaSecondaryText":"Open Student Portal","ctaSecondaryAction":"openPortal","theme":"emerald","imageUrl":""}],"programs":[{"id":"prog_admission","category":"Admission Batch","mode":"Offline / Hybrid","type":"Admission Program","badge":"ভর্তি চলছে","cardTag":"ADMISSION 2027","title":"School Admission Batch (DRMC / BNMPC / Cadet)","subtitle":"শীর্ষস্থানীয় স্কুল-কলেজ ভর্তি পরীক্ষার পূর্ণাঙ্গ ইংরেজি প্রস্তুতি","startInfo":"নতুন ব্যাচে ভর্তি চলছে","feeTag":"অফিসে/কলে ফি জানুন","theme":"magenta","imageUrl":"","features":["DRMC, BNMPC ও শীর্ষ স্কুল প্যাটার্নে স্পেশাল লেকচার","অধ্যায়ভিত্তিক প্রিন্টেড শিট ও Vocabulary Booster","সাপ্তাহিক Admission Standard মডেল টেস্ট","ব্যক্তিগত দুর্বলতা চিহ্নিতকরণ ও ডাউট সলভিং","অনলাইন ও অফলাইন — দুইভাবেই এক্সাম দেওয়ার সুযোগ"]},{"id":"prog_ssc","category":"Class 9-10 / SSC","mode":"Offline / Hybrid","type":"Academic Program","badge":"Board Standard","cardTag":"SSC 2027–28","title":"Class 9–10 / SSC Academic English (1st & 2nd Paper)","subtitle":"A+ নিশ্চিত করতে সম্পূর্ণ বোর্ড সিলেবাস ও রাইটিং মাস্টারি","startInfo":"সপ্তাহে ৩ দিন ক্লাস + সাপ্তাহিক এক্সাম","feeTag":"মাসিক ব্যাচ","theme":"royal","imageUrl":"","features":["English 1st & 2nd Paper সম্পূর্ণ বোর্ড সিলেবাস কভার","Seen/Unseen Passage, Grammar ও Free-hand Writing কেয়ার","বোর্ড অনুরূপ Model Question প্র্যাকটিস ও সলভ ক্লাস","Student Portal-এ ডিজিটাল মার্কশিট ও গ্রেডেড খাতা","অভিভাবকের জন্য নিয়মিত অগ্রগতি আপডেট"]},{"id":"prog_junior","category":"Class 6-8","mode":"Offline / Hybrid","type":"Academic Program","badge":"Popular","cardTag":"CLASS 6–8","title":"Class 6–8 Foundation Academic English","subtitle":"ইংরেজির মজবুত ভিত্তি, গ্রামার ও স্কুলে শীর্ষ ফলাফলের ব্যাচ","startInfo":"মর্নিং ও ইভিনিং ব্যাচ সুবিধা","feeTag":"মাসিক ব্যাচ","theme":"emerald","imageUrl":"","features":["বেসিক থেকে অ্যাডভান্সড English Grammar সহজ উপস্থাপনায়","স্কুল সিলেবাস অনুযায়ী সাজানো প্রিন্টেড লেকচার নোটস","বানান, বাক্য গঠন ও প্যারাগ্রাফ-কম্পোজিশন প্র্যাকটিস","প্রতি অধ্যায় শেষে মূল্যায়ন পরীক্ষা ও ফলাফল","ছোট ব্যাচে প্রতিটি শিক্ষার্থীর ওপর ব্যক্তিগত নজর"]},{"id":"prog_modeltest","category":"Model Test","mode":"Offline + Online","type":"Model Test","badge":"Exam Special","cardTag":"MODEL TEST","title":"Special Model Test & Final Revision Batch","subtitle":"পরীক্ষার আগে শেষ মুহূর্তের চূড়ান্ত প্রস্তুতি ও টাইম ম্যানেজমেন্ট","startInfo":"অফলাইন + অনলাইন এক্সাম সিস্টেম","feeTag":"প্যাকেজ / মাসিক","theme":"amber","imageUrl":"","features":["বোর্ড অনুরূপ ফুল-সিলেবাস মডেল টেস্ট ও প্রশ্নব্যাংক","প্রতিটি খাতার নিখুঁত মূল্যায়ন (✓/✗ মার্কিং ও ফিডব্যাক)","অনলাইন পোর্টালে টাইমড এক্সাম ও ইনস্ট্যান্ট রেজাল্ট","দুর্বল টপিকের ওপর স্পেশাল রিভিশন সলভ ক্লাস","ফাইনাল সাজেশন ও এক্সাম টিপস শিট"]},{"id":"prog_class5","category":"Class 5","mode":"Offline","type":"Academic Program","badge":"Foundation","cardTag":"CLASS 5","title":"Class 5 Scholarship & Foundation English","subtitle":"পঞ্চম শ্রেণির বৃত্তি ও অ্যাডমিশন ফাউন্ডেশন প্রস্তুতি","startInfo":"সাপ্তাহিক রুটিন অনুযায়ী ক্লাস","feeTag":"মাসিক ব্যাচ","theme":"purple","imageUrl":"","features":["বেসিক Grammar, Sentence Making ও Comprehension","বৃত্তি ও ক্লাস সিক্স অ্যাডমিশন উপযোগী প্রস্তুতি","রঙিন ও সহজবোধ্য প্রিন্টেড ওয়ার্কশিট","সাপ্তাহিক ক্লাস টেস্ট ও অভিভাবক রিপোর্ট","আনন্দময় পরিবেশে ভীতি কাটিয়ে ইংরেজি শেখা"]},{"id":"prog_writing","category":"Special Care","mode":"Offline / Hybrid","type":"Skill Care","badge":"Skill Boost","cardTag":"WRITING CARE","title":"Grammar Mastery & Free-Hand Writing Care","subtitle":"মুখস্থ নয় — বুঝে নিজে ইংরেজি লেখার দক্ষতা তৈরি","startInfo":"স্পেশাল কেয়ার ব্যাচ","feeTag":"শর্ট কোর্স / মাসিক","theme":"teal","imageUrl":"","features":["Tense, Voice, Narration, Connectors-এর প্র্যাকটিক্যাল প্রয়োগ","নিজে থেকে Paragraph, Letter, Essay ও Report লেখার কৌশল","দৈনন্দিন Vocabulary ও Translation প্র্যাকটিস","প্রতিটি লেখার লাইন-বাই-লাইন কারেকশন","স্কুল-কলেজের সকল শিক্ষার্থীর জন্য উপযোগী"]}],"achievers":[{"id":"ach_1","name":"Nameer Anwar Rishan","photo":"assets/achievers/01_nameer.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_2","name":"Uzan Rivu Dey","photo":"assets/achievers/02_uzan.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_3","name":"Ishan Wrick Dey","photo":"assets/achievers/03_ishan.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_4","name":"Sadman Johayer","photo":"assets/achievers/04_sadman.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_5","name":"Anirudha Bhowmick","photo":"assets/achievers/05_anirudha.jpg","institutions":["DRMC"],"session":"Admission Batch"},{"id":"ach_6","name":"Md. Ahnaf Rashid","photo":"assets/achievers/06_ahnaf.jpg","institutions":["DRMC"],"session":"Admission Batch"},{"id":"ach_7","name":"Md. Nasif Adnin Patowary","photo":"assets/achievers/07_nasif.jpg","institutions":["DRMC"],"session":"Admission Batch"},{"id":"ach_8","name":"Md. Muntasir Rahman Alvee","photo":"assets/achievers/08_alvee.jpg","institutions":["DRMC","BNMPC"],"session":"Admission Batch"},{"id":"ach_9","name":"Tahmid Hasan Taaha","photo":"assets/achievers/09_tahmid.jpg","institutions":["DRMC"],"session":"Admission Batch"}],"mentor":{"name":"Jakaria Jibon","title":"Founder & Chief English Mentor","badge":"Personal Care & Concept-Based Teaching","photo":"","bio":"মুখস্থবিদ্যার বাইরে গিয়ে প্রতিটি শিক্ষার্থীর ইংরেজির মূল ভিত্তি মজবুত করাই আমাদের লক্ষ্য। সহজ উদাহরণ, বোর্ড-স্ট্যান্ডার্ড প্র্যাকটিস শিট এবং নিয়মিত মূল্যায়নের মাধ্যমে শিক্ষার্থীদের আত্মবিশ্বাসী করে তোলা হয় — যাতে স্কুল পরীক্ষা থেকে শুরু করে DRMC, BNMPC-র মতো প্রতিযোগিতামূলক ভর্তি পরীক্ষায় তারা সেরা ফলাফল অর্জন করতে পারে।","highlights":["প্রতিটি শিক্ষার্থীর ব্যক্তিগত দুর্বলতা অনুযায়ী কেয়ার","নিজস্ব সাজানো প্রিন্টেড লেকচার শিট ও প্রশ্নব্যাংক","অভিভাবকদের জন্য স্বচ্ছ ডিজিটাল পোর্টাল ও রিপোর্ট","অফলাইন ক্লাসের পাশাপাশি ডিজিটাল অনলাইন এক্সাম সিস্টেম"]},"features":[{"icon":"🏫","title":"অফলাইন / অনলাইন প্রোগ্রাম","desc":"ক্যাম্পাস ক্লাসের পাশাপাশি ডিজিটাল অনলাইন এক্সাম ও পোর্টাল সুবিধা।"},{"icon":"👨‍🏫","title":"ব্যক্তিগত কেয়ার ও গাইডলাইন","desc":"ছোট ব্যাচে প্রতিটি শিক্ষার্থীর দুর্বলতা চিহ্নিত করে আলাদা যত্ন।"},{"icon":"📚","title":"মানসম্মত স্টাডি ম্যাটেরিয়ালস","desc":"প্রতিটি ক্লাস ও অ্যাডমিশন ব্যাচের জন্য আপডেটেড প্রিন্টেড শিট।"},{"icon":"🎯","title":"কনসেপ্ট বেইজড ক্লাস","desc":"মুখস্থ নয় — সহজ কৌশল ও বাস্তব উদাহরণে গ্রামার ও রাইটিং।"},{"icon":"📝","title":"ইউনিক এক্সাম সিস্টেম","desc":"বোর্ড ও অ্যাডমিশন স্ট্যান্ডার্ড সাপ্তাহিক ও ফাইনাল মডেল টেস্ট।"},{"icon":"✅","title":"✓/✗ গ্রেডেড খাতা রিভিউ","desc":"প্রতিটি প্রশ্নের সঠিক/ভুল মার্কিং ও মন্তব্য সরাসরি পোর্টালে।"},{"icon":"🔔","title":"ইনস্ট্যান্ট নোটিশ ও মার্কশিট","desc":"ফলাফল প্রকাশের সাথে সাথে ফোনে নোটিশ ও PDF মার্কশিট।"},{"icon":"📲","title":"নিজস্ব Android App","desc":"হালকা ও দ্রুত অফিশিয়াল অ্যাপে ফি রসিদ, রুটিন, নোটিশ ও এক্সাম।"}],"faqs":[{"q":"ভর্তি হওয়ার প্রক্রিয়া কী?","a":"ওয়েবসাইটের 'ভর্তি হোন / অনলাইন ভর্তি আবেদন' বাটনে ক্লিক করে ১ মিনিটে ফর্ম পূরণ করতে পারেন, অথবা সরাসরি 01705212151 / 01590022124 নম্বরে কল করে মোহাম্মদপুর তাজমহল রোড ক্যাম্পাসে এসে ভর্তি হতে পারবেন।"},{"q":"অ্যাপ ইনস্টল ও Student Portal-এ লগইন করবো কীভাবে?","a":"উপরে থাকা 'Install App' বাটনে ক্লিক করে সরাসরি অ্যাপ ইনস্টল করতে পারবেন। ভর্তি কনফার্ম হলে পাওয়া Student ID ও রেজিস্টার্ড মোবাইল নম্বর দিয়ে লগইন করা যাবে।"},{"q":"অভিভাবকরা কীভাবে সন্তানের পড়াশোনা ও ফি-এর হিসাব দেখবেন?","a":"আমাদের Student Portal ও Android App-এ লগইন করলেই সন্তানের মাসিক ফি রসিদ, বকেয়া, ৭ দিনের ব্যাচ রুটিন, প্রকাশিত নোটিশ এবং প্রতিটি পরীক্ষার মার্কশিট ও গ্রেডেড খাতা দেখা যায়।"},{"q":"ক্যাম্পাসের ঠিকানা কোথায়?","a":"2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka। যোগাযোগ: 01705212151, 01590022124।"}],"design":{"preset":"udvash-vibrant","primaryColor":"#5b21b6","accentColor":"#db2777","sectionBgStyle":"pastel-mesh","heroTitleScale":100,"bodyFontScale":100,"showNotices":true,"showHero":true,"showPrograms":true,"showAchievers":true,"showServices":true,"showMentor":true,"showPortal":true,"showFaq":true,"showContact":true},"sections":{"programsTitle":"সময়োপযোগী প্রোগ্রামসমূহ","programsSubtitle":"ক্লাস ৫ থেকে SSC এবং DRMC, BNMPC ও ক্যাডেট ভর্তি পরীক্ষার জন্য পূর্ণাঙ্গ অফলাইন ও ডিজিটাল প্রোগ্রাম","achieversTitle":"আমাদের গর্বের সাফল্য — DRMC & BNMPC","achieversSubtitle":"জাকারিয়া জীবন স্যারের স্পেশাল অ্যাডমিশন ব্যাচ থেকে শীর্ষস্থানীয় প্রতিষ্ঠানে চান্সপ্রাপ্ত কৃতি শিক্ষার্থীবৃন্দ","servicesTitle":"অনন্য সব সেবা পরিক্রমা","servicesSubtitle":"আমাদের প্রতিটি ব্যাচে থাকছে একাডেমিক ও আধুনিক ডিজিটাল লার্নিংয়ের সমন্বিত সুবিধা","portalTitle":"স্মার্ট স্টুডেন্ট পোর্টাল ও Android App","portalSubtitle":"অভিভাবক ও শিক্ষার্থীদের জন্য সম্পূর্ণ ডিজিটাল পোর্টাল — ফি রসিদ, ৭ দিনের রুটিন, নোটিশ ও অনলাইন এক্সাম এক জায়গায়","faqTitle":"সাধারণ প্রশ্নোত্তর (FAQ)","contactTitle":"ক্যাম্পাস ও যোগাযোগ","contactSubtitle":"সরাসরি ক্যাম্পাসে এসে অথবা ফোনে কথা বলে আপনার সন্তানের উপযোগী ব্যাচ বেছে নিন"},"portalShowcase":{"bullets":[{"icon":"📝","title":"Timed Online Exam & ✓/✗ Graded Script","desc":"সময়মতো অনলাইন এক্সাম ও প্রতিটি প্রশ্নের নির্ভুল মূল্যায়ন"},{"icon":"📅","title":"Live 7-Day Batch Routine & Push Notices","desc":"রুটিন পরিবর্তন বা ছুটির নোটিশ সরাসরি ফোনে পুশ অ্যালার্ট"},{"icon":"💳","title":"Transparent Fee History & Digital Receipt","desc":"মাসিক ফি পরিশোধের ইতিহাস ও ডিজিটাল রসিদ যেকোনো সময়"},{"icon":"📄","title":"Instant Marksheet PDF Download","desc":"প্রতিটি পরীক্ষার রেজাল্ট ও মার্কশিট ১ ক্লিকে ডাউনলোড"}],"demoTitle":"Online Exam & ✓/✗ Graded Script","demoScore":"38 / 40","demoFeedback":"Excellent Writing!"}};
+
+  var CMS = null;
+  var IS_LOADED = false;
+
+  function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function resolveImg(src) {
+    if (!src) return '';
+    if (/^(data:|https?:\/\/)/i.test(src)) return src;
+    var host = (window.location && window.location.hostname) ? window.location.hostname : '';
+    if (host.indexOf('github.io') > -1) return src;
+    return LIVE_BASE + src.replace(/^\/+/, '');
+  }
+  function deepMerge(base, over) {
+    if (!over || typeof over !== 'object') return base;
+    var out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
+    Object.keys(over).forEach(function (k) {
+      if (over[k] === undefined || over[k] === null) return;
+      if (Array.isArray(over[k])) out[k] = over[k];
+      else if (typeof over[k] === 'object' && typeof out[k] === 'object' && !Array.isArray(out[k])) out[k] = deepMerge(out[k], over[k]);
+      else out[k] = over[k];
+    });
+    return out;
+  }
+
+  function setStatus(type, pillText, msgText) {
+    var pill = document.getElementById('wcms-status-pill');
+    var msg = document.getElementById('wcms-status-msg');
+    if (pill) {
+      pill.className = 'wcms-pill ' + (type === 'ok' ? 'wcms-pill-ok' : type === 'warn' ? 'wcms-pill-warn' : type === 'err' ? 'wcms-pill-err' : 'wcms-pill-info');
+      pill.textContent = pillText;
+    }
+    if (msg) msg.textContent = msgText || '';
+    updateSizeMeter();
+  }
+  function markDirty() {
+    setStatus('warn', '● Unsaved Changes', 'পরিবর্তন করা হয়েছে — লাইভ ওয়েবসাইটে দেখাতে "Save & Publish Live" চাপুন।');
+  }
+  function updateSizeMeter() {
+    var el = document.getElementById('wcms-size-pill');
+    if (!el || !CMS) return;
+    var kb = Math.round(JSON.stringify(CMS).length / 1024);
+    el.textContent = kb + ' KB / 650 KB';
+    el.className = 'wcms-pill ' + (kb > 600 ? 'wcms-pill-err' : kb > 450 ? 'wcms-pill-warn' : 'wcms-pill-info');
+  }
+
+  function compressImageFile(file, maxW, maxH, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        var nw = Math.max(1, Math.round(img.width * ratio));
+        var nh = Math.max(1, Math.round(img.height * ratio));
+        var canvas = document.createElement('canvas');
+        canvas.width = nw; canvas.height = nh;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, nw, nh);
+        ctx.drawImage(img, 0, 0, nw, nh);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderAll() {
+    if (!CMS) return;
+    renderDesign();
+    renderGeneral();
+    renderSlides();
+    renderPrograms();
+    renderAchievers();
+    renderMentor();
+    renderFeatures();
+    renderPortalShowcase();
+    renderFaqs();
+    updateSizeMeter();
+  }
+
+  function renderDesign() {
+    var d = CMS.design || {};
+    var setV = function (id, v) { var el = document.getElementById(id); if (el) el.value = v; };
+    setV('wcms-des-primary', d.primaryColor || '#5b21b6');
+    setV('wcms-des-accent', d.accentColor || '#db2777');
+    setV('wcms-des-heroscale', d.heroTitleScale || 100);
+    setV('wcms-des-bodyscale', d.bodyFontScale || 100);
+    var hl = document.getElementById('wcms-hero-scale-lbl'); if (hl) hl.textContent = (d.heroTitleScale || 100) + '%';
+    var bl = document.getElementById('wcms-body-scale-lbl'); if (bl) bl.textContent = (d.bodyFontScale || 100) + '%';
+
+    var toggles = [
+      ['showNotices', 'Top Notice Bar'],
+      ['showHero', 'Hero Slider'],
+      ['showPrograms', 'Programs'],
+      ['showAchievers', 'Achievers'],
+      ['showServices', 'Services'],
+      ['showMentor', 'Mentor'],
+      ['showPortal', 'Portal & App'],
+      ['showFaq', 'FAQ'],
+      ['showContact', 'Campus & Contact']
+    ];
+    var tEl = document.getElementById('wcms-show-toggles');
+    if (tEl) {
+      tEl.innerHTML = toggles.map(function (t) {
+        var checked = d[t[0]] !== false;
+        return '<label><input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="ejjWcmsBindDesign(\'' + t[0] + '\', this.checked)" /> ' + t[1] + '</label>';
+      }).join('');
+    }
+
+    var sec = CMS.sections || {};
+    var secFields = [
+      ['programsTitle', 'Programs Section Title'],
+      ['programsSubtitle', 'Programs Section Subtitle'],
+      ['achieversTitle', 'Achievers Section Title'],
+      ['achieversSubtitle', 'Achievers Section Subtitle'],
+      ['servicesTitle', 'Services Section Title'],
+      ['servicesSubtitle', 'Services Section Subtitle'],
+      ['portalTitle', 'Portal Section Title'],
+      ['portalSubtitle', 'Portal Section Subtitle'],
+      ['faqTitle', 'FAQ Section Title'],
+      ['contactTitle', 'Campus & Contact Title'],
+      ['contactSubtitle', 'Campus & Contact Subtitle']
+    ];
+    var sfEl = document.getElementById('wcms-sections-fields');
+    if (sfEl) {
+      sfEl.innerHTML = secFields.map(function (f) {
+        return '<div class="wcms-field"><label>' + f[1] + '</label><input class="wcms-inp" value="' + esc(sec[f[0]] || '') + '" oninput="ejjWcmsBindSection(\'' + f[0] + '\', this.value)" /></div>';
+      }).join('');
+    }
+  }
+
+  function renderGeneral() {
+    var b = CMS.brand || {};
+    var setV = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
+    setV('wcms-brand-name', b.name);
+    setV('wcms-brand-tagline', b.tagline);
+    setV('wcms-brand-phone', b.phone);
+    setV('wcms-brand-phone2', b.phone2);
+    setV('wcms-brand-whatsapp', b.whatsapp);
+    setV('wcms-brand-copyright', b.copyright);
+    setV('wcms-brand-address', b.address);
+    setV('wcms-brand-map', b.mapEmbedUrl);
+
+    var lp = document.getElementById('wcms-logo-preview');
+    if (lp) {
+      if (b.logoUrl) { lp.src = resolveImg(b.logoUrl); lp.style.display = 'block'; }
+      else lp.style.display = 'none';
+    }
+    var nl = document.getElementById('wcms-notices-list');
+    if (nl) {
+      nl.innerHTML = (CMS.notices || []).map(function (txt, idx) {
+        return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">' +
+          '<input type="text" class="wcms-inp" value="' + esc(txt) + '" oninput="ejjWcmsUpdateNotice(' + idx + ', this.value)" />' +
+          '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelNotice(' + idx + ')">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  function renderSlides() {
+    var el = document.getElementById('wcms-slides-list');
+    if (!el) return;
+    var themes = ['magenta', 'royal', 'emerald', 'amber', 'purple', 'teal'];
+    var actions = [
+      { v: 'openAdmission', l: 'Online Admission Form' },
+      { v: 'openWhatsApp', l: 'Open WhatsApp' },
+      { v: 'openPortal', l: 'Open Student Portal' },
+      { v: 'openInstall', l: 'Install / Download App' }
+    ];
+    el.innerHTML = (CMS.heroSlides || []).map(function (s, i) {
+      var tOpts = themes.map(function (t) { return '<option value="' + t + '"' + (s.theme === t ? ' selected' : '') + '>' + t.toUpperCase() + '</option>'; }).join('');
+      var aOpts = actions.map(function (a) { return '<option value="' + a.v + '"' + (s.ctaSecondaryAction === a.v ? ' selected' : '') + '>' + a.l + '</option>'; }).join('');
+      return '<div class="wcms-item-box">' +
+        '<div class="wcms-item-top"><span class="wcms-item-title">Slide #' + (i + 1) + ' — ' + esc(s.bigHeadline || '') + '</span>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMove(\'heroSlides\',' + i + ',-1)">↑</button>' +
+            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMove(\'heroSlides\',' + i + ',1)">↓</button>' +
+            '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDel(\'heroSlides\',' + i + ')">Delete</button>' +
+          '</div></div>' +
+        '<div class="wcms-grid-2">' +
+          '<div class="wcms-field"><label>Top Kicker</label><input class="wcms-inp" value="' + esc(s.kicker) + '" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'kicker\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Main Headline</label><input class="wcms-inp" value="' + esc(s.bigHeadline) + '" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'bigHeadline\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Highlight Pill</label><input class="wcms-inp" value="' + esc(s.highlightBadge) + '" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'highlightBadge\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Color Theme</label><select class="wcms-sel" onchange="ejjWcmsSet(\'heroSlides\',' + i + ',\'theme\',this.value)">' + tOpts + '</select></div>' +
+          '<div class="wcms-field"><label>Primary Button Text</label><input class="wcms-inp" value="' + esc(s.ctaPrimaryText) + '" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'ctaPrimaryText\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Primary Button Link</label><input class="wcms-inp" value="' + esc(s.ctaPrimaryLink) + '" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'ctaPrimaryLink\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Secondary Button Text</label><input class="wcms-inp" value="' + esc(s.ctaSecondaryText) + '" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'ctaSecondaryText\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Secondary Button Action</label><select class="wcms-sel" onchange="ejjWcmsSet(\'heroSlides\',' + i + ',\'ctaSecondaryAction\',this.value)">' + aOpts + '</select></div>' +
+        '</div>' +
+        '<div class="wcms-field" style="margin-top:8px;"><label>Subtitle</label><textarea rows="2" class="wcms-ta" oninput="ejjWcmsSet(\'heroSlides\',' + i + ',\'subtitle\',this.value)">' + esc(s.subtitle) + '</textarea></div>' +
+        '<div class="wcms-img-row" style="margin-top:8px;">' +
+          (s.imageUrl ? '<img class="wcms-thumb-wide" src="' + esc(resolveImg(s.imageUrl)) + '" alt="Banner" />' : '') +
+          '<label class="wcms-upload-lbl">📤 Upload Banner Photo<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadSlideImg(' + i + ', this)" /></label>' +
+          (s.imageUrl ? '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsClearSlideImg(' + i + ')">✕ Remove</button>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderPrograms() {
+    var el = document.getElementById('wcms-programs-list');
+    if (!el) return;
+    var themes = ['magenta', 'royal', 'emerald', 'amber', 'purple', 'teal'];
+    el.innerHTML = (CMS.programs || []).map(function (p, i) {
+      var tOpts = themes.map(function (t) { return '<option value="' + t + '"' + (p.theme === t ? ' selected' : '') + '>' + t.toUpperCase() + '</option>'; }).join('');
+      return '<div class="wcms-item-box">' +
+        '<div class="wcms-item-top"><span class="wcms-item-title">Course #' + (i + 1) + ' — ' + esc(p.title || '') + '</span>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMove(\'programs\',' + i + ',-1)">↑</button>' +
+            '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMove(\'programs\',' + i + ',1)">↓</button>' +
+            '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDel(\'programs\',' + i + ')">Delete</button>' +
+          '</div></div>' +
+        '<div class="wcms-grid-3">' +
+          '<div class="wcms-field"><label>Title</label><input class="wcms-inp" value="' + esc(p.title) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'title\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Class / Category</label><input class="wcms-inp" value="' + esc(p.category) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'category\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Type</label><input class="wcms-inp" value="' + esc(p.type) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'type\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Mode</label><input class="wcms-inp" value="' + esc(p.mode) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'mode\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Top Tag</label><input class="wcms-inp" value="' + esc(p.cardTag) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'cardTag\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Theme</label><select class="wcms-sel" onchange="ejjWcmsSet(\'programs\',' + i + ',\'theme\',this.value)">' + tOpts + '</select></div>' +
+          '<div class="wcms-field"><label>Start Info</label><input class="wcms-inp" value="' + esc(p.startInfo) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'startInfo\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Fee Tag</label><input class="wcms-inp" value="' + esc(p.feeTag) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'feeTag\',this.value)" /></div>' +
+          '<div class="wcms-field"><label>Badge</label><input class="wcms-inp" value="' + esc(p.badge) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'badge\',this.value)" /></div>' +
+        '</div>' +
+        '<div class="wcms-field" style="margin-top:8px;"><label>Subtitle</label><input class="wcms-inp" value="' + esc(p.subtitle) + '" oninput="ejjWcmsSet(\'programs\',' + i + ',\'subtitle\',this.value)" /></div>' +
+        '<div class="wcms-field" style="margin-top:8px;"><label>Features (প্রতি লাইনে ১টি)</label><textarea rows="4" class="wcms-ta" oninput="ejjWcmsSetProgFeats(' + i + ', this.value)">' + esc((p.features || []).join('\n')) + '</textarea></div>' +
+        '<div class="wcms-img-row" style="margin-top:8px;">' +
+          (p.imageUrl ? '<img class="wcms-thumb-wide" src="' + esc(resolveImg(p.imageUrl)) + '" alt="" />' : '') +
+          '<label class="wcms-upload-lbl">📤 Upload Cover Image<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadProgImg(' + i + ', this)" /></label>' +
+          (p.imageUrl ? '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsClearProgImg(' + i + ')">✕ Remove</button>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderAchievers() {
+    var listEl = document.getElementById('wcms-achievers-list');
+    var sumEl = document.getElementById('wcms-ach-summary');
+    if (!listEl) return;
+    var achs = CMS.achievers || [];
+    var d = 0, b = 0;
+    achs.forEach(function (a) {
+      var ins = Array.isArray(a.institutions) ? a.institutions : [];
+      if (ins.indexOf('DRMC') > -1) d++;
+      if (ins.indexOf('BNMPC') > -1) b++;
+    });
+    if (sumEl) {
+      sumEl.innerHTML = '<span class="wcms-pill wcms-pill-info">মোট: ' + achs.length + '</span><span class="wcms-pill wcms-pill-ok">DRMC: ' + d + '</span><span class="wcms-pill wcms-pill-warn">BNMPC: ' + b + '</span>';
+    }
+    listEl.innerHTML = achs.map(function (a, i) {
+      var ins = Array.isArray(a.institutions) ? a.institutions : [];
+      var others = ins.filter(function (x) { return x !== 'DRMC' && x !== 'BNMPC'; }).join(', ');
+      return '<div class="wcms-ach-card">' +
+        '<div class="wcms-ach-top">' +
+          '<img class="wcms-ach-photo" src="' + esc(resolveImg(a.photo)) + '" alt="" />' +
+          '<div style="flex:1;display:flex;flex-direction:column;gap:6px;">' +
+            '<input class="wcms-inp" value="' + esc(a.name) + '" placeholder="Student Name" oninput="ejjWcmsSet(\'achievers\',' + i + ',\'name\',this.value)" />' +
+            '<input class="wcms-inp" value="' + esc(a.session || '') + '" placeholder="Batch" oninput="ejjWcmsSet(\'achievers\',' + i + ',\'session\',this.value)" />' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<label class="wcms-upload-lbl">📷 Photo<input type="file" accept="image/*" style="display:none;" onchange="ejjWcmsUploadAchPhoto(' + i + ', this)" /></label>' +
+              '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMove(\'achievers\',' + i + ',-1)">↑</button>' +
+              '<button type="button" class="wcms-btn wcms-btn-soft wcms-btn-sm" onclick="ejjWcmsMove(\'achievers\',' + i + ',1)">↓</button>' +
+              '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDel(\'achievers\',' + i + ')">✕</button>' +
+            '</div></div></div>' +
+        '<div class="wcms-check-row">' +
+          '<label><input type="checkbox" ' + (ins.indexOf('DRMC') > -1 ? 'checked' : '') + ' onchange="ejjWcmsToggleAch(' + i + ',\'DRMC\',this.checked)" /> DRMC</label>' +
+          '<label><input type="checkbox" ' + (ins.indexOf('BNMPC') > -1 ? 'checked' : '') + ' onchange="ejjWcmsToggleAch(' + i + ',\'BNMPC\',this.checked)" /> BNMPC</label>' +
+          '<input class="wcms-inp" style="flex:1;min-width:100px;padding:5px 8px;font-size:11.5px;" value="' + esc(others) + '" placeholder="Other" onchange="ejjWcmsSetAchOther(' + i + ', this.value)" />' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderMentor() {
+    var m = CMS.mentor || {};
+    var setV = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
+    setV('wcms-mentor-name', m.name);
+    setV('wcms-mentor-title', m.title);
+    setV('wcms-mentor-badge', m.badge);
+    setV('wcms-mentor-bio', m.bio);
+    setV('wcms-mentor-highlights', (m.highlights || []).join('\n'));
+    var mp = document.getElementById('wcms-mentor-preview');
+    if (mp) {
+      if (m.photo) { mp.src = resolveImg(m.photo); mp.style.display = 'block'; }
+      else mp.style.display = 'none';
+    }
+  }
+
+  function renderFeatures() {
+    var el = document.getElementById('wcms-features-list');
+    if (!el) return;
+    el.innerHTML = (CMS.features || []).map(function (f, i) {
+      return '<div class="wcms-item-box" style="margin-bottom:0;">' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">' +
+          '<input class="wcms-inp" style="width:60px;text-align:center;" value="' + esc(f.icon) + '" oninput="ejjWcmsSet(\'features\',' + i + ',\'icon\',this.value)" />' +
+          '<input class="wcms-inp" value="' + esc(f.title) + '" oninput="ejjWcmsSet(\'features\',' + i + ',\'title\',this.value)" />' +
+          '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDel(\'features\',' + i + ')">✕</button>' +
+        '</div>' +
+        '<textarea rows="2" class="wcms-ta" oninput="ejjWcmsSet(\'features\',' + i + ',\'desc\',this.value)">' + esc(f.desc) + '</textarea>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderPortalShowcase() {
+    var ps = CMS.portalShowcase || { bullets: [] };
+    var setV = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
+    setV('wcms-ps-title', ps.demoTitle);
+    setV('wcms-ps-score', ps.demoScore);
+    setV('wcms-ps-fb', ps.demoFeedback);
+    var el = document.getElementById('wcms-portal-bullets');
+    if (!el) return;
+    el.innerHTML = (ps.bullets || []).map(function (b, i) {
+      return '<div class="wcms-item-box">' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">' +
+          '<input class="wcms-inp" style="width:60px;text-align:center;" value="' + esc(b.icon) + '" oninput="ejjWcmsSetPortalBullet(' + i + ',\'icon\',this.value)" />' +
+          '<input class="wcms-inp" value="' + esc(b.title) + '" oninput="ejjWcmsSetPortalBullet(' + i + ',\'title\',this.value)" />' +
+          '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDelPortalBullet(' + i + ')">✕</button>' +
+        '</div>' +
+        '<input class="wcms-inp" value="' + esc(b.desc) + '" oninput="ejjWcmsSetPortalBullet(' + i + ',\'desc\',this.value)" />' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderFaqs() {
+    var el = document.getElementById('wcms-faqs-list');
+    if (!el) return;
+    el.innerHTML = (CMS.faqs || []).map(function (q, i) {
+      return '<div class="wcms-item-box">' +
+        '<div class="wcms-item-top"><span class="wcms-item-title">FAQ #' + (i + 1) + '</span>' +
+          '<button type="button" class="wcms-btn wcms-btn-danger wcms-btn-sm" onclick="ejjWcmsDel(\'faqs\',' + i + ')">Delete</button></div>' +
+        '<div class="wcms-field"><label>Question</label><input class="wcms-inp" value="' + esc(q.q) + '" oninput="ejjWcmsSet(\'faqs\',' + i + ',\'q\',this.value)" /></div>' +
+        '<div class="wcms-field" style="margin-top:8px;"><label>Answer</label><textarea rows="2" class="wcms-ta" oninput="ejjWcmsSet(\'faqs\',' + i + ',\'a\',this.value)">' + esc(q.a) + '</textarea></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // Public handlers
+  window.ejjWcmsTab = function (pane) {
+    var btns = document.querySelectorAll('#wcms-subtabs .wcms-tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-pane') === pane);
+    var panes = document.querySelectorAll('#tab-websitecms .wcms-pane');
+    for (var j = 0; j < panes.length; j++) panes[j].classList.toggle('active', panes[j].id === 'wcms-pane-' + pane);
+  };
+  window.ejjWcmsPreset = function (p, a) {
+    CMS.design.primaryColor = p;
+    CMS.design.accentColor = a;
+    renderDesign();
+    markDirty();
+  };
+  window.ejjWcmsBindDesign = function (k, v) { CMS.design[k] = v; markDirty(); };
+  window.ejjWcmsBindSection = function (k, v) { CMS.sections[k] = v; markDirty(); };
+  window.ejjWcmsBindBrand = function (k, v) { CMS.brand[k] = v; markDirty(); };
+  window.ejjWcmsBindMentor = function (k, v) { CMS.mentor[k] = v; markDirty(); };
+  window.ejjWcmsBindMentorHighlights = function (v) { CMS.mentor.highlights = String(v || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); markDirty(); };
+  window.ejjWcmsBindPortal = function (k, v) { CMS.portalShowcase[k] = v; markDirty(); };
+  window.ejjWcmsSetPortalBullet = function (i, k, v) { CMS.portalShowcase.bullets[i][k] = v; markDirty(); };
+  window.ejjWcmsAddPortalBullet = function () { CMS.portalShowcase.bullets.push({ icon: '✨', title: 'নতুন সুবিধা', desc: 'সংক্ষিপ্ত বিবরণ' }); renderPortalShowcase(); markDirty(); };
+  window.ejjWcmsDelPortalBullet = function (i) { CMS.portalShowcase.bullets.splice(i, 1); renderPortalShowcase(); markDirty(); };
+
+  window.ejjWcmsUploadLogo = function (inp) { if (!inp.files || !inp.files[0]) return; compressImageFile(inp.files[0], 320, 320, 0.85, function (u) { CMS.brand.logoUrl = u; renderGeneral(); markDirty(); }); };
+  window.ejjWcmsClearLogo = function () { CMS.brand.logoUrl = ''; renderGeneral(); markDirty(); };
+  window.ejjWcmsUploadMentorPhoto = function (inp) { if (!inp.files || !inp.files[0]) return; compressImageFile(inp.files[0], 480, 560, 0.82, function (u) { CMS.mentor.photo = u; renderMentor(); markDirty(); }); };
+  window.ejjWcmsClearMentorPhoto = function () { CMS.mentor.photo = ''; renderMentor(); markDirty(); };
+
+  window.ejjWcmsAddNotice = function () { CMS.notices.push('📢 নতুন নোটিশ এখানে লিখুন...'); renderGeneral(); markDirty(); };
+  window.ejjWcmsUpdateNotice = function (i, v) { CMS.notices[i] = v; markDirty(); };
+  window.ejjWcmsDelNotice = function (i) { CMS.notices.splice(i, 1); renderGeneral(); markDirty(); };
+
+  window.ejjWcmsSet = function (arrKey, idx, field, val) { if (CMS && CMS[arrKey] && CMS[arrKey][idx]) { CMS[arrKey][idx][field] = val; markDirty(); } };
+  window.ejjWcmsSetProgFeats = function (idx, val) { CMS.programs[idx].features = String(val || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); markDirty(); };
+  window.ejjWcmsMove = function (arrKey, idx, d) {
+    var arr = CMS[arrKey], ni = idx + d;
+    if (!arr || ni < 0 || ni >= arr.length) return;
+    var tmp = arr[idx]; arr[idx] = arr[ni]; arr[ni] = tmp;
+    renderAll(); markDirty();
+  };
+  window.ejjWcmsDel = function (arrKey, idx) { if (!confirm('মুছে ফেলতে চান?')) return; CMS[arrKey].splice(idx, 1); renderAll(); markDirty(); };
+
+  window.ejjWcmsAddSlide = function () {
+    CMS.heroSlides.push({ id: 'slide_' + Date.now(), kicker: 'নতুন ব্যাচ ২০২৭', bigHeadline: 'নতুন ব্যানার শিরোনাম', highlightBadge: 'ভর্তি চলছে', subtitle: 'বিবরণ এখানে লিখুন।', ctaPrimaryText: 'প্রোগ্রাম দেখুন', ctaPrimaryLink: '#programs', ctaSecondaryText: 'অনলাইন ভর্তি আবেদন', ctaSecondaryAction: 'openAdmission', theme: 'royal', imageUrl: '' });
+    renderSlides(); markDirty();
+  };
+  window.ejjWcmsUploadSlideImg = function (i, inp) { if (!inp.files || !inp.files[0]) return; compressImageFile(inp.files[0], 1100, 620, 0.78, function (u) { CMS.heroSlides[i].imageUrl = u; renderSlides(); markDirty(); }); };
+  window.ejjWcmsClearSlideImg = function (i) { CMS.heroSlides[i].imageUrl = ''; renderSlides(); markDirty(); };
+
+  window.ejjWcmsAddProgram = function () {
+    CMS.programs.push({ id: 'prog_' + Date.now(), category: 'Class 6-8', mode: 'Offline / Hybrid', type: 'Academic Program', badge: 'ভর্তি চলছে', cardTag: 'NEW BATCH', title: 'নতুন কোর্স', subtitle: 'বিবরণ', startInfo: 'ভর্তি চলছে', feeTag: 'মাসিক ব্যাচ', theme: 'emerald', imageUrl: '', features: ['নিয়মিত ক্লাস ও প্রিন্টেড শিট'] });
+    renderPrograms(); markDirty();
+  };
+  window.ejjWcmsUploadProgImg = function (i, inp) { if (!inp.files || !inp.files[0]) return; compressImageFile(inp.files[0], 720, 420, 0.78, function (u) { CMS.programs[i].imageUrl = u; renderPrograms(); markDirty(); }); };
+  window.ejjWcmsClearProgImg = function (i) { CMS.programs[i].imageUrl = ''; renderPrograms(); markDirty(); };
+
+  window.ejjWcmsAddAchiever = function () {
+    CMS.achievers.unshift({ id: 'ach_' + Date.now(), name: 'নতুন শিক্ষার্থী', photo: '', institutions: ['DRMC'], session: 'Admission Batch' });
+    renderAchievers(); markDirty();
+  };
+  window.ejjWcmsUploadAchPhoto = function (i, inp) { if (!inp.files || !inp.files[0]) return; compressImageFile(inp.files[0], 320, 380, 0.84, function (u) { CMS.achievers[i].photo = u; renderAchievers(); markDirty(); }); };
+  window.ejjWcmsToggleAch = function (i, inst, checked) {
+    var list = (CMS.achievers[i].institutions || []).slice();
+    var p = list.indexOf(inst);
+    if (checked && p === -1) list.push(inst);
+    if (!checked && p > -1) list.splice(p, 1);
+    CMS.achievers[i].institutions = list;
+    renderAchievers(); markDirty();
+  };
+  window.ejjWcmsSetAchOther = function (i, val) {
+    var base = (CMS.achievers[i].institutions || []).filter(function (x) { return x === 'DRMC' || x === 'BNMPC'; });
+    var ex = String(val || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    CMS.achievers[i].institutions = base.concat(ex);
+    renderAchievers(); markDirty();
+  };
+
+  window.ejjWcmsAddFeature = function () { CMS.features.push({ icon: '⭐', title: 'নতুন সেবা', desc: 'বিবরণ' }); renderFeatures(); markDirty(); };
+  window.ejjWcmsAddFaq = function () { CMS.faqs.push({ q: 'নতুন প্রশ্ন?', a: 'উত্তর এখানে লিখুন।' }); renderFaqs(); markDirty(); };
+
+  window.ejjWcmsDownloadBackup = function () {
+    if (!CMS) return;
+    var blob = new Blob([JSON.stringify(CMS, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ejj-website-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+  };
+  window.ejjWcmsRestoreBackup = function (inp) {
+    if (!inp.files || !inp.files[0]) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        CMS = deepMerge(deepClone(FALLBACK_DEFAULT), JSON.parse(ev.target.result));
+        renderAll(); markDirty();
+        alert('Backup লোড হয়েছে! এখন "Save & Publish Live" বাটনে ক্লিক করুন।');
+      } catch (e) { alert('Invalid JSON: ' + e.message); }
+    };
+    r.readAsText(inp.files[0]);
+  };
+  window.ejjWcmsResetDefault = function () {
+    if (!confirm('সব কিছু ডিফল্ট ওয়েবসাইট ডেটায় ফিরিয়ে আনবেন?')) return;
+    CMS = deepClone(FALLBACK_DEFAULT);
+    renderAll(); markDirty();
+  };
+
+  window.ejjLoadWebsiteCms = function (force) {
+    if (IS_LOADED && !force && CMS) { renderAll(); return; }
+    setStatus('info', '⏳ Loading...', 'লাইভ ওয়েবসাইটের ডেটা লোড হচ্ছে...');
+    if (!window.google || !window.google.script || !window.google.script.run) {
+      CMS = deepClone(FALLBACK_DEFAULT);
+      IS_LOADED = true;
+      renderAll();
+      setStatus('ok', '✓ Default Loaded', 'ডিফল্ট ডেটা লোড হয়েছে।');
+      return;
+    }
+    window.google.script.run
+      .withSuccessHandler(function (cfg) {
+        var parsed = null;
+        if (cfg && typeof cfg === 'object' && cfg[CONFIG_KEY]) {
+          try { parsed = JSON.parse(cfg[CONFIG_KEY]); } catch (e) { parsed = null; }
+        }
+        CMS = deepMerge(deepClone(FALLBACK_DEFAULT), parsed);
+        IS_LOADED = true;
+        renderAll();
+        setStatus('ok', '✓ Synced Live', parsed ? 'লাইভ ওয়েবসাইটের সর্বশেষ ডেটা লোড হয়েছে।' : 'ডিফল্ট ডেটা লোড হয়েছে — এডিট করে Save & Publish করুন।');
+      })
+      .withFailureHandler(function () {
+        CMS = deepClone(FALLBACK_DEFAULT);
+        IS_LOADED = true;
+        renderAll();
+        setStatus('warn', '⚠ Default Loaded', 'ডিফল্ট ডেটা লোড হয়েছে।');
+      })
+      .getPublicBranding();
+  };
+
+  window.ejjSaveWebsiteCms = function () {
+    if (!CMS) return;
+    var jsonStr = JSON.stringify(CMS);
+    if (jsonStr.length > 680 * 1024) {
+      alert('ছবির সাইজ বেশি হয়ে গেছে (' + Math.round(jsonStr.length / 1024) + ' KB)। কিছু বড় ছবি বাদ দিন।');
+      return;
+    }
+    var btn = document.getElementById('wcms-btn-publish');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Publishing...'; }
+    setStatus('info', '⏳ Publishing...', 'লাইভ ওয়েবসাইটে সেভ হচ্ছে...');
+    var payload = {};
+    payload[CONFIG_KEY] = jsonStr;
+    window.google.script.run
+      .withSuccessHandler(function () {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Publish Live'; }
+        setStatus('ok', '✓ Published Live!', 'সফলভাবে সেভ হয়েছে! এখন লাইভ ওয়েবসাইট রিফ্রেশ করলেই আপনার পরিবর্তন দেখা যাবে।');
+      })
+      .withFailureHandler(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Publish Live'; }
+        setStatus('err', '✕ Publish Failed', 'সেভ করা যায়নি: ' + (err && err.message ? err.message : err));
+      })
+      .saveSystemConfig(payload);
+  };
+})();
+</script>
+<!-- EJJ_ADMIN_WEBSITE_CMS_SCRIPT_END -->
 
 <div id="in-app-update-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/60 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
