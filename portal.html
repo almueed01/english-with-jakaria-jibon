@@ -7099,6 +7099,8 @@
       set._visibleSecs = filteredSecs;
       return filteredSecs.length > 0 || (!q && typ === 'All');
     });
+    /* __EJJ_QB_NATURAL_SORT__ */
+    sets.sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || ''), undefined, { numeric: true, sensitivity: 'base' }); });
 
     if (!sets.length) {
       box.innerHTML = '<div style="background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:24px;text-align:center;color:#64748b;font-size:13px;">' +
@@ -12388,7 +12390,10 @@ var settingsClassesCache = [];
   window.__EJJ_SP_MASTER_SYNC__ = true;
 
   var DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  var st = { adm: '', regular: 0, model: 0, admission: 0, bkash: '', nagad: '', rocket: '', batch: '', ready: false };
+  var st = {
+    adm: '', myClass: '', regular: 0, model: 0, admission: 0,
+    bkash: '', nagad: '', rocket: '', batch: '', notices: [], ready: false
+  };
   var queued = false;
   var fetching = false;
 
@@ -12456,6 +12461,38 @@ var settingsClassesCache = [];
     return (p.name ? p.name + ' (' : '') + dk.join(', ') + (p.name ? ')' : '');
   }
 
+  function parseNoticeMeta(raw) {
+    var s = String(raw || '');
+    var meta = {
+      category: 'General', priority: 'Normal', targetType: 'all',
+      targetClass: 'All', targetAdmissionNo: '', pinned: false,
+      expiryDate: '', linkUrl: '', linkLabel: '',
+      attachmentUrl: '', attachmentName: '', attachmentType: ''
+    };
+    var body = s;
+    var m = s.match(/^<!--EJJ_META:([\s\S]*?)-->\n?([\s\S]*)$/);
+    if (m) {
+      try { meta = Object.assign(meta, JSON.parse(m[1])); } catch (e) {}
+      body = m[2] || '';
+    }
+    if (!meta.targetType) {
+      if (meta.targetAdmissionNo) meta.targetType = 'student';
+      else if (meta.targetClass && String(meta.targetClass).toLowerCase() !== 'all' && String(meta.targetClass).toLowerCase() !== 'all classes') meta.targetType = 'class';
+      else meta.targetType = 'all';
+    }
+    return { meta: meta, body: body };
+  }
+
+  function catStyle(cat) {
+    if (cat === 'Urgent') return 'background:#fee2e2;color:#b91c1c;';
+    if (cat === 'Exam') return 'background:#e0e7ff;color:#3730a3;';
+    if (cat === 'Holiday') return 'background:#fef3c7;color:#92400e;';
+    if (cat === 'Fee') return 'background:#dcfce7;color:#166534;';
+    if (cat === 'Routine') return 'background:#e0f2fe;color:#075985;';
+    if (cat === 'Event') return 'background:#fae8ff;color:#86198f;';
+    return 'background:#f1f5f9;color:#334155;';
+  }
+
   function getSelectedFeeAmount() {
     var sels = document.querySelectorAll('select');
     for (var i = 0; i < sels.length; i++) {
@@ -12520,10 +12557,123 @@ var settingsClassesCache = [];
     }
   }
 
+  function renderNoticeItemsHtml(items) {
+    if (!items.length) {
+      return '<div style="padding:14px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:12.5px;text-align:center;">No active notices right now.</div>';
+    }
+    return items.map(function (it) {
+      var n = it.n, m = it.p.meta, body = it.p.body;
+      var isPersonal = m.targetType === 'student' || Boolean(m.targetAdmissionNo);
+      var borderStyle = m.priority === 'Urgent'
+        ? 'border:1px solid #fecaca;border-left:4px solid #dc2626;background:#fef2f2;'
+        : (m.priority === 'Important'
+          ? 'border:1px solid #fde68a;border-left:4px solid #d97706;background:#fffbeb;'
+          : (isPersonal
+            ? 'border:1px solid #d8b4fe;border-left:4px solid #7e22ce;background:#faf5ff;'
+            : 'border:1px solid #e2e8f0;border-left:4px solid #059669;background:#f8fafc;'));
+
+      var attHtml = '';
+      if (m.attachmentUrl) {
+        if (m.attachmentType === 'image' || /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(m.attachmentUrl)) {
+          attHtml = '<div style="margin-top:8px;"><a href="' + esc(m.attachmentUrl) + '" target="_blank" rel="noopener"><img src="' + esc(m.attachmentUrl) + '" alt="Notice Image" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid #cbd5e1;" /></a></div>';
+        } else {
+          attHtml = '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<a href="' + esc(m.attachmentUrl) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#e0e7ff;color:#3730a3;font-size:11.5px;font-weight:700;text-decoration:none;">&#128196; ' + esc(m.attachmentName || 'View PDF') + '</a>' +
+            '<a href="' + esc(m.attachmentUrl) + '" download target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#dcfce7;color:#166534;font-size:11.5px;font-weight:700;text-decoration:none;">Download</a>' +
+          '</div>';
+        }
+      }
+      var linkHtml = m.linkUrl
+        ? '<div style="margin-top:8px;"><a href="' + esc(m.linkUrl) + '" target="_blank" rel="noopener" style="display:inline-block;padding:6px 12px;border-radius:8px;background:#065f46;color:#fff;font-size:11.5px;font-weight:700;text-decoration:none;">' + esc(m.linkLabel || 'Open Link') + ' &nearr;</a></div>'
+        : '';
+
+      return '<div style="padding:12px 14px;border-radius:12px;margin-bottom:8px;' + borderStyle + '">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:5px;">' +
+          (m.pinned ? '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#312e81;color:#fff;">&#128204; Pinned</span>' : '') +
+          (isPersonal ? '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#7e22ce;color:#fff;">Personal</span>' : '') +
+          '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;' + catStyle(m.category) + '">' + esc(m.category) + '</span>' +
+          (m.priority === 'Urgent' ? '<span style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#dc2626;color:#fff;">URGENT</span>' : '') +
+          '<span style="font-size:10.5px;color:#64748b;margin-left:auto;">' + esc(n.date || '') + '</span>' +
+        '</div>' +
+        '<div style="font-size:13.5px;font-weight:800;color:#0f172a;">' + esc(n.title || 'Notice') + '</div>' +
+        (body ? '<div style="font-size:12.5px;color:#334155;margin-top:3px;white-space:pre-wrap;line-height:1.5;">' + esc(body) + '</div>' : '') +
+        attHtml + linkHtml +
+      '</div>';
+    }).join('');
+  }
+
+  function injectOverviewNoticeBoard() {
+    var todayIso = new Date().toISOString().slice(0, 10);
+    var myClass = st.myClass;
+    var myAdm = String(st.adm || '').trim().toLowerCase();
+
+    var items = (st.notices || []).map(function (n) {
+      return { n: n, p: parseNoticeMeta(n.message || n.body || '') };
+    }).filter(function (it) {
+      var m = it.p.meta;
+      if (m.expiryDate && m.expiryDate < todayIso) return false;
+      if (m.targetType === 'student' || m.targetAdmissionNo) {
+        return Boolean(myAdm) && String(m.targetAdmissionNo || '').trim().toLowerCase() === myAdm;
+      }
+      var tc = String(m.targetClass || 'All').trim().toLowerCase();
+      return tc === 'all' || tc === 'all classes' || !myClass || tc === myClass;
+    }).sort(function (a, b) {
+      if (a.p.meta.pinned && !b.p.meta.pinned) return -1;
+      if (!a.p.meta.pinned && b.p.meta.pinned) return 1;
+      return 0;
+    });
+
+    var sig = items.map(function (it) { return (it.n.noticeId || it.n.notice_id || '') + ':' + (it.n.title || ''); }).join('|') + '#' + items.length;
+
+    // Also update legacy #sp-notices-list if present
+    var legacy = document.getElementById('sp-notices-list');
+    if (legacy && legacy.getAttribute('data-ejj-nt-sig') !== sig) {
+      legacy.setAttribute('data-ejj-nt-sig', sig);
+      legacy.innerHTML = renderNoticeItemsHtml(items);
+    }
+
+    // Inject dedicated Notice Board right below the 4 KPI cards on Student Portal Overview
+    var els = document.querySelectorAll('div, p, span');
+    var kpiGrid = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length > 0 || !isVisible(el)) continue;
+      if (/^Regular Monthly Fee$/i.test((el.textContent || '').trim())) {
+        var card = el.parentElement;
+        var grid = card && card.parentElement;
+        if (grid && /Available Exams/i.test(grid.textContent || '') && /Published Results/i.test(grid.textContent || '')) {
+          kpiGrid = grid;
+          break;
+        }
+      }
+    }
+    if (!kpiGrid || !kpiGrid.parentElement) return;
+
+    var board = document.getElementById('ejj-sp-notices-board');
+    if (board && board.getAttribute('data-ejj-nt-sig') === sig) return;
+    if (!board) {
+      board = document.createElement('div');
+      board.id = 'ejj-sp-notices-board';
+      board.style.cssText = 'margin-top:16px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.05);';
+      kpiGrid.parentElement.insertBefore(board, kpiGrid.nextSibling);
+    }
+    board.setAttribute('data-ejj-nt-sig', sig);
+    board.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<span style="font-size:16px;">&#128226;</span>' +
+          '<span style="font-size:14.5px;font-weight:800;color:#0f172a;">Notice Board &amp; Alerts</span>' +
+          '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:' + (items.length ? '#ecfdf5;color:#065f46;border:1px solid #a7f3d0;' : '#f1f5f9;color:#64748b;') + '">' + items.length + ' Active</span>' +
+        '</div>' +
+      '</div>' +
+      '<div>' + renderNoticeItemsHtml(items) + '</div>';
+  }
+
   function applyAll() {
     if (!isStudentPortalOpen()) return;
     injectOverviewBatchCard();
     if (!st.ready) return;
+    injectOverviewNoticeBoard();
     var activeAmt = getSelectedFeeAmount();
     var batchTag = shortBatch(st.batch);
 
@@ -12592,10 +12742,12 @@ var settingsClassesCache = [];
         var fs = res.feeStructure || {};
         var stu = res.student || res.profile || {};
         st.adm = adm || String(stu.admissionNo || stu.admission_no || '');
+        st.myClass = String(stu.className || stu.class || '').trim().toLowerCase();
         st.regular = Number(res.monthlyFee ?? res.regularFee ?? fs.regular ?? stu.monthlyFee ?? 0) || 0;
         st.model = Number(res.modelFee ?? res.modelTestFee ?? fs.model ?? stu.modelFee ?? 0) || 0;
         st.admission = Number(res.admissionFee ?? fs.admission ?? stu.admissionFee ?? 0) || 0;
         st.batch = String(stu.batch || stu.batchName || '').trim();
+        st.notices = Array.isArray(res.notices) ? res.notices : [];
 
         var pn = res.paymentNumbers || {};
         var cfg = res.config || {};
@@ -12636,7 +12788,6 @@ var settingsClassesCache = [];
     }
   });
 
-  // Zero MutationObserver! Lightweight 900ms check ONLY while Student Portal is open
   setTimeout(function () { fetchData(false); applyAll(); }, 350);
   setInterval(function () {
     if (document.hidden || !isStudentPortalOpen()) return;
