@@ -1592,529 +1592,6 @@
 })();
 </script>
 <!-- EJJ_BATCH_ADM_END -->
-
-<!-- EJJ_7DAY_BATCH_MASTER_START -->
-<script>
-(function () {
-  if (window.__EJJ_7DAY_BATCH_MASTER__) return;
-  window.__EJJ_7DAY_BATCH_MASTER__ = true;
-
-  var DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  var TIME_PRESETS = [
-    '7:00 AM - 8:30 AM',
-    '8:00 AM - 9:30 AM',
-    '9:30 AM - 11:00 AM',
-    '11:00 AM - 12:30 PM',
-    '2:30 PM - 4:00 PM',
-    '4:00 PM - 5:30 PM',
-    '5:30 PM - 7:00 PM',
-    '7:00 PM - 8:30 PM'
-  ];
-
-  var batchMap = {};
-  var nameToAdm = {};
-  var activeEditAdm = '';
-  var editState = { name: '', days: {} };
-  var admState = { name: '', days: {} };
-  var selectedFilter = 'All';
-  var paintQueued = false;
-
-  function hasGas() {
-    return Boolean(window.google && window.google.script && window.google.script.run);
-  }
-
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function showToast(msg, isErr) {
-    var old = document.getElementById('ejj-7d-toast');
-    if (old) old.remove();
-    var d = document.createElement('div');
-    d.id = 'ejj-7d-toast';
-    d.textContent = msg;
-    d.style.cssText =
-      'position:fixed;bottom:20px;right:20px;z-index:99999;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.22);background:' +
-      (isErr ? '#dc2626' : '#059669') +
-      ';';
-    document.body.appendChild(d);
-    setTimeout(function () { if (d && d.parentNode) d.remove(); }, isErr ? 6000 : 3500);
-  }
-
-  function parseBatchString(raw) {
-    var s = String(raw || '').trim();
-    var res = { name: '', days: {} };
-    if (!s) return res;
-    if (s.indexOf('|') !== -1) {
-      var parts = s.split('|');
-      res.name = parts[0].trim();
-      var sched = parts.slice(1).join('|').trim();
-      sched.split(/[,;]+/).forEach(function (chunk) {
-        var c = chunk.trim();
-        var m = c.match(/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)\s*:\s*(.*)$/i);
-        if (m) {
-          var dk = DAYS.find(function (d) { return d.toLowerCase() === m[1].toLowerCase(); });
-          if (dk) res.days[dk] = m[2].trim();
-        }
-      });
-      return res;
-    }
-    var matchedDay = false;
-    s.split(/[,;]+/).forEach(function (chunk) {
-      var c = chunk.trim();
-      var m = c.match(/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)\s*:\s*(.*)$/i);
-      if (m) {
-        var dk = DAYS.find(function (d) { return d.toLowerCase() === m[1].toLowerCase(); });
-        if (dk) { res.days[dk] = m[2].trim(); matchedDay = true; }
-      }
-    });
-    if (matchedDay) return res;
-    var mOld = s.match(/^(.+?)\s*\((.+)\)$/);
-    if (mOld) {
-      res.name = mOld[1].trim();
-      return res;
-    }
-    res.name = s;
-    return res;
-  }
-
-  function serializeBatch(st) {
-    var nm = String(st.name || '').trim();
-    var items = [];
-    DAYS.forEach(function (d) {
-      if (st.days[d] !== undefined) {
-        var t = String(st.days[d] || '').trim();
-        items.push(t ? (d + ': ' + t) : d);
-      }
-    });
-    if (nm && items.length) return nm + ' | ' + items.join('; ');
-    if (items.length) return items.join('; ');
-    return nm;
-  }
-
-  function readEditStateFromDOM() {
-    var box = document.getElementById('ejj-edit7d-box');
-    if (!box) return serializeBatch(editState);
-    var nmInp = box.querySelector('#ejj-edit7d-name');
-    if (nmInp) editState.name = nmInp.value;
-    box.querySelectorAll('[data-7dt]').forEach(function (inp) {
-      var d = inp.getAttribute('data-7dt');
-      if (d) editState.days[d] = inp.value;
-    });
-    return serializeBatch(editState);
-  }
-
-  function formatShortSummary(raw) {
-    var p = parseBatchString(raw);
-    var dayKeys = DAYS.filter(function (d) { return p.days[d] !== undefined; });
-    if (!p.name && !dayKeys.length) return '';
-    if (!dayKeys.length) return p.name;
-    return (p.name ? p.name + ' \u2022 ' : '') + dayKeys.join(', ');
-  }
-
-  function extractAdm(txt) {
-    var m = String(txt || '').match(/\b(20\d{4,}|[A-Z]{2,}\d{3,})\b/);
-    return m ? m[1] : '';
-  }
-
-  function resolveEditAdm(modal, headingText) {
-    if (activeEditAdm) return activeEditAdm;
-    if (headingText) {
-      var nmMatch = headingText.match(/Edit Student\s*[\u2014\u2013\-]\s*(.+)$/i);
-      if (nmMatch) {
-        var key = nmMatch[1].trim().toLowerCase();
-        if (nameToAdm[key]) return nameToAdm[key];
-      }
-    }
-    if (modal) {
-      var labels = modal.querySelectorAll('label');
-      for (var i = 0; i < labels.length; i++) {
-        if (/^Full Name/i.test((labels[i].textContent || '').trim())) {
-          var inp = labels[i].parentNode && labels[i].parentNode.querySelector('input');
-          if (inp && inp.value) {
-            var k2 = inp.value.trim().toLowerCase();
-            if (nameToAdm[k2]) return nameToAdm[k2];
-          }
-        }
-      }
-      var fromModal = extractAdm(modal.textContent || '');
-      if (fromModal) return fromModal;
-    }
-    return '';
-  }
-
-  function loadBatches() {
-    if (!hasGas()) return;
-    window.google.script.run
-      .withSuccessHandler(function (res) {
-        var list = (res && (res.students || res.data)) || [];
-        if (!Array.isArray(list)) return;
-        var next = {};
-        var nMap = {};
-        list.forEach(function (s) {
-          var adm = String(s.admissionNo || s.admission_no || '').trim();
-          var b = String(s.batch || s.batchName || '').trim();
-          var nm = String(s.studentName || s.student_name || '').trim().toLowerCase();
-          if (adm) {
-            next[adm] = b;
-            if (nm) nMap[nm] = adm;
-          }
-        });
-        batchMap = next;
-        nameToAdm = nMap;
-        schedulePaint();
-      })
-      .withFailureHandler(function () {})
-      .getStudentsInitData();
-  }
-
-  function buildSchedulerWidget(prefix, stateObj, onChange) {
-    var box = document.createElement('div');
-    box.id = prefix + '-box';
-    box.style.cssText = 'margin-top:8px;grid-column:1 / -1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;';
-    box.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
-        '<label style="font-size:12px;font-weight:800;color:#0f172a;margin:0;">7-Day Batch Schedule</label>' +
-        '<input id="' + prefix + '-name" type="text" placeholder="Batch Name (e.g. Batch A)" value="' + esc(stateObj.name) + '" style="width:190px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;background:#fff;" />' +
-      '</div>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">' +
-        DAYS.map(function (d) {
-          return '<button type="button" data-7d-' + prefix + '="' + d + '" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;">' + d + '</button>';
-        }).join('') +
-      '</div>' +
-      '<div id="' + prefix + '-rows"></div>' +
-      '<datalist id="' + prefix + '-presets">' + TIME_PRESETS.map(function (t) { return '<option value="' + t + '"></option>'; }).join('') + '</datalist>';
-
-    function syncBtns() {
-      box.querySelectorAll('[data-7d-' + prefix + ']').forEach(function (btn) {
-        var d = btn.getAttribute('data-7d-' + prefix);
-        var on = stateObj.days[d] !== undefined;
-        btn.style.background = on ? '#059669' : '#f1f5f9';
-        btn.style.color = on ? '#fff' : '#334155';
-        btn.style.borderColor = on ? '#059669' : '#cbd5e1';
-      });
-    }
-
-    function renderRows() {
-      var wrap = box.querySelector('#' + prefix + '-rows');
-      if (!wrap) return;
-      var activeDays = DAYS.filter(function (d) { return stateObj.days[d] !== undefined; });
-      if (!activeDays.length) {
-        wrap.innerHTML = '<div style="font-size:11px;color:#64748b;padding:4px 0;">Tap day buttons above (Sat\u2013Fri) to set day-wise batch time.</div>';
-        if (onChange) onChange(serializeBatch(stateObj));
-        return;
-      }
-      wrap.innerHTML = activeDays.map(function (d, idx) {
-        return '<div style="display:grid;grid-template-columns:54px 1fr auto;gap:6px;align-items:center;margin-top:5px;">' +
-          '<span style="font-size:11.5px;font-weight:800;color:#065f46;background:#d1fae5;padding:4px 6px;border-radius:6px;text-align:center;">' + d + '</span>' +
-          '<input type="text" list="' + prefix + '-presets" data-7dt="' + d + '" value="' + esc(stateObj.days[d]) + '" placeholder="e.g. 8:00 AM - 9:30 AM" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;background:#fff;box-sizing:border-box;" />' +
-          (idx === 0 && activeDays.length > 1
-            ? '<button type="button" data-7dcopy="1" style="border:none;background:#e0e7ff;color:#3730a3;border-radius:6px;padding:4px 7px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">Apply All</button>'
-            : '<button type="button" data-7drm="' + d + '" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:4px 7px;font-size:10.5px;font-weight:800;cursor:pointer;">&times;</button>') +
-        '</div>';
-      }).join('');
-
-      wrap.querySelectorAll('[data-7dt]').forEach(function (inp) {
-        inp.oninput = function () {
-          stateObj.days[inp.getAttribute('data-7dt')] = inp.value;
-          if (onChange) onChange(serializeBatch(stateObj));
-        };
-      });
-      wrap.querySelectorAll('[data-7drm]').forEach(function (b) {
-        b.onclick = function () {
-          delete stateObj.days[b.getAttribute('data-7drm')];
-          syncBtns();
-          renderRows();
-        };
-      });
-      var copyBtn = wrap.querySelector('[data-7dcopy]');
-      if (copyBtn) {
-        copyBtn.onclick = function () {
-          var firstVal = stateObj.days[activeDays[0]] || '';
-          activeDays.forEach(function (d) { stateObj.days[d] = firstVal; });
-          renderRows();
-        };
-      }
-      if (onChange) onChange(serializeBatch(stateObj));
-    }
-
-    box.querySelector('#' + prefix + '-name').oninput = function () {
-      stateObj.name = this.value;
-      if (onChange) onChange(serializeBatch(stateObj));
-    };
-    box.querySelectorAll('[data-7d-' + prefix + ']').forEach(function (btn) {
-      btn.onclick = function () {
-        var d = btn.getAttribute('data-7d-' + prefix);
-        if (stateObj.days[d] !== undefined) {
-          delete stateObj.days[d];
-        } else {
-          var existingTime = '';
-          DAYS.forEach(function (x) { if (!existingTime && stateObj.days[x]) existingTime = stateObj.days[x]; });
-          stateObj.days[d] = existingTime;
-        }
-        syncBtns();
-        renderRows();
-      };
-    });
-    syncBtns();
-    renderRows();
-    return box;
-  }
-
-  function injectNewAdmissionScheduler() {
-    if (document.getElementById('ejj-adm7d-box')) return;
-    var labels = document.querySelectorAll('label');
-    for (var i = 0; i < labels.length; i++) {
-      var lt = (labels[i].textContent || '').trim();
-      if (/^Batch\s*&\s*Time/i.test(lt)) {
-        var wrap = labels[i].parentNode;
-        if (!wrap || wrap.closest('#ejj-edit7d-box')) continue;
-        var modalCheck = wrap.closest('[class*="fixed"], [class*="modal"]');
-        if (modalCheck && /Edit Student/i.test(modalCheck.textContent || '')) continue;
-        var origInp = wrap.querySelector('input');
-        if (!origInp) continue;
-        admState = parseBatchString(origInp.value || '');
-        origInp.style.display = 'none';
-        labels[i].style.display = 'none';
-        var widget = buildSchedulerWidget('ejj-adm7d', admState, function (val) {
-          origInp.value = val;
-          origInp.dispatchEvent(new Event('input', { bubbles: true }));
-          origInp.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        wrap.appendChild(widget);
-        break;
-      }
-    }
-  }
-
-  function findEditModal() {
-    var headings = document.querySelectorAll('h2, h3, h4, div');
-    for (var i = 0; i < headings.length; i++) {
-      var el = headings[i];
-      if (el.children.length > 1) continue;
-      var t = (el.textContent || '').trim();
-      if (/^Edit Student\b/i.test(t)) {
-        var modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (el.parentNode && el.parentNode.parentNode);
-        return { modal: modal, headingText: t };
-      }
-    }
-    return null;
-  }
-
-  function injectEditScheduler() {
-    var found = findEditModal();
-    if (!found || !found.modal || document.getElementById('ejj-edit7d-box')) return;
-    var modal = found.modal;
-
-    activeEditAdm = resolveEditAdm(modal, found.headingText);
-
-    var labels = modal.querySelectorAll('label');
-    var clsWrap = null;
-    for (var j = 0; j < labels.length; j++) {
-      var lt = (labels[j].textContent || '').trim();
-      if (/^Class\b/i.test(lt)) clsWrap = labels[j].parentNode;
-      if (/^Batch\s*&\s*Time/i.test(lt) && labels[j].parentNode) labels[j].parentNode.style.display = 'none';
-    }
-    if (!clsWrap || !clsWrap.parentNode) return;
-
-    editState = parseBatchString(batchMap[activeEditAdm] || '');
-    var widget = buildSchedulerWidget('ejj-edit7d', editState, null);
-    clsWrap.parentNode.insertBefore(widget, clsWrap.nextSibling);
-  }
-
-  function paintFilterOptions() {
-    var sel = document.getElementById('ejj-batch-filter-sel');
-    if (!sel) {
-      var allSels = document.querySelectorAll('select');
-      for (var i = 0; i < allSels.length; i++) {
-        var txt = (allSels[i].textContent || '').toLowerCase();
-        if (txt.indexOf('all batches') !== -1) { sel = allSels[i]; break; }
-      }
-    }
-    if (!sel) return;
-    var vals = {};
-    Object.keys(batchMap).forEach(function (k) {
-      var b = batchMap[k];
-      if (!b) return;
-      var p = parseBatchString(b);
-      if (p.name) vals['NAME:' + p.name] = p.name;
-      DAYS.forEach(function (d) { if (p.days[d] !== undefined) vals['DAY:' + d] = 'Day: ' + d; });
-    });
-    var html = '<option value="All">All Batches / Days</option>';
-    DAYS.forEach(function (d) {
-      if (vals['DAY:' + d]) html += '<option value="DAY:' + d + '">' + esc(vals['DAY:' + d]) + '</option>';
-    });
-    Object.keys(vals).sort().forEach(function (k) {
-      if (k.indexOf('NAME:') === 0) html += '<option value="' + esc(k) + '">Batch: ' + esc(vals[k]) + '</option>';
-    });
-    html += '<option value="__NONE__">No Batch Assigned</option>';
-    if (sel.innerHTML !== html) {
-      sel.innerHTML = html;
-      sel.value = selectedFilter;
-    }
-    if (!sel.dataset.ejj7Bound) {
-      sel.dataset.ejj7Bound = '1';
-      sel.addEventListener('change', function () {
-        selectedFilter = sel.value || 'All';
-        paintTable();
-      });
-    }
-  }
-
-  function paintTable() {
-    document.querySelectorAll('table').forEach(function (tbl) {
-      var head = (tbl.querySelector('thead') ? tbl.querySelector('thead').textContent : '').toLowerCase();
-      if (head.indexOf('student') === -1 || head.indexOf('class') === -1) return;
-      tbl.querySelectorAll('tbody tr').forEach(function (tr) {
-        var tds = tr.querySelectorAll('td');
-        if (tds.length < 3) return;
-        var adm = extractAdm(tds[0].textContent || '');
-        if (!adm) return;
-        var raw = batchMap[adm] || '';
-        var summary = formatShortSummary(raw);
-
-        var pill = tds[1].querySelector('.ejj-7d-pill');
-        if (summary) {
-          if (!pill) {
-            pill = document.createElement('div');
-            pill.className = 'ejj-7d-pill';
-            pill.style.cssText = 'display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:10.5px;font-weight:800;max-width:210px;white-space:normal;line-height:1.25;';
-            tds[1].appendChild(pill);
-          }
-          pill.textContent = summary;
-          pill.title = raw;
-        } else if (pill) {
-          pill.remove();
-        }
-
-        if (selectedFilter === 'All') {
-          tr.style.removeProperty('display');
-        } else if (selectedFilter === '__NONE__') {
-          tr.style.display = raw ? 'none' : '';
-        } else if (selectedFilter.indexOf('DAY:') === 0) {
-          var dk = selectedFilter.slice(4);
-          var p = parseBatchString(raw);
-          tr.style.display = (p.days[dk] !== undefined) ? '' : 'none';
-        } else if (selectedFilter.indexOf('NAME:') === 0) {
-          var nm = selectedFilter.slice(5);
-          var p2 = parseBatchString(raw);
-          tr.style.display = (p2.name === nm) ? '' : 'none';
-        }
-      });
-    });
-  }
-
-  function paintBiodata() {
-    var nodes = document.querySelectorAll('div, p, span');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.children.length > 2) continue;
-      var txt = (el.textContent || '').trim();
-      var m = txt.match(/^Student\s*ID:\s*(20\d{4,}|[A-Z]{2,}\d{3,})/i);
-      if (!m) continue;
-      var adm = m[1];
-      var raw = batchMap[adm] || '';
-      var box = el.parentNode && el.parentNode.querySelector('.ejj-7d-bio');
-      if (!box && el.parentNode) {
-        box = document.createElement('div');
-        box.className = 'ejj-7d-bio';
-        el.parentNode.appendChild(box);
-      }
-      if (!box) continue;
-      if (!raw) {
-        box.style.cssText = 'margin-top:8px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:11.5px;font-weight:600;';
-        box.innerHTML = '<b>Batch &amp; Schedule:</b> Not Assigned Yet (click Edit / Photo to set)';
-        continue;
-      }
-      var parsed = parseBatchString(raw);
-      box.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;line-height:1.45;';
-      var dayLines = DAYS.filter(function (d) { return parsed.days[d] !== undefined; }).map(function (d) {
-        return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px;"><b>' + d + ':</b> ' + esc(parsed.days[d] || 'Time TBD') + '</span>';
-      }).join('');
-      box.innerHTML = (parsed.name ? '<div>Batch: <b>' + esc(parsed.name) + '</b></div>' : '<div><b>Batch Schedule</b></div>') +
-        (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : '');
-    }
-  }
-
-  function schedulePaint() {
-    if (paintQueued) return;
-    paintQueued = true;
-    setTimeout(function () {
-      paintQueued = false;
-      paintTable();
-      paintFilterOptions();
-      paintBiodata();
-      injectEditScheduler();
-      injectNewAdmissionScheduler();
-    }, 60);
-  }
-
-  function saveBatchNow(adm, serialized, showFeedback) {
-    if (!adm || !hasGas()) return;
-    batchMap[adm] = serialized;
-    schedulePaint();
-    window.google.script.run
-      .withSuccessHandler(function () {
-        if (showFeedback) showToast('Batch saved for ' + adm + ' & synced to Student Portal!');
-        setTimeout(loadBatches, 400);
-      })
-      .withFailureHandler(function (err) {
-        var msg = (err && err.message) ? err.message : String(err || 'Batch save failed');
-        if (/column.*batch/i.test(msg)) {
-          alert("Supabase 'students' table is missing the 'batch' column!\n\nRun this SQL in Supabase SQL Editor:\nALTER TABLE students ADD COLUMN IF NOT EXISTS batch TEXT DEFAULT '';");
-        } else if (showFeedback) {
-          showToast('Batch save error: ' + msg, true);
-        }
-      })
-      .updateStudentRecord({ admissionNo: adm, batch: serialized, batchName: serialized });
-  }
-
-  document.addEventListener('click', function (ev) {
-    var btn = ev.target && ev.target.closest && ev.target.closest('button, a');
-    if (!btn) return;
-    var txt = (btn.textContent || '').trim();
-
-    if (/Edit\s*\/\s*Photo|Upload\s*\/\s*Edit\s*Photo/i.test(txt)) {
-      var tr = btn.closest('tr');
-      var modalBio = btn.closest('[class*="fixed"], [class*="modal"]');
-      activeEditAdm = tr ? extractAdm(tr.textContent || '') : (modalBio ? extractAdm(modalBio.textContent || '') : '');
-      setTimeout(injectEditScheduler, 60);
-      setTimeout(injectEditScheduler, 220);
-      return;
-    }
-
-    if (/^Biodata$/i.test(txt)) {
-      setTimeout(paintBiodata, 100);
-      setTimeout(paintBiodata, 300);
-      return;
-    }
-
-    if (/Save\s*Changes/i.test(txt) && document.getElementById('ejj-edit7d-box')) {
-      var found = findEditModal();
-      var adm = resolveEditAdm(found && found.modal, found && found.headingText);
-      var serialized = readEditStateFromDOM();
-      if (adm) {
-        activeEditAdm = adm;
-        saveBatchNow(adm, serialized, true);
-        setTimeout(function () { saveBatchNow(adm, serialized, false); }, 800);
-      } else {
-        showToast('Could not detect Student ID for batch save.', true);
-      }
-    }
-  }, true);
-
-  var obs = new MutationObserver(function () { schedulePaint(); });
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(loadBatches, 400);
-  setTimeout(injectNewAdmissionScheduler, 500);
-})();
-</script>
-<!-- EJJ_7DAY_BATCH_MASTER_END -->
-
 <!-- EJJ_ADMISSION_POLISH_START -->
 <script>
 (function () {
@@ -2927,6 +2404,92 @@
 })();
 </script>
 <!-- EJJ_STU_WA_SENDER_END -->
+<!-- EJJ_ALLCLASS_FILTER_START -->
+<script>
+(function () {
+  if (window.__EJJ_ALLCLASS_FILTER_STUDENTS__) return;
+  window.__EJJ_ALLCLASS_FILTER_STUDENTS__ = true;
+
+  function ensureAllClassFilter() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
+      if (!hasClassOpt) continue;
+      var hasAll = opts.some(function (o) { return /^all/i.test((o.text || '').trim()) || o.value === '' || o.value === 'All'; });
+      if (hasAll) continue;
+      var opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'All Classes';
+      sel.insertBefore(opt, sel.firstChild);
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(ensureAllClassFilter, 250); });
+  setTimeout(ensureAllClassFilter, 600);
+  setTimeout(ensureAllClassFilter, 1800);
+})();
+</script>
+<!-- EJJ_ALLCLASS_FILTER_END -->
+
+<!-- EJJ_UNIFIED_STU_COUNT_START -->
+<script>
+(function () {
+  if (window.__EJJ_UNIFIED_STU_COUNT__) return;
+  window.__EJJ_UNIFIED_STU_COUNT__ = true;
+
+  function updateAllVisibleTables() {
+    // Remove any legacy duplicate badges first
+    ['ejj-stu-count-badge', 'ejj-res-count-badge', 'ejj-ms-count-badge'].forEach(function (oldId) {
+      var el = document.getElementById(oldId);
+      if (el) el.remove();
+    });
+
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      if (!tbl.parentNode || tbl.offsetParent === null) continue;
+      // Skip Exam Tab 4/5 tables (they have their own filter+count bar) and Fees Tab 2 (has #ejj-fees-stu-count)
+      if (tbl.parentNode.querySelector('.ejj-oe-fbar') || tbl.parentNode.querySelector('#ejj-fees-stu-count')) continue;
+
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/(student|parents|admission|roll|marks)/.test(th)) continue;
+      if (/mode\s*&\s*answer|permission|answer\s*sheet/.test(th)) continue;
+
+      var trs = tbl.querySelectorAll('tbody tr');
+      var vis = 0;
+      for (var r = 0; r < trs.length; r++) {
+        var tr = trs[r];
+        if (tr.style.display === 'none' || tr.hidden) continue;
+        var txt = (tr.textContent || '').trim();
+        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
+        vis++;
+      }
+
+      var badge = tbl.previousElementSibling;
+      if (!badge || !badge.classList || !badge.classList.contains('ejj-one-count-pill')) {
+        badge = document.createElement('div');
+        badge.className = 'ejj-one-count-pill';
+        badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
+        tbl.parentNode.insertBefore(badge, tbl);
+      }
+      var nextTxt = 'Showing ' + vis + ' Student' + (vis === 1 ? '' : 's');
+      if (badge.textContent !== nextTxt) badge.textContent = nextTxt;
+    }
+  }
+
+  document.addEventListener('click', function () {
+    setTimeout(updateAllVisibleTables, 250);
+    setTimeout(updateAllVisibleTables, 1100);
+  });
+  document.addEventListener('change', function () { setTimeout(updateAllVisibleTables, 200); setTimeout(updateAllVisibleTables, 900); });
+  document.addEventListener('input', function () { setTimeout(updateAllVisibleTables, 180); });
+  setTimeout(updateAllVisibleTables, 600);
+  setTimeout(updateAllVisibleTables, 1800);
+})();
+</script>
+<!-- EJJ_UNIFIED_STU_COUNT_END -->
 
 <!-- EJJ_7DAY_BATCH_MASTER_START -->
 <script>
@@ -2939,6 +2502,7 @@
     '7:00 AM - 8:30 AM',
     '8:00 AM - 9:30 AM',
     '9:30 AM - 11:00 AM',
+    '10:30 AM - 12:00 PM',
     '11:00 AM - 12:30 PM',
     '2:30 PM - 4:00 PM',
     '4:00 PM - 5:30 PM',
@@ -2946,9 +2510,32 @@
     '7:00 PM - 8:30 PM'
   ];
 
+  // Full New Admission field list for Edit Student modal (auto-skips any field already present in modal)
+  var FULL_BIO_FIELDS = [
+    { key: 'dob', label: 'Date of Birth', type: 'date', match: /date\s*of\s*birth|\bdob\b/i },
+    { key: 'gender', label: 'Gender', type: 'select', options: ['', 'Male', 'Female', 'Other'], match: /^gender$/i },
+    { key: 'bloodGroup', label: 'Blood Group', type: 'select', options: ['N/A', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'], match: /blood\s*group/i },
+    { key: 'religion', label: 'Religion', type: 'select', options: ['', 'Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Other'], match: /^religion$/i },
+    { key: 'birthRegNo', label: 'Birth Reg / NID No', type: 'text', placeholder: 'Birth certificate or NID number', match: /birth\s*reg|\bnid\b/i },
+    { key: 'previousSchool', label: 'School / College Name', type: 'text', placeholder: 'Current or previous institution', match: /previous\s*school|school\s*\/?\s*college|institution/i },
+    { key: 'fatherName', label: "Father's Name", type: 'text', placeholder: "Father's full name", match: /father'?s?\s*name/i },
+    { key: 'fatherPhone', label: "Father's Phone", type: 'text', placeholder: '01XXXXXXXXX', match: /father'?s?\s*(phone|mobile|contact)/i },
+    { key: 'motherName', label: "Mother's Name", type: 'text', placeholder: "Mother's full name", match: /mother'?s?\s*name/i },
+    { key: 'motherPhone', label: "Mother's Phone", type: 'text', placeholder: '01XXXXXXXXX', match: /mother'?s?\s*(phone|mobile|contact)/i },
+    { key: 'guardianName', label: 'Guardian Name', type: 'text', placeholder: 'Guardian full name', match: /guardian\s*name/i },
+    { key: 'contact', label: 'Primary Contact Phone', type: 'text', placeholder: '01XXXXXXXXX', match: /primary\s*contact|guardian\s*phone|^phone$|^contact$/i },
+    { key: 'whatsapp', label: 'WhatsApp Number', type: 'text', placeholder: '01XXXXXXXXX', match: /whatsapp/i },
+    { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive', 'Passed Out', 'Left'], match: /^status$/i },
+    { key: 'address', label: 'Full Address', type: 'textarea', placeholder: 'Present / permanent address', match: /address/i }
+  ];
+
   var batchMap = {};
+  var studentMap = {};
   var nameToAdm = {};
+  var batchesLoaded = false;
+  var batchesLoading = false;
   var activeEditAdm = '';
+  var activeBiodataAdm = '';
   var editState = { name: '', days: {} };
   var admState = { name: '', days: {} };
   var selectedFilter = 'All';
@@ -2956,6 +2543,14 @@
 
   function hasGas() {
     return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function isVisible(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    var st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
 
   function esc(s) {
@@ -3043,6 +2638,19 @@
     return serializeBatch(editState);
   }
 
+  function readFullBiodataFromDOM() {
+    var out = {};
+    var box = document.getElementById('ejj-edit-full-biodata');
+    if (!box) return out;
+    box.querySelectorAll('[data-ejj-bio-key]').forEach(function (el) {
+      var k = el.getAttribute('data-ejj-bio-key');
+      if (!k) return;
+      var v = String(el.value || '').trim();
+      if (v !== '') out[k] = v;
+    });
+    return out;
+  }
+
   function formatShortSummary(raw) {
     var p = parseBatchString(raw);
     var dayKeys = DAYS.filter(function (d) { return p.days[d] !== undefined; });
@@ -3082,13 +2690,45 @@
     return '';
   }
 
-  function loadBatches() {
+  function getStudentFieldVal(stu, key) {
+    if (!stu) return key === 'bloodGroup' ? 'N/A' : '';
+    var aliases = {
+      dob: ['dob', 'dateOfBirth', 'date_of_birth'],
+      gender: ['gender'],
+      bloodGroup: ['bloodGroup', 'blood_group'],
+      religion: ['religion'],
+      birthRegNo: ['birthRegNo', 'birth_reg_no'],
+      previousSchool: ['previousSchool', 'previous_school', 'school'],
+      fatherName: ['fatherName', 'father_name'],
+      fatherPhone: ['fatherPhone', 'father_phone'],
+      motherName: ['motherName', 'mother_name'],
+      motherPhone: ['motherPhone', 'mother_phone'],
+      guardianName: ['guardianName', 'guardian_name'],
+      contact: ['contact', 'phone', 'guardianPhone'],
+      whatsapp: ['whatsapp', 'whatsappNo', 'whatsapp_no'],
+      status: ['status'],
+      address: ['address']
+    };
+    var keys = aliases[key] || [key];
+    for (var i = 0; i < keys.length; i++) {
+      var v = stu[keys[i]];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+    }
+    return key === 'bloodGroup' ? 'N/A' : '';
+  }
+
+  function loadBatches(force) {
     if (!hasGas()) return;
+    if (batchesLoading && !force) return;
+    batchesLoading = true;
     window.google.script.run
       .withSuccessHandler(function (res) {
+        batchesLoading = false;
+        batchesLoaded = true;
         var list = (res && (res.students || res.data)) || [];
         if (!Array.isArray(list)) return;
         var next = {};
+        var sMap = {};
         var nMap = {};
         list.forEach(function (s) {
           var adm = String(s.admissionNo || s.admission_no || '').trim();
@@ -3096,14 +2736,18 @@
           var nm = String(s.studentName || s.student_name || '').trim().toLowerCase();
           if (adm) {
             next[adm] = b;
+            sMap[adm] = s;
             if (nm) nMap[nm] = adm;
           }
         });
         batchMap = next;
+        studentMap = sMap;
         nameToAdm = nMap;
         schedulePaint();
       })
-      .withFailureHandler(function () {})
+      .withFailureHandler(function () {
+        batchesLoading = false;
+      })
       .getStudentsInitData();
   }
 
@@ -3200,10 +2844,71 @@
     return box;
   }
 
+  function buildFullBiodataSection(modal, adm) {
+    var existingLabels = [];
+    modal.querySelectorAll('label').forEach(function (lb) {
+      if (lb.closest('#ejj-edit7d-box') || lb.closest('#ejj-edit-full-biodata')) return;
+      if (lb.parentNode && lb.parentNode.style && lb.parentNode.style.display === 'none') return;
+      existingLabels.push((lb.textContent || '').replace(/[*:]/g, '').trim());
+    });
+
+    var missing = FULL_BIO_FIELDS.filter(function (f) {
+      return !existingLabels.some(function (t) { return f.match.test(t); });
+    });
+    if (!missing.length) return null;
+
+    var stu = studentMap[adm] || {};
+    var box = document.createElement('div');
+    box.id = 'ejj-edit-full-biodata';
+    box.style.cssText = 'margin-top:10px;grid-column:1 / -1;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;';
+
+    var headerHtml =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #e2e8f0;">' +
+        '<span style="font-size:12px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.03em;">Complete Biodata Details (All Admission Fields)</span>' +
+        '<span style="font-size:11px;color:#059669;font-weight:700;">ID: ' + esc(adm || 'N/A') + '</span>' +
+      '</div>';
+
+    var gridHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;">';
+    missing.forEach(function (f) {
+      var val = getStudentFieldVal(stu, f.key);
+      var spanStyle = f.type === 'textarea' ? 'grid-column:1 / -1;' : '';
+      gridHtml += '<div style="' + spanStyle + '">';
+      gridHtml += '<label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">' + esc(f.label) + '</label>';
+      if (f.type === 'select') {
+        gridHtml += '<select data-ejj-bio-key="' + f.key + '" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#fff;box-sizing:border-box;">';
+        var matched = false;
+        f.options.forEach(function (opt) {
+          var sel = (val.toLowerCase() === opt.toLowerCase());
+          if (sel) matched = true;
+          gridHtml += '<option value="' + esc(opt) + '"' + (sel ? ' selected' : '') + '>' + esc(opt || '-- Select --') + '</option>';
+        });
+        if (val && !matched) {
+          gridHtml += '<option value="' + esc(val) + '" selected>' + esc(val) + '</option>';
+        }
+        gridHtml += '</select>';
+      } else if (f.type === 'textarea') {
+        gridHtml += '<textarea data-ejj-bio-key="' + f.key + '" rows="2" placeholder="' + esc(f.placeholder || '') + '" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#fff;box-sizing:border-box;resize:vertical;">' + esc(val) + '</textarea>';
+      } else {
+        var inpVal = val;
+        if (f.type === 'date' && inpVal && !/^\d{4}-\d{2}-\d{2}$/.test(inpVal)) {
+          var dObj = new Date(inpVal);
+          if (!isNaN(dObj.getTime())) inpVal = dObj.toISOString().slice(0, 10);
+        }
+        gridHtml += '<input type="' + f.type + '" data-ejj-bio-key="' + f.key + '" value="' + esc(inpVal) + '" placeholder="' + esc(f.placeholder || '') + '" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#fff;box-sizing:border-box;" />';
+      }
+      gridHtml += '</div>';
+    });
+    gridHtml += '</div>';
+
+    box.innerHTML = headerHtml + gridHtml;
+    return box;
+  }
+
   function injectNewAdmissionScheduler() {
     if (document.getElementById('ejj-adm7d-box')) return;
     var labels = document.querySelectorAll('label');
     for (var i = 0; i < labels.length; i++) {
+      if (!isVisible(labels[i])) continue;
       var lt = (labels[i].textContent || '').trim();
       if (/^Batch\s*&\s*Time/i.test(lt)) {
         var wrap = labels[i].parentNode;
@@ -3227,10 +2932,10 @@
   }
 
   function findEditModal() {
-    var headings = document.querySelectorAll('h2, h3, h4, div');
+    var headings = document.querySelectorAll('h2, h3, h4');
     for (var i = 0; i < headings.length; i++) {
       var el = headings[i];
-      if (el.children.length > 1) continue;
+      if (!isVisible(el)) continue;
       var t = (el.textContent || '').trim();
       if (/^Edit Student\b/i.test(t)) {
         var modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (el.parentNode && el.parentNode.parentNode);
@@ -3242,10 +2947,18 @@
 
   function injectEditScheduler() {
     var found = findEditModal();
-    if (!found || !found.modal || document.getElementById('ejj-edit7d-box')) return;
+    if (!found || !found.modal) return;
     var modal = found.modal;
 
     activeEditAdm = resolveEditAdm(modal, found.headingText);
+
+    // Ensure modal card is cleanly scrollable with all biodata fields
+    var card = modal.querySelector('[class*="bg-white"], [class*="rounded-xl"], [class*="rounded-2xl"], .modal-content');
+    if (card && !card.dataset.ejjScrollReady) {
+      card.dataset.ejjScrollReady = '1';
+      card.style.maxHeight = '90vh';
+      card.style.overflowY = 'auto';
+    }
 
     var labels = modal.querySelectorAll('label');
     var clsWrap = null;
@@ -3254,11 +2967,24 @@
       if (/^Class\b/i.test(lt)) clsWrap = labels[j].parentNode;
       if (/^Batch\s*&\s*Time/i.test(lt) && labels[j].parentNode) labels[j].parentNode.style.display = 'none';
     }
-    if (!clsWrap || !clsWrap.parentNode) return;
 
-    editState = parseBatchString(batchMap[activeEditAdm] || '');
-    var widget = buildSchedulerWidget('ejj-edit7d', editState, null);
-    clsWrap.parentNode.insertBefore(widget, clsWrap.nextSibling);
+    if (!document.getElementById('ejj-edit7d-box') && clsWrap && clsWrap.parentNode) {
+      editState = parseBatchString(batchMap[activeEditAdm] || '');
+      var widget = buildSchedulerWidget('ejj-edit7d', editState, null);
+      clsWrap.parentNode.insertBefore(widget, clsWrap.nextSibling);
+    }
+
+    if (!document.getElementById('ejj-edit-full-biodata')) {
+      var fullBio = buildFullBiodataSection(modal, activeEditAdm);
+      if (fullBio) {
+        var batchEl = document.getElementById('ejj-edit7d-box');
+        if (batchEl && batchEl.parentNode) {
+          batchEl.parentNode.insertBefore(fullBio, batchEl.nextSibling);
+        } else if (clsWrap && clsWrap.parentNode) {
+          clsWrap.parentNode.appendChild(fullBio);
+        }
+      }
+    }
   }
 
   function paintFilterOptions() {
@@ -3266,11 +2992,12 @@
     if (!sel) {
       var allSels = document.querySelectorAll('select');
       for (var i = 0; i < allSels.length; i++) {
+        if (!isVisible(allSels[i])) continue;
         var txt = (allSels[i].textContent || '').toLowerCase();
         if (txt.indexOf('all batches') !== -1) { sel = allSels[i]; break; }
       }
     }
-    if (!sel) return;
+    if (!sel || !isVisible(sel)) return;
     var vals = {};
     Object.keys(batchMap).forEach(function (k) {
       var b = batchMap[k];
@@ -3287,7 +3014,8 @@
       if (k.indexOf('NAME:') === 0) html += '<option value="' + esc(k) + '">Batch: ' + esc(vals[k]) + '</option>';
     });
     html += '<option value="__NONE__">No Batch Assigned</option>';
-    if (sel.innerHTML !== html) {
+    if (sel.getAttribute('data-ejj-opt-sig') !== html) {
+      sel.setAttribute('data-ejj-opt-sig', html);
       sel.innerHTML = html;
       sel.value = selectedFilter;
     }
@@ -3301,9 +3029,12 @@
   }
 
   function paintTable() {
-    document.querySelectorAll('table').forEach(function (tbl) {
+    var tables = document.querySelectorAll('table');
+    for (var ti = 0; ti < tables.length; ti++) {
+      var tbl = tables[ti];
+      if (!isVisible(tbl)) continue;
       var head = (tbl.querySelector('thead') ? tbl.querySelector('thead').textContent : '').toLowerCase();
-      if (head.indexOf('student') === -1 || head.indexOf('class') === -1) return;
+      if (head.indexOf('student') === -1 || head.indexOf('class') === -1) continue;
       tbl.querySelectorAll('tbody tr').forEach(function (tr) {
         var tds = tr.querySelectorAll('td');
         if (tds.length < 3) return;
@@ -3320,14 +3051,14 @@
             pill.style.cssText = 'display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:10.5px;font-weight:800;max-width:210px;white-space:normal;line-height:1.25;';
             tds[1].appendChild(pill);
           }
-          pill.textContent = summary;
-          pill.title = raw;
+          if (pill.textContent !== summary) pill.textContent = summary;
+          if (pill.title !== raw) pill.title = raw;
         } else if (pill) {
           pill.remove();
         }
 
         if (selectedFilter === 'All') {
-          tr.style.removeProperty('display');
+          if (tr.style.display === 'none') tr.style.removeProperty('display');
         } else if (selectedFilter === '__NONE__') {
           tr.style.display = raw ? 'none' : '';
         } else if (selectedFilter.indexOf('DAY:') === 0) {
@@ -3340,39 +3071,103 @@
           tr.style.display = (p2.name === nm) ? '' : 'none';
         }
       });
-    });
+    }
+  }
+
+  function findVisibleBiodataModal() {
+    var headings = document.querySelectorAll('h1, h2, h3, h4, div');
+    for (var i = 0; i < headings.length; i++) {
+      var el = headings[i];
+      if (el.children.length > 2 || !isVisible(el)) continue;
+      var t = (el.textContent || '').trim();
+      if (/^Student\s+Biodata$/i.test(t)) {
+        var modal = el.closest('[class*="fixed"], [class*="modal"], div[style*="fixed"], .modal-content, .modal-dialog');
+        if (!modal) {
+          var p = el.parentElement;
+          while (p && p !== document.body && (p.textContent || '').length < 180) p = p.parentElement;
+          modal = p;
+        }
+        if (modal && isVisible(modal)) return modal;
+      }
+    }
+    var btns = document.querySelectorAll('button');
+    for (var j = 0; j < btns.length; j++) {
+      if (!isVisible(btns[j])) continue;
+      if (/Print\s+Biodata/i.test((btns[j].textContent || '').trim())) {
+        var m2 = btns[j].closest('[class*="fixed"], [class*="modal"], div[style*="fixed"]') || (btns[j].parentElement && btns[j].parentElement.parentElement);
+        if (m2 && isVisible(m2)) return m2;
+      }
+    }
+    return null;
   }
 
   function paintBiodata() {
-    var nodes = document.querySelectorAll('div, p, span');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.children.length > 2) continue;
-      var txt = (el.textContent || '').trim();
-      var m = txt.match(/^Student\s*ID:\s*(20\d{4,}|[A-Z]{2,}\d{3,})/i);
-      if (!m) continue;
-      var adm = m[1];
-      var raw = batchMap[adm] || '';
-      var box = el.parentNode && el.parentNode.querySelector('.ejj-7d-bio');
-      if (!box && el.parentNode) {
-        box = document.createElement('div');
-        box.className = 'ejj-7d-bio';
-        el.parentNode.appendChild(box);
+    var modal = findVisibleBiodataModal();
+    if (!modal) return;
+
+    var adm = extractAdm(modal.textContent || '') || activeBiodataAdm;
+    if (!adm) {
+      var modalTxt = (modal.textContent || '').toLowerCase();
+      var keys = Object.keys(nameToAdm);
+      for (var k = 0; k < keys.length; k++) {
+        if (keys[k].length >= 4 && modalTxt.indexOf(keys[k]) !== -1) {
+          adm = nameToAdm[keys[k]];
+          break;
+        }
       }
-      if (!box) continue;
-      if (!raw) {
-        box.style.cssText = 'margin-top:8px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:11.5px;font-weight:600;';
-        box.innerHTML = '<b>Batch &amp; Schedule:</b> Not Assigned Yet (click Edit / Photo to set)';
-        continue;
-      }
-      var parsed = parseBatchString(raw);
-      box.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;line-height:1.45;';
-      var dayLines = DAYS.filter(function (d) { return parsed.days[d] !== undefined; }).map(function (d) {
-        return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px;"><b>' + d + ':</b> ' + esc(parsed.days[d] || 'Time TBD') + '</span>';
-      }).join('');
-      box.innerHTML = (parsed.name ? '<div>Batch: <b>' + esc(parsed.name) + '</b></div>' : '<div><b>Batch Schedule</b></div>') +
-        (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : '');
     }
+    if (!adm) return;
+
+    if (!batchesLoaded && !batchesLoading) {
+      loadBatches(false);
+    }
+
+    var raw = batchMap[adm] || '';
+    var sig = adm + '|' + raw;
+    var box = modal.querySelector('.ejj-7d-bio');
+    if (box && box.getAttribute('data-ejj-sig') === sig) return;
+
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'ejj-7d-bio';
+
+      var inserted = false;
+      var allBtns = modal.querySelectorAll('button');
+      for (var b = 0; b < allBtns.length; b++) {
+        if (/Print\s+Biodata|Upload\s*\/\s*Edit\s*Photo/i.test((allBtns[b].textContent || '').trim())) {
+          var foot = allBtns[b].parentElement;
+          if (foot && foot.parentElement && modal.contains(foot.parentElement)) {
+            foot.parentElement.insertBefore(box, foot);
+            inserted = true;
+            break;
+          }
+        }
+      }
+      if (!inserted) {
+        var card = modal.querySelector('[class*="rounded"], [class*="bg-white"], .modal-body') || modal;
+        card.appendChild(box);
+      }
+    }
+
+    box.setAttribute('data-ejj-sig', sig);
+    if (!raw) {
+      box.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:12px;font-weight:600;text-align:left;';
+      box.innerHTML =
+        '<div style="font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;">Batch &amp; Class Schedule</div>' +
+        '<div>Not Assigned Yet <span style="font-weight:500;">(click Edit / Photo to assign)</span></div>';
+      return;
+    }
+
+    var parsed = parseBatchString(raw);
+    var dayLines = DAYS.filter(function (d) { return parsed.days[d] !== undefined; }).map(function (d) {
+      return '<span style="display:inline-block;background:#ffffff;border:1px solid #6ee7b7;border-radius:7px;padding:3px 8px;margin:4px 6px 0 0;font-size:11.5px;color:#065f46;"><b>' + d + ':</b> ' + esc(parsed.days[d] || 'Time TBD') + '</span>';
+    }).join('');
+
+    box.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12px;font-weight:700;line-height:1.45;text-align:left;';
+    box.innerHTML =
+      '<div style="font-size:10.5px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.04em;">Batch &amp; Class Schedule</div>' +
+      (parsed.name ? '<div style="font-size:13px;font-weight:800;color:#064e3b;margin-top:2px;">' + esc(parsed.name) + '</div>' : '') +
+      (dayLines ? '<div style="margin-top:2px;">' + dayLines + '</div>' : (!parsed.name ? '<div style="margin-top:2px;">' + esc(raw) + '</div>' : ''));
   }
 
   function schedulePaint() {
@@ -3385,156 +3180,95 @@
       paintBiodata();
       injectEditScheduler();
       injectNewAdmissionScheduler();
-    }, 60);
+    }, 80);
   }
 
-  function saveBatchNow(adm, serialized, showFeedback) {
+  function saveEditExtensionsNow(adm, serializedBatch, extraBio, showFeedback) {
     if (!adm || !hasGas()) return;
-    batchMap[adm] = serialized;
+    batchMap[adm] = serializedBatch;
+    if (!studentMap[adm]) studentMap[adm] = { admissionNo: adm };
+    studentMap[adm].batch = serializedBatch;
+    var payload = { admissionNo: adm, batch: serializedBatch, batchName: serializedBatch };
+    Object.keys(extraBio || {}).forEach(function (k) {
+      payload[k] = extraBio[k];
+      studentMap[adm][k] = extraBio[k];
+    });
     schedulePaint();
     window.google.script.run
       .withSuccessHandler(function () {
-        if (showFeedback) showToast('Batch saved for ' + adm + ' & synced to Student Portal!');
-        setTimeout(loadBatches, 400);
+        if (showFeedback) showToast('Full Biodata & Batch saved for ' + adm + '!');
+        setTimeout(function () { loadBatches(true); }, 400);
       })
       .withFailureHandler(function (err) {
-        var msg = (err && err.message) ? err.message : String(err || 'Batch save failed');
+        var msg = (err && err.message) ? err.message : String(err || 'Save failed');
         if (/column.*batch/i.test(msg)) {
           alert("Supabase 'students' table is missing the 'batch' column!\n\nRun this SQL in Supabase SQL Editor:\nALTER TABLE students ADD COLUMN IF NOT EXISTS batch TEXT DEFAULT '';");
         } else if (showFeedback) {
-          showToast('Batch save error: ' + msg, true);
+          showToast('Biodata save error: ' + msg, true);
         }
       })
-      .updateStudentRecord({ admissionNo: adm, batch: serialized, batchName: serialized });
+      .updateStudentRecord(payload);
   }
 
   document.addEventListener('click', function (ev) {
-    var btn = ev.target && ev.target.closest && ev.target.closest('button, a');
+    var btn = ev.target && ev.target.closest && ev.target.closest('button, a, [data-tab]');
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
 
     if (/Edit\s*\/\s*Photo|Upload\s*\/\s*Edit\s*Photo/i.test(txt)) {
       var tr = btn.closest('tr');
       var modalBio = btn.closest('[class*="fixed"], [class*="modal"]');
-      activeEditAdm = tr ? extractAdm(tr.textContent || '') : (modalBio ? extractAdm(modalBio.textContent || '') : '');
-      setTimeout(injectEditScheduler, 60);
-      setTimeout(injectEditScheduler, 220);
+      activeEditAdm = tr ? extractAdm(tr.textContent || '') : (modalBio ? extractAdm(modalBio.textContent || '') : activeBiodataAdm);
+      if (!batchesLoaded) loadBatches(false);
+      setTimeout(injectEditScheduler, 80);
+      setTimeout(injectEditScheduler, 260);
       return;
     }
 
     if (/^Biodata$/i.test(txt)) {
-      setTimeout(paintBiodata, 100);
-      setTimeout(paintBiodata, 300);
+      var row = btn.closest('tr');
+      if (row) activeBiodataAdm = extractAdm(row.textContent || '');
+      if (!batchesLoaded) loadBatches(false);
+      setTimeout(paintBiodata, 80);
+      setTimeout(paintBiodata, 260);
+      setTimeout(paintBiodata, 600);
       return;
     }
 
-    if (/Save\s*Changes/i.test(txt) && document.getElementById('ejj-edit7d-box')) {
+    if (/Save\s*Changes/i.test(txt) && (document.getElementById('ejj-edit7d-box') || document.getElementById('ejj-edit-full-biodata'))) {
       var found = findEditModal();
       var adm = resolveEditAdm(found && found.modal, found && found.headingText);
       var serialized = readEditStateFromDOM();
+      var extraBio = readFullBiodataFromDOM();
       if (adm) {
         activeEditAdm = adm;
-        saveBatchNow(adm, serialized, true);
-        setTimeout(function () { saveBatchNow(adm, serialized, false); }, 800);
+        activeBiodataAdm = adm;
+        saveEditExtensionsNow(adm, serialized, extraBio, true);
       } else {
-        showToast('Could not detect Student ID for batch save.', true);
+        showToast('Could not detect Student ID for biodata save.', true);
       }
+      return;
+    }
+
+    if (/Students|Biodata|Admission|Refresh/i.test(txt)) {
+      if (!batchesLoaded || /Refresh/i.test(txt)) loadBatches(true);
+      setTimeout(schedulePaint, 180);
+      setTimeout(schedulePaint, 550);
     }
   }, true);
 
-  var obs = new MutationObserver(function () { schedulePaint(); });
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(loadBatches, 400);
-  setTimeout(injectNewAdmissionScheduler, 500);
+  // Zero MutationObserver! Lightweight guarded sync only when relevant view/modal is open
+  setTimeout(function () { loadBatches(false); schedulePaint(); }, 350);
+  setInterval(function () {
+    if (document.hidden) return;
+    if (findVisibleBiodataModal()) paintBiodata();
+    if (findEditModal() && (!document.getElementById('ejj-edit7d-box') || !document.getElementById('ejj-edit-full-biodata'))) {
+      injectEditScheduler();
+    }
+  }, 900);
 })();
 </script>
 <!-- EJJ_7DAY_BATCH_MASTER_END -->
-<!-- EJJ_ALLCLASS_FILTER_START -->
-<script>
-(function () {
-  if (window.__EJJ_ALLCLASS_FILTER_STUDENTS__) return;
-  window.__EJJ_ALLCLASS_FILTER_STUDENTS__ = true;
-
-  function ensureAllClassFilter() {
-    var sels = document.querySelectorAll('select');
-    for (var i = 0; i < sels.length; i++) {
-      var sel = sels[i];
-      var opts = Array.prototype.slice.call(sel.options || []);
-      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
-      if (!hasClassOpt) continue;
-      var hasAll = opts.some(function (o) { return /^all/i.test((o.text || '').trim()) || o.value === '' || o.value === 'All'; });
-      if (hasAll) continue;
-      var opt = document.createElement('option');
-      opt.value = '';
-      opt.textContent = 'All Classes';
-      sel.insertBefore(opt, sel.firstChild);
-    }
-  }
-
-  document.addEventListener('click', function () { setTimeout(ensureAllClassFilter, 250); });
-  setTimeout(ensureAllClassFilter, 600);
-  setTimeout(ensureAllClassFilter, 1800);
-})();
-</script>
-<!-- EJJ_ALLCLASS_FILTER_END -->
-
-<!-- EJJ_UNIFIED_STU_COUNT_START -->
-<script>
-(function () {
-  if (window.__EJJ_UNIFIED_STU_COUNT__) return;
-  window.__EJJ_UNIFIED_STU_COUNT__ = true;
-
-  function updateAllVisibleTables() {
-    // Remove any legacy duplicate badges first
-    ['ejj-stu-count-badge', 'ejj-res-count-badge', 'ejj-ms-count-badge'].forEach(function (oldId) {
-      var el = document.getElementById(oldId);
-      if (el) el.remove();
-    });
-
-    var tables = document.querySelectorAll('table');
-    for (var i = 0; i < tables.length; i++) {
-      var tbl = tables[i];
-      if (!tbl.parentNode || tbl.offsetParent === null) continue;
-      // Skip Exam Tab 4/5 tables (they have their own filter+count bar) and Fees Tab 2 (has #ejj-fees-stu-count)
-      if (tbl.parentNode.querySelector('.ejj-oe-fbar') || tbl.parentNode.querySelector('#ejj-fees-stu-count')) continue;
-
-      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
-      if (!/(student|parents|admission|roll|marks)/.test(th)) continue;
-      if (/mode\s*&\s*answer|permission|answer\s*sheet/.test(th)) continue;
-
-      var trs = tbl.querySelectorAll('tbody tr');
-      var vis = 0;
-      for (var r = 0; r < trs.length; r++) {
-        var tr = trs[r];
-        if (tr.style.display === 'none' || tr.hidden) continue;
-        var txt = (tr.textContent || '').trim();
-        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
-        vis++;
-      }
-
-      var badge = tbl.previousElementSibling;
-      if (!badge || !badge.classList || !badge.classList.contains('ejj-one-count-pill')) {
-        badge = document.createElement('div');
-        badge.className = 'ejj-one-count-pill';
-        badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
-        tbl.parentNode.insertBefore(badge, tbl);
-      }
-      var nextTxt = 'Showing ' + vis + ' Student' + (vis === 1 ? '' : 's');
-      if (badge.textContent !== nextTxt) badge.textContent = nextTxt;
-    }
-  }
-
-  document.addEventListener('click', function () {
-    setTimeout(updateAllVisibleTables, 250);
-    setTimeout(updateAllVisibleTables, 1100);
-  });
-  document.addEventListener('change', function () { setTimeout(updateAllVisibleTables, 200); setTimeout(updateAllVisibleTables, 900); });
-  document.addEventListener('input', function () { setTimeout(updateAllVisibleTables, 180); });
-  setTimeout(updateAllVisibleTables, 600);
-  setTimeout(updateAllVisibleTables, 1800);
-})();
-</script>
-<!-- EJJ_UNIFIED_STU_COUNT_END -->
 </div>
         <div data-tab="fees" class="admin-tab-panel hidden"><div id="tab-fees" class="admin-tab-panel hidden space-y-6">
   <!-- Official Payment Numbers -->
@@ -12394,238 +12128,6 @@ var settingsClassesCache = [];
     });
   })();
 </script>
-
-<!-- EJJ_SP_MASTER_SYNC_START -->
-<script>
-(function () {
-  if (window.__EJJ_SP_MASTER_SYNC__) return;
-  window.__EJJ_SP_MASTER_SYNC__ = true;
-
-  var DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  var st = { regular: 0, model: 0, admission: 0, bkash: '', nagad: '', rocket: '', batch: '', ready: false };
-  var queued = false;
-
-  function hasGas() {
-    return Boolean(window.google && window.google.script && window.google.script.run);
-  }
-
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function parseBatch(raw) {
-    var s = String(raw || '').trim();
-    var res = { name: '', days: {} };
-    if (!s) return res;
-    if (s.indexOf('|') !== -1) {
-      var parts = s.split('|');
-      res.name = parts[0].trim();
-      parts.slice(1).join('|').split(/[,;]+/).forEach(function (chunk) {
-        var m = chunk.trim().match(/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)\s*:\s*(.*)$/i);
-        if (m) {
-          var dk = DAYS.find(function (d) { return d.toLowerCase() === m[1].toLowerCase(); });
-          if (dk) res.days[dk] = m[2].trim();
-        }
-      });
-      return res;
-    }
-    var matchedDay = false;
-    s.split(/[,;]+/).forEach(function (chunk) {
-      var m = chunk.trim().match(/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)\s*:\s*(.*)$/i);
-      if (m) {
-        var dk = DAYS.find(function (d) { return d.toLowerCase() === m[1].toLowerCase(); });
-        if (dk) { res.days[dk] = m[2].trim(); matchedDay = true; }
-      }
-    });
-    if (matchedDay) return res;
-    res.name = s;
-    return res;
-  }
-
-  function shortBatch(raw) {
-    var p = parseBatch(raw);
-    var dk = DAYS.filter(function (d) { return p.days[d] !== undefined; });
-    if (!p.name && !dk.length) return '';
-    if (!dk.length) return p.name;
-    return (p.name ? p.name + ' (' : '') + dk.join(', ') + (p.name ? ')' : '');
-  }
-
-  function getSelectedFeeAmount() {
-    var sels = document.querySelectorAll('select');
-    for (var i = 0; i < sels.length; i++) {
-      var v = String(sels[i].value || '').toLowerCase();
-      var txt = (sels[i].options && sels[i].selectedIndex >= 0 ? sels[i].options[sels[i].selectedIndex].text : '').toLowerCase();
-      if (v.indexOf('model') !== -1 || txt.indexOf('model') !== -1) return st.model || st.regular;
-      if (v.indexOf('admis') !== -1 || txt.indexOf('admis') !== -1) return st.admission || st.regular;
-      if (v.indexOf('regular') !== -1 || txt.indexOf('regular') !== -1) return st.regular;
-    }
-    return st.regular;
-  }
-
-  function setPhone(labelEl, num) {
-    var box = labelEl.parentElement;
-    if (!box) return;
-    var kids = box.querySelectorAll('div, p, span, strong');
-    for (var k = 0; k < kids.length; k++) {
-      if (kids[k] !== labelEl && kids[k].children.length === 0) {
-        var v = (kids[k].textContent || '').trim();
-        if (/^[\d\s\-+]{6,}$/.test(v) && v !== num) kids[k].textContent = num;
-      }
-    }
-  }
-
-  function injectOverviewBatchCard() {
-    // Always show a dedicated Batch & Class Schedule card inside Overview profile grid
-    var els = document.querySelectorAll('div, span, p');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.children.length > 0) continue;
-      if (/^Status$/i.test((el.textContent || '').trim())) {
-        var card = el.parentElement;
-        var grid = card && card.parentElement;
-        if (!grid || !/Admission No/i.test(grid.textContent || '')) continue;
-        var existing = grid.querySelector('#ejj-sp-batch-card');
-        if (!existing) {
-          existing = document.createElement('div');
-          existing.id = 'ejj-sp-batch-card';
-          grid.appendChild(existing);
-        }
-        if (!st.batch) {
-          existing.style.cssText = 'grid-column:1 / -1;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;margin-top:2px;';
-          existing.innerHTML =
-            '<div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
-            '<div style="font-size:13px;font-weight:600;color:#475569;margin-top:2px;">Not Assigned Yet</div>';
-        } else {
-          var p = parseBatch(st.batch);
-          var chips = DAYS.filter(function (d) { return p.days[d] !== undefined; }).map(function (d) {
-            return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:2px 8px;margin:3px 6px 0 0;font-size:12px;color:#065f46;"><b>' + d + ':</b> ' + esc(p.days[d] || 'Time TBD') + '</span>';
-          }).join('');
-          existing.style.cssText = 'grid-column:1 / -1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:2px;';
-          existing.innerHTML =
-            '<div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
-            (p.name ? '<div style="font-size:13.5px;font-weight:800;color:#064e3b;margin-top:2px;">' + esc(p.name) + '</div>' : '') +
-            (chips ? '<div style="margin-top:2px;">' + chips + '</div>' : (!p.name ? '<div style="font-size:13px;font-weight:700;color:#064e3b;">' + esc(st.batch) + '</div>' : ''));
-        }
-        break;
-      }
-    }
-  }
-
-  function applyAll() {
-    injectOverviewBatchCard();
-    if (!st.ready) return;
-    var activeAmt = getSelectedFeeAmount();
-    var batchTag = shortBatch(st.batch);
-
-    var els = document.querySelectorAll('span, div, p, strong, b, button');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.children.length > 2) continue;
-      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-
-      if (/^Regular:\s*৳?\s*\d[\d,]*$/i.test(t) && st.regular > 0) {
-        var nr = 'Regular: \u09F3' + st.regular;
-        if (t !== nr) el.textContent = nr;
-      } else if (/^Model Test:\s*৳?\s*\d[\d,]*$/i.test(t) && st.model > 0) {
-        var nm = 'Model Test: \u09F3' + st.model;
-        if (t !== nm) el.textContent = nm;
-      } else if (/^Admission:\s*৳?\s*\d[\d,]*$/i.test(t) && st.admission > 0) {
-        var na = 'Admission: \u09F3' + st.admission;
-        if (t !== na) el.textContent = na;
-      } else if (/^Submit Payment\s*\(৳?\s*\d[\d,]*\)$/i.test(t) && activeAmt > 0) {
-        var nb = 'Submit Payment (\u09F3' + activeAmt + ')';
-        if (t !== nb) el.textContent = nb;
-      } else if (/^Regular Monthly Fee$/i.test(t) && st.regular > 0 && el.parentElement) {
-        var c = el.parentElement.querySelectorAll('div, p, span, h2, h3, strong');
-        for (var j = 0; j < c.length; j++) {
-          var nt = (c[j].textContent || '').trim();
-          if (c[j] !== el && c[j].children.length === 0 && /^৳?\s*0$/.test(nt)) {
-            c[j].textContent = '\u09F3' + st.regular;
-          }
-        }
-      } else if (/^BKASH\s*\(OFFICIAL\)$/i.test(t) && st.bkash) {
-        setPhone(el, st.bkash);
-      } else if (/^NAGAD\s*\(OFFICIAL\)$/i.test(t) && st.nagad) {
-        setPhone(el, st.nagad);
-      } else if (/^ROCKET\s*\(OFFICIAL\)$/i.test(t) && st.rocket) {
-        setPhone(el, st.rocket);
-      } else if (batchTag && /^ID:\s*\d+\s*[\u2022·\-]\s*Class:?\s+/i.test(t) && t.indexOf(batchTag) === -1) {
-        el.textContent = t + ' \u2022 ' + batchTag;
-      }
-    }
-  }
-
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    setTimeout(function () { queued = false; applyAll(); }, 80);
-  }
-
-  function detectAdmNo() {
-    try {
-      var m = (document.body ? document.body.innerText : '').match(/\b(20\d{4,})\b/);
-      if (m) return m[1];
-    } catch (e) {}
-    return '';
-  }
-
-  function fetchData() {
-    if (!hasGas()) return;
-    var adm = detectAdmNo();
-    var runner = window.google.script.run
-      .withSuccessHandler(function (res) {
-        if (!res) return;
-        var fs = res.feeStructure || {};
-        var stu = res.student || res.profile || {};
-        st.regular = Number(res.monthlyFee ?? res.regularFee ?? fs.regular ?? stu.monthlyFee ?? 0) || 0;
-        st.model = Number(res.modelFee ?? res.modelTestFee ?? fs.model ?? stu.modelFee ?? 0) || 0;
-        st.admission = Number(res.admissionFee ?? fs.admission ?? stu.admissionFee ?? 0) || 0;
-        st.batch = String(stu.batch || stu.batchName || '').trim();
-
-        var pn = res.paymentNumbers || {};
-        var cfg = res.config || {};
-        var pick = function (a, b, c) {
-          var arr = [a, b, c];
-          for (var i = 0; i < arr.length; i++) {
-            var v = String(arr[i] || '').trim();
-            if (v && v !== '01700-000000' && v !== '00000-000000') return v;
-          }
-          return '';
-        };
-        st.bkash = pick(pn.bkash, cfg.bkash, cfg.bkashNumber);
-        st.nagad = pick(pn.nagad, cfg.nagad, cfg.nagadNumber);
-        st.rocket = pick(pn.rocket, cfg.rocket, cfg.rocketNumber);
-        st.ready = true;
-        applyAll();
-      })
-      .withFailureHandler(function () {});
-
-    if (adm) runner.getStudentPortalData(adm);
-    else runner.getStudentPortalData();
-  }
-
-  document.addEventListener('change', function (ev) {
-    if (ev.target && ev.target.tagName === 'SELECT') schedule();
-  });
-  document.addEventListener('click', function (ev) {
-    var btn = ev.target && ev.target.closest && ev.target.closest('button');
-    if (btn && /^Refresh$/i.test((btn.textContent || '').trim())) {
-      setTimeout(fetchData, 300);
-    }
-  });
-
-  var mo = new MutationObserver(schedule);
-  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-  setTimeout(fetchData, 500);
-  setTimeout(fetchData, 1800);
-})();
-</script>
-<!-- EJJ_SP_MASTER_SYNC_END -->
-
 <!-- EJJ_SP_BOARD_EXAM_START -->
 <style id="ejj-sp-board-exam-style">
   .ejj-board-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;background:#fff;border-radius:6px;overflow:hidden;}
@@ -12881,6 +12383,277 @@ var settingsClassesCache = [];
 })();
 </script>
 <!-- EJJ_SP_EXAM_LOCK_ONLY_END -->
+
+<!-- EJJ_SP_MASTER_SYNC_START -->
+<script>
+(function () {
+  if (window.__EJJ_SP_MASTER_SYNC__) return;
+  window.__EJJ_SP_MASTER_SYNC__ = true;
+
+  var DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  var st = { regular: 0, model: 0, admission: 0, bkash: '', nagad: '', rocket: '', batch: '', ready: false };
+  var queued = false;
+  var fetching = false;
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function isVisible(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function getStudentPortalRoot() {
+    var candidates = document.querySelectorAll('#studentPortalView, #student-portal-view, [data-view="student-portal"], #sp-root');
+    for (var i = 0; i < candidates.length; i++) {
+      if (isVisible(candidates[i])) return candidates[i];
+    }
+    var btns = document.querySelectorAll('button');
+    for (var j = 0; j < btns.length; j++) {
+      if (!isVisible(btns[j])) continue;
+      var t = (btns[j].textContent || '').trim();
+      if (/^Submit Payment\s*\(/i.test(t) || /^Pay Fees$/i.test(t) || /^Overview$/i.test(t)) {
+        return document.body;
+      }
+    }
+    return null;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function parseBatch(raw) {
+    var s = String(raw || '').trim();
+    var res = { name: '', days: {} };
+    if (!s) return res;
+    if (s.indexOf('|') !== -1) {
+      var parts = s.split('|');
+      res.name = parts[0].trim();
+      parts.slice(1).join('|').split(/[,;]+/).forEach(function (chunk) {
+        var m = chunk.trim().match(/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)\s*:\s*(.*)$/i);
+        if (m) {
+          var dk = DAYS.find(function (d) { return d.toLowerCase() === m[1].toLowerCase(); });
+          if (dk) res.days[dk] = m[2].trim();
+        }
+      });
+      return res;
+    }
+    var matchedDay = false;
+    s.split(/[,;]+/).forEach(function (chunk) {
+      var m = chunk.trim().match(/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)\s*:\s*(.*)$/i);
+      if (m) {
+        var dk = DAYS.find(function (d) { return d.toLowerCase() === m[1].toLowerCase(); });
+        if (dk) { res.days[dk] = m[2].trim(); matchedDay = true; }
+      }
+    });
+    if (matchedDay) return res;
+    res.name = s;
+    return res;
+  }
+
+  function shortBatch(raw) {
+    var p = parseBatch(raw);
+    var dk = DAYS.filter(function (d) { return p.days[d] !== undefined; });
+    if (!p.name && !dk.length) return '';
+    if (!dk.length) return p.name;
+    return (p.name ? p.name + ' (' : '') + dk.join(', ') + (p.name ? ')' : '');
+  }
+
+  function getSelectedFeeAmount(root) {
+    var sels = root.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      if (!isVisible(sels[i])) continue;
+      var v = String(sels[i].value || '').toLowerCase();
+      var txt = (sels[i].options && sels[i].selectedIndex >= 0 ? sels[i].options[sels[i].selectedIndex].text : '').toLowerCase();
+      if (v.indexOf('model') !== -1 || txt.indexOf('model') !== -1) return st.model || st.regular;
+      if (v.indexOf('admis') !== -1 || txt.indexOf('admis') !== -1) return st.admission || st.regular;
+      if (v.indexOf('regular') !== -1 || txt.indexOf('regular') !== -1) return st.regular;
+    }
+    return st.regular;
+  }
+
+  function setPhone(labelEl, num) {
+    var box = labelEl.parentElement;
+    if (!box) return;
+    var kids = box.querySelectorAll('div, p, span, strong');
+    for (var k = 0; k < kids.length; k++) {
+      if (kids[k] !== labelEl && kids[k].children.length === 0) {
+        var v = (kids[k].textContent || '').trim();
+        if (/^[\d\s\-+]{6,}$/.test(v) && v !== num) kids[k].textContent = num;
+      }
+    }
+  }
+
+  function injectOverviewBatchCard(root) {
+    var els = root.querySelectorAll('div, span, p');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length > 0 || !isVisible(el)) continue;
+      if (/^Status$/i.test((el.textContent || '').trim())) {
+        var card = el.parentElement;
+        var grid = card && card.parentElement;
+        if (!grid || !/Admission No/i.test(grid.textContent || '')) continue;
+        var existing = grid.querySelector('#ejj-sp-batch-card');
+        var sig = String(st.batch || '__EMPTY__');
+        if (existing && existing.getAttribute('data-ejj-batch-sig') === sig) return;
+        if (!existing) {
+          existing = document.createElement('div');
+          existing.id = 'ejj-sp-batch-card';
+          grid.appendChild(existing);
+        }
+        existing.setAttribute('data-ejj-batch-sig', sig);
+        if (!st.batch) {
+          existing.style.cssText = 'grid-column:1 / -1;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;margin-top:2px;';
+          existing.innerHTML =
+            '<div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
+            '<div style="font-size:13px;font-weight:600;color:#475569;margin-top:2px;">Not Assigned Yet</div>';
+        } else {
+          var p = parseBatch(st.batch);
+          var chips = DAYS.filter(function (d) { return p.days[d] !== undefined; }).map(function (d) {
+            return '<span style="display:inline-block;background:#fff;border:1px solid #6ee7b7;border-radius:6px;padding:2px 8px;margin:3px 6px 0 0;font-size:12px;color:#065f46;"><b>' + d + ':</b> ' + esc(p.days[d] || 'Time TBD') + '</span>';
+          }).join('');
+          existing.style.cssText = 'grid-column:1 / -1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:2px;';
+          existing.innerHTML =
+            '<div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;letter-spacing:.03em;">Batch &amp; Class Schedule</div>' +
+            (p.name ? '<div style="font-size:13.5px;font-weight:800;color:#064e3b;margin-top:2px;">' + esc(p.name) + '</div>' : '') +
+            (chips ? '<div style="margin-top:2px;">' + chips + '</div>' : (!p.name ? '<div style="font-size:13px;font-weight:700;color:#064e3b;">' + esc(st.batch) + '</div>' : ''));
+        }
+        break;
+      }
+    }
+  }
+
+  function applyAll() {
+    var root = getStudentPortalRoot();
+    if (!root) return;
+    injectOverviewBatchCard(root);
+    if (!st.ready) return;
+    var activeAmt = getSelectedFeeAmount(root);
+    var batchTag = shortBatch(st.batch);
+
+    var els = root.querySelectorAll('span, div, p, strong, b, button');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length > 2 || !isVisible(el)) continue;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+      if (/^Regular:\s*৳?\s*\d[\d,]*$/i.test(t) && st.regular > 0) {
+        var nr = 'Regular: \u09F3' + st.regular;
+        if (t !== nr) el.textContent = nr;
+      } else if (/^Model Test:\s*৳?\s*\d[\d,]*$/i.test(t) && st.model > 0) {
+        var nm = 'Model Test: \u09F3' + st.model;
+        if (t !== nm) el.textContent = nm;
+      } else if (/^Admission:\s*৳?\s*\d[\d,]*$/i.test(t) && st.admission > 0) {
+        var na = 'Admission: \u09F3' + st.admission;
+        if (t !== na) el.textContent = na;
+      } else if (/^Submit Payment\s*\(৳?\s*\d[\d,]*\)$/i.test(t) && activeAmt > 0) {
+        var nb = 'Submit Payment (\u09F3' + activeAmt + ')';
+        if (t !== nb) el.textContent = nb;
+      } else if (/^Regular Monthly Fee$/i.test(t) && st.regular > 0 && el.parentElement) {
+        var c = el.parentElement.querySelectorAll('div, p, span, h2, h3, strong');
+        for (var j = 0; j < c.length; j++) {
+          var nt = (c[j].textContent || '').trim();
+          if (c[j] !== el && c[j].children.length === 0 && /^৳?\s*0$/.test(nt)) {
+            c[j].textContent = '\u09F3' + st.regular;
+          }
+        }
+      } else if (/^BKASH\s*\(OFFICIAL\)$/i.test(t) && st.bkash) {
+        setPhone(el, st.bkash);
+      } else if (/^NAGAD\s*\(OFFICIAL\)$/i.test(t) && st.nagad) {
+        setPhone(el, st.nagad);
+      } else if (/^ROCKET\s*\(OFFICIAL\)$/i.test(t) && st.rocket) {
+        setPhone(el, st.rocket);
+      } else if (batchTag && /^ID:\s*\d+\s*[\u2022·\-]\s*Class:?\s+/i.test(t) && t.indexOf(batchTag) === -1) {
+        el.textContent = t + ' \u2022 ' + batchTag;
+      }
+    }
+  }
+
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; applyAll(); }, 100);
+  }
+
+  function detectAdmNo() {
+    try {
+      var root = getStudentPortalRoot();
+      if (!root) return '';
+      var m = (root.innerText || '').match(/\b(20\d{4,})\b/);
+      if (m) return m[1];
+    } catch (e) {}
+    return '';
+  }
+
+  function fetchData() {
+    if (!hasGas() || fetching) return;
+    var root = getStudentPortalRoot();
+    if (!root) return;
+    fetching = true;
+    var adm = detectAdmNo();
+    var runner = window.google.script.run
+      .withSuccessHandler(function (res) {
+        fetching = false;
+        if (!res) return;
+        var fs = res.feeStructure || {};
+        var stu = res.student || res.profile || {};
+        st.regular = Number(res.monthlyFee ?? res.regularFee ?? fs.regular ?? stu.monthlyFee ?? 0) || 0;
+        st.model = Number(res.modelFee ?? res.modelTestFee ?? fs.model ?? stu.modelFee ?? 0) || 0;
+        st.admission = Number(res.admissionFee ?? fs.admission ?? stu.admissionFee ?? 0) || 0;
+        st.batch = String(stu.batch || stu.batchName || '').trim();
+
+        var pn = res.paymentNumbers || {};
+        var cfg = res.config || {};
+        var pick = function (a, b, c) {
+          var arr = [a, b, c];
+          for (var i = 0; i < arr.length; i++) {
+            var v = String(arr[i] || '').trim();
+            if (v && v !== '01700-000000' && v !== '00000-000000') return v;
+          }
+          return '';
+        };
+        st.bkash = pick(pn.bkash, cfg.bkash, cfg.bkashNumber);
+        st.nagad = pick(pn.nagad, cfg.nagad, cfg.nagadNumber);
+        st.rocket = pick(pn.rocket, cfg.rocket, cfg.rocketNumber);
+        st.ready = true;
+        applyAll();
+      })
+      .withFailureHandler(function () { fetching = false; });
+
+    if (adm) runner.getStudentPortalData(adm);
+    else runner.getStudentPortalData();
+  }
+
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.tagName === 'SELECT' && getStudentPortalRoot()) schedule();
+  });
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!btn) return;
+    var t = (btn.textContent || '').trim();
+    if (/^Refresh$/i.test(t)) {
+      setTimeout(fetchData, 250);
+    } else if (/Overview|Pay Fees|Online Exams|Results|Notices/i.test(t)) {
+      setTimeout(applyAll, 140);
+      if (!st.ready) setTimeout(fetchData, 250);
+    }
+  });
+
+  // Zero MutationObserver! Gentle one-time init + light visible-only check
+  setTimeout(fetchData, 450);
+  setTimeout(function () { if (!st.ready) fetchData(); else applyAll(); }, 1800);
+})();
+</script>
+<!-- EJJ_SP_MASTER_SYNC_END -->
 </body></html>'
     );
     w.document.close();
