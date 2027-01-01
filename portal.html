@@ -1110,41 +1110,78 @@
 <!-- EJJ_DASHBOARD_LIVE_SYNC_START -->
 <script>
 (function () {
-  if (window.__EJJ_DASHBOARD_LIVE_SYNC__) return;
-  window.__EJJ_DASHBOARD_LIVE_SYNC__ = true;
+  if (window.__EJJ_DASHBOARD_LIVE_SYNC_V2__) return;
+  window.__EJJ_DASHBOARD_LIVE_SYNC_V2__ = true;
 
   var dashData = null;
   var fetching = false;
+
+  var ALL_TITLES = [
+    /^ACTIVE STUDENTS$/i,
+    /^TEACHERS\s*&\s*STAFF$/i,
+    /^TOTAL FEE INCOME$/i,
+    /^EXAM PASS RATE$/i,
+    /^REGULAR FEE COLLECTION$/i,
+    /^MODEL TEST FEE COLLECTION$/i,
+    /^ADMISSION FEE COLLECTION$/i
+  ];
 
   function hasGas() {
     return Boolean(window.google && window.google.script && window.google.script.run);
   }
 
+  function isTitleText(s) {
+    for (var i = 0; i < ALL_TITLES.length; i++) {
+      if (ALL_TITLES[i].test(s)) return true;
+    }
+    return false;
+  }
+
   function isMetricText(s) {
-    return /^(?:\u09F3|৳)?\s*\d[\d,]*$|^\d+%$/.test(s);
+    return /^(?:\u09F3|৳)?\s*\d[\d,]*$|^\d+(?:\.\d+)?%$/.test(s);
+  }
+
+  function countTitlesInside(container) {
+    var count = 0;
+    var nodes = container.querySelectorAll('div, span, p, h1, h2, h3, h4, h5');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].children.length > 0) continue;
+      if (isTitleText((nodes[i].textContent || '').trim())) count++;
+    }
+    return count;
+  }
+
+  function findSingleCard(titleEl) {
+    // Walk up ONLY while the container holds strictly 1 KPI card title (never enters grid container!)
+    var cur = titleEl.parentElement;
+    var best = null;
+    for (var up = 0; up < 5 && cur && cur.tagName !== 'BODY'; up++) {
+      if (countTitlesInside(cur) > 1) break;
+      best = cur;
+      var cls = String(cur.className || '');
+      if (/(?:^|\s)(?:bg-white|rounded-2xl|rounded-xl|shadow|border)(?:\s|$)/.test(cls)) {
+        // Check if this card already has a metric node inside it
+        var kids = cur.querySelectorAll('div, p, span, h1, h2, h3, strong');
+        for (var c = 0; c < kids.length; c++) {
+          if (kids[c] !== titleEl && kids[c].children.length === 0 && isMetricText((kids[c].textContent || '').trim())) {
+            return cur;
+          }
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return best;
   }
 
   function setCardValue(titleRegex, valText, subText) {
-    var nodes = document.querySelectorAll('div, span, p, h3, h4');
+    var nodes = document.querySelectorAll('div, span, p, h3, h4, h5');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.children.length > 0) continue;
       var t = (el.textContent || '').trim();
       if (!titleRegex.test(t)) continue;
 
-      var card = el.parentElement;
-      for (var up = 0; up < 3 && card; up++) {
-        var foundMetric = false;
-        var checkKids = card.querySelectorAll('div, p, span, h1, h2, h3, strong');
-        for (var c = 0; c < checkKids.length; c++) {
-          if (checkKids[c] !== el && checkKids[c].children.length === 0 && isMetricText((checkKids[c].textContent || '').trim())) {
-            foundMetric = true;
-            break;
-          }
-        }
-        if (foundMetric) break;
-        card = card.parentElement;
-      }
+      var card = findSingleCard(el);
       if (!card) continue;
 
       var kids = card.querySelectorAll('div, p, span, h1, h2, h3, strong');
@@ -1153,6 +1190,8 @@
         var k = kids[j];
         if (k === el || k.children.length > 0) continue;
         var kt = (k.textContent || '').trim();
+        if (!kt || isTitleText(kt)) continue;
+
         if (!setNum && isMetricText(kt)) {
           if (kt !== valText) k.textContent = valText;
           setNum = true;
@@ -1211,8 +1250,8 @@
     }
   });
 
-  // Run once after initial mount (ZERO MutationObserver, ZERO setInterval!)
-  setTimeout(fetchDash, 900);
+  setTimeout(fetchDash, 700);
+  setTimeout(function () { if (!dashData) fetchDash(); else paintDashboard(); }, 2200);
 })();
 </script>
 <!-- EJJ_DASHBOARD_LIVE_SYNC_END -->
@@ -2075,6 +2114,61 @@
 })();
 </script>
 <!-- EJJ_7DAY_BATCH_MASTER_END -->
+
+<!-- EJJ_ADMISSION_POLISH_START -->
+<script>
+(function () {
+  if (window.__EJJ_ADMISSION_POLISH__) return;
+  window.__EJJ_ADMISSION_POLISH__ = true;
+
+  function patchAdmissionForm() {
+    // 1. Ensure Blood Group <select> has "N/A" as the first/default option
+    var selects = document.querySelectorAll('select');
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      if (sel.dataset.ejjBgPatched === '1') continue;
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasBlood = opts.some(function (o) { return /^(A\+|A-|B\+|B-|O\+|O-|AB\+|AB-)$/i.test((o.value || o.text || '').trim()); });
+      if (!hasBlood) continue;
+
+      sel.dataset.ejjBgPatched = '1';
+      var existingNa = opts.find(function (o) { return /^N\/A$/i.test((o.value || o.text || '').trim()); });
+      if (!existingNa) {
+        var naOpt = document.createElement('option');
+        naOpt.value = 'N/A';
+        naOpt.textContent = 'N/A';
+        sel.insertBefore(naOpt, sel.firstChild);
+        sel.value = 'N/A';
+      } else if (existingNa !== sel.firstChild) {
+        sel.insertBefore(existingNa, sel.firstChild);
+        sel.value = existingNa.value;
+      }
+    }
+
+    // 2. Hide duplicate plain "Time (e.g. 7:00 AM - 8:30 AM)" input outside 7-Day Batch widget
+    var inputs = document.querySelectorAll('input[type="text"], input:not([type])');
+    for (var j = 0; j < inputs.length; j++) {
+      var inp = inputs[j];
+      if (inp.closest('[id*="b7"], [class*="b7"], [id*="batch-7day"]')) continue;
+      var ph = String(inp.getAttribute('placeholder') || '');
+      if (/7:00\s*AM|8:30\s*AM|Time\s*\(e\.g/i.test(ph)) {
+        var wrap = inp.closest('div');
+        if (wrap && wrap.querySelectorAll('input, select').length === 1) {
+          wrap.style.display = 'none';
+        } else {
+          inp.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', patchAdmissionForm);
+  else patchAdmissionForm();
+  setTimeout(patchAdmissionForm, 400);
+  setTimeout(patchAdmissionForm, 1400);
+})();
+</script>
+<!-- EJJ_ADMISSION_POLISH_END -->
 </div>
         <div data-tab="promotion" class="admin-tab-panel hidden"><div id="tab-promotion" class="admin-tab-panel hidden space-y-6">
   <!-- Controls Card -->
@@ -3355,6 +3449,73 @@
 })();
 </script>
 <!-- EJJ_7DAY_BATCH_MASTER_END -->
+
+<!-- EJJ_LIVE_STU_COUNT_START -->
+<script>
+(function () {
+  if (window.__EJJ_LIVE_STU_COUNT_STUDENTS__) return;
+  window.__EJJ_LIVE_STU_COUNT_STUDENTS__ = true;
+
+  function countVisibleStudents() {
+    // Strategy A: Count visible data rows in the primary student table
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      if (tbl.offsetParent === null) continue;
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/(student|name|admission|id|roll)/.test(th)) continue;
+      var trs = tbl.querySelectorAll('tbody tr');
+      var vis = 0;
+      for (var r = 0; r < trs.length; r++) {
+        var tr = trs[r];
+        if (tr.style.display === 'none' || tr.hidden) continue;
+        var txt = (tr.textContent || '').trim();
+        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
+        vis++;
+      }
+      return { count: vis, anchor: tbl };
+    }
+
+    // Strategy B: Fallback to Student <select> dropdown (e.g. Marksheet single-student view)
+    var sels = document.querySelectorAll('select');
+    for (var s = 0; s < sels.length; s++) {
+      var sel = sels[s];
+      if (sel.offsetParent === null) continue;
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasStu = opts.some(function (o) { return /202\d/.test(o.value + ' ' + o.text); });
+      if (!hasStu) continue;
+      var cnt = opts.filter(function (o) {
+        var v = (o.value || '').trim();
+        var t = (o.text || '').trim();
+        return Boolean(v) && !/^(select|choose|all)/i.test(t);
+      }).length;
+      return { count: cnt, anchor: sel.closest('div.bg-white, section, .rounded-xl, .rounded-2xl') || sel.parentElement };
+    }
+    return null;
+  }
+
+  function renderBadge() {
+    var info = countVisibleStudents();
+    if (!info || !info.anchor || !info.anchor.parentNode) return;
+    var badge = document.getElementById('ejj-stu-count-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'ejj-stu-count-badge';
+      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
+      info.anchor.parentNode.insertBefore(badge, info.anchor);
+    }
+    var txt = 'Showing ' + info.count + ' Student' + (info.count === 1 ? '' : 's');
+    if (badge.textContent !== txt) badge.textContent = txt;
+  }
+
+  document.addEventListener('change', function () { setTimeout(renderBadge, 180); setTimeout(renderBadge, 650); });
+  document.addEventListener('input', function () { setTimeout(renderBadge, 150); });
+  document.addEventListener('click', function () { setTimeout(renderBadge, 350); });
+  setTimeout(renderBadge, 600);
+  setTimeout(renderBadge, 1600);
+})();
+</script>
+<!-- EJJ_LIVE_STU_COUNT_END -->
 </div>
         <div data-tab="fees" class="admin-tab-panel hidden"><div id="tab-fees" class="admin-tab-panel hidden space-y-6">
   <!-- Official Payment Numbers -->
@@ -4130,6 +4291,229 @@
 })();
 </script>
 <!-- EJJ_FEES_TYPE_PASS_END -->
+
+<!-- EJJ_FEES_PRO_FIX_START -->
+<script>
+(function () {
+  if (window.__EJJ_FEES_PRO_FIX__) return;
+  window.__EJJ_FEES_PRO_FIX__ = true;
+
+  var feeCache = { students: [], classFees: {}, studentFees: {}, loaded: false };
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function normKey(s) {
+    return String(s == null ? '' : s).trim().toLowerCase();
+  }
+
+  function parseFeeInit(res) {
+    if (!res) return;
+    feeCache.students = Array.isArray(res.students) ? res.students : [];
+    var cfMap = {};
+    if (Array.isArray(res.classFees)) {
+      res.classFees.forEach(function (r) {
+        var k = normKey(r.class_name || r.className || r.class);
+        if (k) cfMap[k] = r;
+      });
+    } else if (res.classFees && typeof res.classFees === 'object') {
+      Object.keys(res.classFees).forEach(function (k) {
+        var v = res.classFees[k];
+        cfMap[normKey(k)] = typeof v === 'object' ? v : { monthly_fee: Number(v || 0) };
+      });
+    }
+    feeCache.classFees = cfMap;
+
+    var sfMap = {};
+    if (Array.isArray(res.studentFees)) {
+      res.studentFees.forEach(function (r) {
+        var k = normKey(r.admission_no || r.admissionNo || r.studentId);
+        if (k) sfMap[k] = r;
+      });
+    } else if (res.studentFees && typeof res.studentFees === 'object') {
+      Object.keys(res.studentFees).forEach(function (k) {
+        var v = res.studentFees[k];
+        sfMap[normKey(k)] = typeof v === 'object' ? v : { monthly_fee: Number(v || 0) };
+      });
+    }
+    feeCache.studentFees = sfMap;
+    feeCache.loaded = true;
+  }
+
+  function loadFeeCache(cb) {
+    if (!hasGas()) return;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        parseFeeInit(res);
+        if (cb) cb();
+      })
+      .withFailureHandler(function () {})
+      .getFeeInitData();
+  }
+
+  function findTab1Controls() {
+    var stuSel = null, typeSel = null, amtInp = null;
+    var selects = document.querySelectorAll('select');
+    for (var i = 0; i < selects.length; i++) {
+      var s = selects[i];
+      var lbl = (s.previousElementSibling && s.previousElementSibling.textContent || s.parentElement && s.parentElement.textContent || '').toLowerCase();
+      var optsTxt = Array.prototype.slice.call(s.options || []).map(function (o) { return (o.text || '').toLowerCase(); }).join(' ');
+      if (!stuSel && (/select student|student/i.test(lbl) || /choose student|select student/i.test(optsTxt)) && !/fee type|month|method/i.test(lbl)) {
+        // Ensure it looks like a student list (has admission numbers or "select student")
+        if (/202\d|\(|select student|choose student/i.test(optsTxt)) stuSel = s;
+      }
+      if (!typeSel && (/regular|monthly/i.test(optsTxt) && (/model/i.test(optsTxt) || /admission/i.test(optsTxt)))) {
+        // Prefer the one inside Tab 1 (near Collect Fee / Amount)
+        var card = s.closest('form, section, .bg-white, .rounded-xl, .rounded-2xl');
+        if (card && /collect fee|generate invoice|amount/i.test(card.textContent || '')) {
+          typeSel = s;
+        }
+      }
+    }
+    var inputs = document.querySelectorAll('input[type="number"], input[type="text"]');
+    for (var j = 0; j < inputs.length; j++) {
+      var inp = inputs[j];
+      var pTxt = (inp.previousElementSibling && inp.previousElementSibling.textContent || inp.parentElement && inp.parentElement.textContent || '').toLowerCase();
+      if (/amount\s*\(bdt\)|fee amount/i.test(pTxt)) {
+        var c2 = inp.closest('form, section, .bg-white, .rounded-xl, .rounded-2xl');
+        if (c2 && /collect fee|generate invoice|payment/i.test(c2.textContent || '')) {
+          amtInp = inp;
+          break;
+        }
+      }
+    }
+    return { stuSel: stuSel, typeSel: typeSel, amtInp: amtInp };
+  }
+
+  function resolveStudentFee(admNo, feeTypeStr) {
+    var col = /model/i.test(feeTypeStr) ? 'model_fee' : (/admis/i.test(feeTypeStr) ? 'admission_fee' : 'monthly_fee');
+    var altKey = col === 'model_fee' ? 'modelFee' : (col === 'admission_fee' ? 'admissionFee' : 'monthlyFee');
+    var k = normKey(admNo);
+    var stu = feeCache.students.find(function (s) {
+      return normKey(s.admission_no || s.admissionNo || s.id) === k;
+    });
+    // Check student record itself first, then student_fees map, then class_fees map
+    var sf = feeCache.studentFees[k] || {};
+    var val = Number(sf[col] || sf[altKey] || (stu && (stu[col] || stu[altKey])) || 0);
+    if (!val && stu) {
+      var ck = normKey(stu.class || stu.className);
+      var cf = feeCache.classFees[ck] || {};
+      val = Number(cf[col] || cf[altKey] || 0);
+    }
+    return val;
+  }
+
+  function syncTab1Amount() {
+    if (!feeCache.loaded) return;
+    var ctrl = findTab1Controls();
+    if (!ctrl.stuSel || !ctrl.amtInp) return;
+    var rawVal = String(ctrl.stuSel.value || '').trim();
+    if (!rawVal) return;
+    // Extract admission_no (some selects store "2027008" or "2027008|Name")
+    var admNo = rawVal.split('|')[0].trim();
+    var ft = ctrl.typeSel ? String(ctrl.typeSel.value || ctrl.typeSel.options[ctrl.typeSel.selectedIndex].text || 'regular') : 'regular';
+    var realAmt = resolveStudentFee(admNo, ft);
+    if (realAmt > 0 && String(ctrl.amtInp.value) !== String(realAmt)) {
+      ctrl.amtInp.value = String(realAmt);
+      ctrl.amtInp.dispatchEvent(new Event('input', { bubbles: true }));
+      ctrl.amtInp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  function bindTab1AutoSync() {
+    var ctrl = findTab1Controls();
+    if (ctrl.stuSel && ctrl.stuSel.dataset.ejjFeeSync !== '1') {
+      ctrl.stuSel.dataset.ejjFeeSync = '1';
+      ctrl.stuSel.addEventListener('change', function () {
+        setTimeout(syncTab1Amount, 40);
+        setTimeout(syncTab1Amount, 180);
+      });
+    }
+    if (ctrl.typeSel && ctrl.typeSel.dataset.ejjFeeSync !== '1') {
+      ctrl.typeSel.dataset.ejjFeeSync = '1';
+      ctrl.typeSel.addEventListener('change', function () {
+        setTimeout(syncTab1Amount, 40);
+        setTimeout(syncTab1Amount, 180);
+      });
+    }
+  }
+
+  // Tab 2: Add "All Classes (Apply to All)" option to Select Class * dropdown
+  function patchAllClassesOption() {
+    var selects = document.querySelectorAll('select');
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      if (sel.querySelector('option[value="__ALL__"]')) continue;
+      var card = sel.closest('form, section, .bg-white, .rounded-xl, .rounded-2xl');
+      if (!card) continue;
+      var cardTxt = card.textContent || '';
+      if (!/class-wise|apply to.*class|set class.*fee|fixed fee/i.test(cardTxt)) continue;
+      var lbl = (sel.previousElementSibling && sel.previousElementSibling.textContent || sel.parentElement && sel.parentElement.textContent || '');
+      if (!/select class/i.test(lbl)) continue;
+
+      var opt = document.createElement('option');
+      opt.value = '__ALL__';
+      opt.textContent = 'All Classes (Apply to All)';
+      var insertBeforeNode = sel.options.length > 0 && !sel.options[0].value ? sel.options[1] || null : sel.firstChild;
+      sel.insertBefore(opt, insertBeforeNode);
+    }
+  }
+
+  // Tab 2: Live Student Count Pill
+  function updateFeesStudentCount() {
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      var thTxt = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/student/.test(thTxt) || !/(regular|monthly|fixed|fee)/.test(thTxt)) continue;
+
+      var rows = tbl.querySelectorAll('tbody tr');
+      var vis = 0;
+      for (var r = 0; r < rows.length; r++) {
+        var tr = rows[r];
+        if (tr.style.display === 'none' || tr.hidden) continue;
+        var tx = (tr.textContent || '').trim();
+        if (!tx || /loading|no student|no record|no data/i.test(tx)) continue;
+        vis++;
+      }
+
+      var badge = document.getElementById('ejj-fees-stu-count');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.id = 'ejj-fees-stu-count';
+        badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
+        tbl.parentNode.insertBefore(badge, tbl);
+      }
+      var nextTxt = 'Showing ' + vis + ' Student' + (vis === 1 ? '' : 's');
+      if (badge.textContent !== nextTxt) badge.textContent = nextTxt;
+      break;
+    }
+  }
+
+  function runAll() {
+    bindTab1AutoSync();
+    patchAllClassesOption();
+    updateFeesStudentCount();
+  }
+
+  document.addEventListener('change', function () { setTimeout(runAll, 150); });
+  document.addEventListener('input', function () { setTimeout(updateFeesStudentCount, 150); });
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!btn) return;
+    if (/save|apply|refresh|fixed fee|collect/i.test(btn.textContent || '')) {
+      setTimeout(function () { loadFeeCache(syncTab1Amount); runAll(); }, 700);
+    } else {
+      setTimeout(runAll, 200);
+    }
+  });
+
+  setTimeout(function () { loadFeeCache(syncTab1Amount); runAll(); }, 500);
+  setTimeout(runAll, 1500);
+})();
+</script>
+<!-- EJJ_FEES_PRO_FIX_END -->
 </div>
         <div data-tab="results" class="admin-tab-panel hidden"><div id="tab-results" class="admin-tab-panel hidden space-y-6">
   <!-- Bulk Marks Entry Card -->
@@ -4761,7 +5145,75 @@
       })
       .deleteExamResult(resultId);
   }
-</script></div>
+</script>
+
+<!-- EJJ_LIVE_STU_COUNT_START -->
+<script>
+(function () {
+  if (window.__EJJ_LIVE_STU_COUNT_RESULTS__) return;
+  window.__EJJ_LIVE_STU_COUNT_RESULTS__ = true;
+
+  function countVisibleStudents() {
+    // Strategy A: Count visible data rows in the primary student table
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      if (tbl.offsetParent === null) continue;
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/(student|name|admission|id|roll)/.test(th)) continue;
+      var trs = tbl.querySelectorAll('tbody tr');
+      var vis = 0;
+      for (var r = 0; r < trs.length; r++) {
+        var tr = trs[r];
+        if (tr.style.display === 'none' || tr.hidden) continue;
+        var txt = (tr.textContent || '').trim();
+        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
+        vis++;
+      }
+      return { count: vis, anchor: tbl };
+    }
+
+    // Strategy B: Fallback to Student <select> dropdown (e.g. Marksheet single-student view)
+    var sels = document.querySelectorAll('select');
+    for (var s = 0; s < sels.length; s++) {
+      var sel = sels[s];
+      if (sel.offsetParent === null) continue;
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasStu = opts.some(function (o) { return /202\d/.test(o.value + ' ' + o.text); });
+      if (!hasStu) continue;
+      var cnt = opts.filter(function (o) {
+        var v = (o.value || '').trim();
+        var t = (o.text || '').trim();
+        return Boolean(v) && !/^(select|choose|all)/i.test(t);
+      }).length;
+      return { count: cnt, anchor: sel.closest('div.bg-white, section, .rounded-xl, .rounded-2xl') || sel.parentElement };
+    }
+    return null;
+  }
+
+  function renderBadge() {
+    var info = countVisibleStudents();
+    if (!info || !info.anchor || !info.anchor.parentNode) return;
+    var badge = document.getElementById('ejj-res-count-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'ejj-res-count-badge';
+      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
+      info.anchor.parentNode.insertBefore(badge, info.anchor);
+    }
+    var txt = 'Showing ' + info.count + ' Student' + (info.count === 1 ? '' : 's');
+    if (badge.textContent !== txt) badge.textContent = txt;
+  }
+
+  document.addEventListener('change', function () { setTimeout(renderBadge, 180); setTimeout(renderBadge, 650); });
+  document.addEventListener('input', function () { setTimeout(renderBadge, 150); });
+  document.addEventListener('click', function () { setTimeout(renderBadge, 350); });
+  setTimeout(renderBadge, 600);
+  setTimeout(renderBadge, 1600);
+})();
+</script>
+<!-- EJJ_LIVE_STU_COUNT_END -->
+</div>
         <div data-tab="marksheet" class="admin-tab-panel hidden"><div id="tab-marksheet" class="admin-tab-panel hidden space-y-6">
   <!-- Filter & Action Bar -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
@@ -5471,7 +5923,75 @@
     }
 
     const win = window.open('', '_blank');
-    win.document.write(`<html><head><title>${msEsc(cls)} Results</title></head><body>${pagesHtml}</body></html>`);
+    win.document.write(`<html><head><title>${msEsc(cls)} Results</title></head><body>${pagesHtml}
+
+<!-- EJJ_LIVE_STU_COUNT_START -->
+<script>
+(function () {
+  if (window.__EJJ_LIVE_STU_COUNT_MARKSHEET__) return;
+  window.__EJJ_LIVE_STU_COUNT_MARKSHEET__ = true;
+
+  function countVisibleStudents() {
+    // Strategy A: Count visible data rows in the primary student table
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var tbl = tables[i];
+      if (tbl.offsetParent === null) continue;
+      var th = (tbl.querySelector('thead') && tbl.querySelector('thead').textContent || '').toLowerCase();
+      if (!/(student|name|admission|id|roll)/.test(th)) continue;
+      var trs = tbl.querySelectorAll('tbody tr');
+      var vis = 0;
+      for (var r = 0; r < trs.length; r++) {
+        var tr = trs[r];
+        if (tr.style.display === 'none' || tr.hidden) continue;
+        var txt = (tr.textContent || '').trim();
+        if (!txt || /loading|no student|no record|no result|no marks|select a class|no data/i.test(txt)) continue;
+        vis++;
+      }
+      return { count: vis, anchor: tbl };
+    }
+
+    // Strategy B: Fallback to Student <select> dropdown (e.g. Marksheet single-student view)
+    var sels = document.querySelectorAll('select');
+    for (var s = 0; s < sels.length; s++) {
+      var sel = sels[s];
+      if (sel.offsetParent === null) continue;
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasStu = opts.some(function (o) { return /202\d/.test(o.value + ' ' + o.text); });
+      if (!hasStu) continue;
+      var cnt = opts.filter(function (o) {
+        var v = (o.value || '').trim();
+        var t = (o.text || '').trim();
+        return Boolean(v) && !/^(select|choose|all)/i.test(t);
+      }).length;
+      return { count: cnt, anchor: sel.closest('div.bg-white, section, .rounded-xl, .rounded-2xl') || sel.parentElement };
+    }
+    return null;
+  }
+
+  function renderBadge() {
+    var info = countVisibleStudents();
+    if (!info || !info.anchor || !info.anchor.parentNode) return;
+    var badge = document.getElementById('ejj-ms-count-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'ejj-ms-count-badge';
+      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin:0 0 10px 0;';
+      info.anchor.parentNode.insertBefore(badge, info.anchor);
+    }
+    var txt = 'Showing ' + info.count + ' Student' + (info.count === 1 ? '' : 's');
+    if (badge.textContent !== txt) badge.textContent = txt;
+  }
+
+  document.addEventListener('change', function () { setTimeout(renderBadge, 180); setTimeout(renderBadge, 650); });
+  document.addEventListener('input', function () { setTimeout(renderBadge, 150); });
+  document.addEventListener('click', function () { setTimeout(renderBadge, 350); });
+  setTimeout(renderBadge, 600);
+  setTimeout(renderBadge, 1600);
+})();
+</script>
+<!-- EJJ_LIVE_STU_COUNT_END -->
+</body></html>`);
     win.document.close();
     setTimeout(() => { win.print(); }, 600);
   }
@@ -7938,6 +8458,32 @@
 })();
 </script>
 <!-- EJJ_OE_TABS_PRO_END -->
+
+<!-- EJJ_OE_DEDUP_OCR_START -->
+<script>
+(function () {
+  if (window.__EJJ_OE_DEDUP_OCR__) return;
+  window.__EJJ_OE_DEDUP_OCR__ = true;
+
+  function dedupModalOcr() {
+    var modal = document.getElementById('ejj-pa-add-modal');
+    if (!modal) return;
+    var fileInputs = modal.querySelectorAll('input[type="file"]');
+    if (fileInputs.length <= 1) return;
+    // Keep #ejj-pb-ocr-file (the Multi-Page Chunked OCR bar) and hide any duplicate OCR box
+    for (var i = 0; i < fileInputs.length; i++) {
+      var fi = fileInputs[i];
+      if (fi.id === 'ejj-pb-ocr-file') continue;
+      var box = fi.closest('div[style*="dashed"], div[style*="eef2ff"], div[style*="border"]') || fi.parentElement;
+      if (box && box !== modal) box.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(dedupModalOcr, 120); });
+  setTimeout(dedupModalOcr, 500);
+})();
+</script>
+<!-- EJJ_OE_DEDUP_OCR_END -->
 </body></html>
 
 
