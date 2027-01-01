@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ejj-portal-v2027-01-01-cascade';
+const CACHE_NAME = 'ejj-portal-v2027-01-01-dashfix';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {
   event.waitUntil(

@@ -1105,7 +1105,118 @@
       }
     });
   }
-</script></div>
+</script>
+<!-- EJJ_DASHBOARD_LIVE_SYNC_START -->
+<script>
+(function () {
+  if (window.__EJJ_DASHBOARD_LIVE_SYNC__) return;
+  window.__EJJ_DASHBOARD_LIVE_SYNC__ = true;
+
+  var dashData = null;
+  var fetching = false;
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setCardValue(titleRegex, valText, subText) {
+    var nodes = document.querySelectorAll('div, span, p, h3, h4');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 0) continue;
+      var t = (el.textContent || '').trim();
+      if (!titleRegex.test(t)) continue;
+      // Walk up to card container
+      var card = el.parentElement;
+      if (card && card.parentElement && card.textContent.length < 40) card = card.parentElement;
+      if (!card) continue;
+      // Find big metric number element
+      var kids = card.querySelectorAll('div, p, span, h2, h3, strong');
+      var setNum = false;
+      for (var j = 0; j < kids.length; j++) {
+        var k = kids[j];
+        if (k === el || k.children.length > 0) continue;
+        var kt = (k.textContent || '').trim();
+        if (!setNum && /^(৳?s*d[d,]*|d+%)$/.test(kt)) {
+          if (kt !== valText) k.textContent = valText;
+          setNum = true;
+        } else if (subText && (/Today:|Total Registered|Pending:|Average GPA:|Active faculty/i.test(kt))) {
+          if (kt !== subText) k.textContent = subText;
+        }
+      }
+      if (setNum) break;
+    }
+  }
+
+  function paintDashboard() {
+    if (!dashData) return;
+    // Only paint when Main Dashboard is visible on screen
+    if (!/ACTIVE STUDENTS/i.test(document.body ? document.body.innerText : '')) return;
+
+    var active = Number(dashData.activeStudents ?? dashData.totalStudents ?? 0);
+    var total = Number(dashData.totalStudents ?? active);
+    var todayAdm = Number(dashData.todayAdmissions ?? 0);
+    var alumni = Number(dashData.alumniStudents ?? 0);
+    var staff = Number(dashData.totalStaff ?? dashData.activeStaff ?? 0);
+    var totFee = Number(dashData.totalFeesCollected ?? 0);
+    var regFee = Number(dashData.regularFeeTotal ?? 0);
+    var modFee = Number(dashData.modelFeeTotal ?? 0);
+    var admFee = Number(dashData.admissionFeeTotal ?? 0);
+    var pendFee = Number(dashData.pendingFees ?? 0);
+    var passRate = Number(dashData.passRate ?? 0);
+    var avgGpa = Number(dashData.avgGpa ?? 0).toFixed(2);
+
+    setCardValue(/^ACTIVE STUDENTS$/i, String(active), total + ' Total • Today: ' + todayAdm + ' • Alumni: ' + alumni);
+    setCardValue(/^TEACHERSs*&s*STAFF$/i, String(staff), 'Active faculty & staff');
+    setCardValue(/^TOTAL FEE INCOME$/i, '\u09F3' + totFee.toLocaleString(), 'Pending: \u09F3' + pendFee.toLocaleString());
+    setCardValue(/^EXAM PASS RATE$/i, passRate + '%', 'Average GPA: ' + avgGpa);
+    setCardValue(/^REGULAR FEE COLLECTION$/i, '\u09F3' + regFee.toLocaleString(), null);
+    setCardValue(/^MODEL TEST FEE COLLECTION$/i, '\u09F3' + modFee.toLocaleString(), null);
+    setCardValue(/^ADMISSION FEE COLLECTION$/i, '\u09F3' + admFee.toLocaleString(), null);
+  }
+
+  function fetchDash() {
+    if (!hasGas() || fetching) return;
+    fetching = true;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        fetching = false;
+        if (!res) return;
+        dashData = res;
+        paintDashboard();
+      })
+      .withFailureHandler(function () { fetching = false; })
+      .getDashboardData();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button, a, li');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (/Main Dashboard|^Refresh$/i.test(txt)) {
+      setTimeout(fetchDash, 250);
+      setTimeout(paintDashboard, 600);
+    }
+  });
+
+  var mo = new MutationObserver(function () {
+    if (dashData) paintDashboard();
+  });
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  setTimeout(fetchDash, 500);
+  setTimeout(fetchDash, 2000);
+})();
+</script>
+<!-- EJJ_DASHBOARD_LIVE_SYNC_END -->
+</div>
         <div data-tab="admission" class="admin-tab-panel hidden"><div id="tab-admission" class="space-y-6">
   <!-- Pending Online Applications (From Student Portal) -->
   <div id="adm-pending-card" class="hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-5">
@@ -13049,6 +13160,117 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 </script>
 <!-- EJJ_NOTICE_MEDIA_COMPRESS_END -->
 
+
+<!-- EJJ_DASHBOARD_LIVE_SYNC_START -->
+<script>
+(function () {
+  if (window.__EJJ_DASHBOARD_LIVE_SYNC__) return;
+  window.__EJJ_DASHBOARD_LIVE_SYNC__ = true;
+
+  var dashData = null;
+  var fetching = false;
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setCardValue(titleRegex, valText, subText) {
+    var nodes = document.querySelectorAll('div, span, p, h3, h4');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 0) continue;
+      var t = (el.textContent || '').trim();
+      if (!titleRegex.test(t)) continue;
+      // Walk up to card container
+      var card = el.parentElement;
+      if (card && card.parentElement && card.textContent.length < 40) card = card.parentElement;
+      if (!card) continue;
+      // Find big metric number element
+      var kids = card.querySelectorAll('div, p, span, h2, h3, strong');
+      var setNum = false;
+      for (var j = 0; j < kids.length; j++) {
+        var k = kids[j];
+        if (k === el || k.children.length > 0) continue;
+        var kt = (k.textContent || '').trim();
+        if (!setNum && /^(৳?s*d[d,]*|d+%)$/.test(kt)) {
+          if (kt !== valText) k.textContent = valText;
+          setNum = true;
+        } else if (subText && (/Today:|Total Registered|Pending:|Average GPA:|Active faculty/i.test(kt))) {
+          if (kt !== subText) k.textContent = subText;
+        }
+      }
+      if (setNum) break;
+    }
+  }
+
+  function paintDashboard() {
+    if (!dashData) return;
+    // Only paint when Main Dashboard is visible on screen
+    if (!/ACTIVE STUDENTS/i.test(document.body ? document.body.innerText : '')) return;
+
+    var active = Number(dashData.activeStudents ?? dashData.totalStudents ?? 0);
+    var total = Number(dashData.totalStudents ?? active);
+    var todayAdm = Number(dashData.todayAdmissions ?? 0);
+    var alumni = Number(dashData.alumniStudents ?? 0);
+    var staff = Number(dashData.totalStaff ?? dashData.activeStaff ?? 0);
+    var totFee = Number(dashData.totalFeesCollected ?? 0);
+    var regFee = Number(dashData.regularFeeTotal ?? 0);
+    var modFee = Number(dashData.modelFeeTotal ?? 0);
+    var admFee = Number(dashData.admissionFeeTotal ?? 0);
+    var pendFee = Number(dashData.pendingFees ?? 0);
+    var passRate = Number(dashData.passRate ?? 0);
+    var avgGpa = Number(dashData.avgGpa ?? 0).toFixed(2);
+
+    setCardValue(/^ACTIVE STUDENTS$/i, String(active), total + ' Total • Today: ' + todayAdm + ' • Alumni: ' + alumni);
+    setCardValue(/^TEACHERSs*&s*STAFF$/i, String(staff), 'Active faculty & staff');
+    setCardValue(/^TOTAL FEE INCOME$/i, '\u09F3' + totFee.toLocaleString(), 'Pending: \u09F3' + pendFee.toLocaleString());
+    setCardValue(/^EXAM PASS RATE$/i, passRate + '%', 'Average GPA: ' + avgGpa);
+    setCardValue(/^REGULAR FEE COLLECTION$/i, '\u09F3' + regFee.toLocaleString(), null);
+    setCardValue(/^MODEL TEST FEE COLLECTION$/i, '\u09F3' + modFee.toLocaleString(), null);
+    setCardValue(/^ADMISSION FEE COLLECTION$/i, '\u09F3' + admFee.toLocaleString(), null);
+  }
+
+  function fetchDash() {
+    if (!hasGas() || fetching) return;
+    fetching = true;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        fetching = false;
+        if (!res) return;
+        dashData = res;
+        paintDashboard();
+      })
+      .withFailureHandler(function () { fetching = false; })
+      .getDashboardData();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('button, a, li');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (/Main Dashboard|^Refresh$/i.test(txt)) {
+      setTimeout(fetchDash, 250);
+      setTimeout(paintDashboard, 600);
+    }
+  });
+
+  var mo = new MutationObserver(function () {
+    if (dashData) paintDashboard();
+  });
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  setTimeout(fetchDash, 500);
+  setTimeout(fetchDash, 2000);
+})();
+</script>
+<!-- EJJ_DASHBOARD_LIVE_SYNC_END -->
 
 <div id="in-app-update-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/60 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
