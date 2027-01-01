@@ -12,17 +12,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
+      --bg: #ffffff;
       --ink: #0f172a;
       --muted: #475569;
       --line: #e2e8f0;
       --primary: #4f46e5;
-      --magenta: #c026d3;
-      --accent: #059669;
-      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.10);
-      --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.16);
+      --shadow-sm: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.11);
+      --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.18);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -39,11 +36,11 @@
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; }
     img { max-width: 100%; display: block; }
-    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 20px; }
 
     /* Top Notice Bar */
     .notice-bar {
-      background: #0f172a;
+      background: #1e1b4b;
       color: #f8fafc;
       font-size: 14px;
       font-weight: 500;
@@ -52,7 +49,7 @@
       overflow: hidden;
     }
     .notice-pill {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+      background: #facc15;
       color: #0f172a;
       font-weight: 800;
       font-size: 11.5px;
@@ -69,33 +66,30 @@
     .notice-bar:hover .notice-track { animation-play-state: paused; }
     @keyframes ejjMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-    /* Sticky Navbar */
+    /* Sticky Clean Navbar (Udvash-Inspired) */
     .navbar {
       position: sticky; top: 0; z-index: 90;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid #e2e8f0;
       transition: box-shadow 0.2s ease;
     }
-    .navbar.scrolled { box-shadow: 0 8px 26px rgba(15, 23, 42, 0.09); }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; min-height: 74px;
-    }
+    .navbar.scrolled { box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; }
     .brand-link { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .brand-logo {
       width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0;
-      background: linear-gradient(135deg, #4f46e5, #0f172a);
+      background: linear-gradient(135deg, #db2777, #4f46e5);
       color: #fff; font-weight: 800; font-size: 17px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      overflow: hidden; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-title { font-weight: 800; font-size: 18px; line-height: 1.15; color: var(--ink); font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; }
+    .brand-title { font-weight: 800; font-size: 18px; line-height: 1.15; color: #1e1b4b; font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; }
     .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
 
-    .nav-links { display: none; align-items: center; gap: 20px; font-weight: 700; font-size: 15px; color: #334155; }
-    .nav-links a:hover { color: #c026d3; }
+    .nav-links { display: none; align-items: center; gap: 22px; font-weight: 700; font-size: 15px; color: #334155; }
+    .nav-links a:hover { color: #db2777; }
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .phones-wrap { display: none; align-items: center; gap: 6px; }
     .phone-chip {
@@ -107,13 +101,13 @@
     .phone-chip:hover { background: #ede9fe; }
     .btn-install-nav {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 10px 18px; border-radius: 999px;
-      background: linear-gradient(135deg, #ec4899 0%, #7c3aed 100%);
-      color: #fff; font-weight: 800; font-size: 14px;
-      box-shadow: 0 6px 18px rgba(192, 38, 211, 0.32);
+      padding: 10px 20px; border-radius: 999px;
+      background: linear-gradient(135deg, #ec4899 0%, #db2777 50%, #9333ea 100%);
+      color: #fff; font-weight: 800; font-size: 14.5px;
+      box-shadow: 0 6px 18px rgba(219, 39, 119, 0.34);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn-install-nav:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(192, 38, 211, 0.42); }
+    .btn-install-nav:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(219, 39, 119, 0.44); }
     .btn-menu {
       width: 42px; height: 42px; border-radius: 11px;
       border: 1px solid var(--line); background: #fff;
@@ -129,132 +123,139 @@
     .mobile-drawer a { display: block; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 15.5px; }
     .mobile-drawer a:hover { background: #f1f5f9; }
 
-    /* FULL-WIDTH UDVASH-STYLE VIBRANT HERO SLIDER */
-    .hero-full {
+    /* TRUE HORIZONTAL SLIDING FULL-WIDTH UDVASH-STYLE CAROUSEL */
+    .hero-carousel {
       position: relative;
       width: 100%;
-      min-height: 450px;
-      color: #fff;
+      overflow: hidden;
+      background: #1e1b4b;
+    }
+    .hero-track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .hero-slide {
+      min-width: 100%;
+      width: 100%;
+      flex-shrink: 0;
+      position: relative;
+      min-height: 495px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      color: #fff;
       overflow: hidden;
-      transition: background 0.45s ease;
     }
-    .hero-theme-magenta { background: linear-gradient(115deg, #db2777 0%, #9333ea 52%, #4c1d95 100%); }
-    .hero-theme-royal   { background: linear-gradient(115deg, #1d4ed8 0%, #312e81 55%, #0f172a 100%); }
-    .hero-theme-emerald { background: linear-gradient(115deg, #059669 0%, #0f766e 55%, #064e3b 100%); }
-    .hero-theme-navy    { background: linear-gradient(115deg, #0f172a 0%, #1e3a8a 58%, #3b0764 100%); }
+    .hero-theme-magenta { background: linear-gradient(120deg, #be185d 0%, #9333ea 52%, #3b0764 100%); }
+    .hero-theme-royal   { background: linear-gradient(120deg, #1d4ed8 0%, #312e81 55%, #0f172a 100%); }
+    .hero-theme-emerald { background: linear-gradient(120deg, #047857 0%, #0f766e 55%, #064e3b 100%); }
+    .hero-theme-navy    { background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 58%, #4c1d95 100%); }
     .hero-bg-img {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; opacity: 0.24; pointer-events: none;
+      object-fit: cover; opacity: 0.25; pointer-events: none;
     }
     .hero-glow-1 {
-      position: absolute; width: 420px; height: 420px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(253, 224, 71, 0.22) 0%, transparent 70%);
-      top: -120px; right: 8%; pointer-events: none;
+      position: absolute; width: 480px; height: 480px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, transparent 70%);
+      top: -150px; right: 6%; pointer-events: none;
     }
     .hero-glow-2 {
-      position: absolute; width: 380px; height: 380px; border-radius: 50%;
+      position: absolute; width: 420px; height: 420px; border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
-      bottom: -140px; left: 6%; pointer-events: none;
+      bottom: -150px; left: 4%; pointer-events: none;
     }
     .hero-inner {
       position: relative; z-index: 2;
       text-align: center;
-      padding: 58px 20px 68px;
-      max-width: 980px;
+      padding: 58px 22px 72px;
+      max-width: 1020px;
       margin: 0 auto;
     }
     .hero-kicker {
       display: inline-block;
-      font-size: clamp(14px, 1.8vw, 18px);
+      font-size: clamp(14.5px, 1.8vw, 19px);
       font-weight: 700;
       color: #fde68a;
       background: rgba(15, 23, 42, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 18px; border-radius: 999px;
-      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      padding: 6px 20px; border-radius: 999px;
+      margin-bottom: 18px;
     }
     .hero-big-headline {
-      font-size: clamp(32px, 5.2vw, 58px);
+      font-size: clamp(34px, 5.6vw, 64px);
       font-weight: 800;
-      line-height: 1.16;
+      line-height: 1.15;
       color: #fff;
-      text-shadow: 0 6px 24px rgba(15, 23, 42, 0.35);
-      margin-bottom: 16px;
+      text-shadow: 0 8px 28px rgba(15, 23, 42, 0.38);
+      margin-bottom: 18px;
     }
     .hero-highlight-pill {
       display: inline-block;
-      background: #facc15;
+      background: linear-gradient(135deg, #fde047, #facc15);
       color: #0f172a;
       font-weight: 800;
-      font-size: clamp(15px, 2vw, 21px);
-      padding: 8px 24px;
+      font-size: clamp(16px, 2.2vw, 23px);
+      padding: 9px 28px;
       border-radius: 999px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
-      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
+      margin-bottom: 20px;
     }
     .hero-sub {
-      font-size: clamp(15.5px, 1.8vw, 19px);
+      font-size: clamp(16px, 1.9vw, 20px);
       color: rgba(255, 255, 255, 0.94);
-      max-width: 780px;
-      margin: 0 auto 26px;
+      max-width: 800px;
+      margin: 0 auto 28px;
       font-weight: 500;
     }
-    .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 13px; }
     .btn-hero-1 {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 14px 28px; border-radius: 999px;
+      padding: 14px 30px; border-radius: 999px;
       background: #ffffff; color: #1e1b4b;
-      font-weight: 800; font-size: 16px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.25);
+      font-weight: 800; font-size: 16.5px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
       transition: transform 0.15s ease;
     }
     .btn-hero-1:hover { transform: translateY(-2px); background: #fef9c3; }
     .btn-hero-2 {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 14px 26px; border-radius: 999px;
+      padding: 14px 28px; border-radius: 999px;
       background: rgba(15, 23, 42, 0.34); color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.55);
-      font-weight: 800; font-size: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.62);
+      font-weight: 800; font-size: 16.5px;
       backdrop-filter: blur(8px);
       transition: background 0.15s ease;
     }
-    .btn-hero-2:hover { background: rgba(15, 23, 42, 0.55); }
+    .btn-hero-2:hover { background: rgba(15, 23, 42, 0.56); }
     .hero-dots {
-      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 9px; z-index: 3;
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; z-index: 4;
     }
-    .hero-dot { width: 11px; height: 11px; border-radius: 999px; background: rgba(255,255,255,0.42); transition: all 0.25s; }
-    .hero-dot.active { width: 32px; background: #facc15; }
+    .hero-dot { width: 12px; height: 12px; border-radius: 999px; background: rgba(255,255,255,0.45); transition: all 0.25s; }
+    .hero-dot.active { width: 36px; background: #facc15; }
     .hero-arrow {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
-      width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.28); color: #fff; font-size: 24px;
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.30); color: #fff; font-size: 26px;
       display: none; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.25);
     }
-    .hero-arrow:hover { background: rgba(15, 23, 42, 0.52); }
+    .hero-arrow:hover { background: rgba(15, 23, 42, 0.56); }
     @media (min-width: 768px) { .hero-arrow { display: flex; } }
-    .hero-prev { left: 22px; }
-    .hero-next { right: 22px; }
+    .hero-prev { left: 24px; }
+    .hero-next { right: 24px; }
 
     /* Section Headers */
-    section { padding: 62px 0; }
-    .sec-head { text-align: center; max-width: 780px; margin: 0 auto 34px; }
-    .sec-title {
-      font-size: clamp(28px, 3.8vw, 40px);
-      font-weight: 800; color: #1e1b4b; line-height: 1.2; margin-bottom: 8px;
-    }
+    section { padding: 66px 0; }
+    .sec-head { text-align: center; max-width: 780px; margin: 0 auto 36px; }
+    .sec-title { font-size: clamp(29px, 3.8vw, 42px); font-weight: 800; color: #1e1b4b; line-height: 1.2; margin-bottom: 8px; }
     .sec-desc { font-size: 16.5px; color: var(--muted); }
 
     /* Udvash-Style Programs Section */
-    .programs-sec {
-      background: linear-gradient(180deg, #e0e7ff 0%, #f5f3ff 38%, #f8fafc 100%);
-    }
-    .udvash-filters {
-      display: grid; grid-template-columns: 1fr; gap: 12px;
-      max-width: 960px; margin: 0 auto 30px;
-    }
+    .programs-sec { background: linear-gradient(180deg, #e8e5ff 0%, #f5f3ff 36%, #ffffff 100%); }
+    .udvash-filters { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 980px; margin: 0 auto 32px; }
     @media (min-width: 720px) { .udvash-filters { grid-template-columns: 1fr 1fr 1fr; } }
     .u-select {
       width: 100%; padding: 13px 18px; border-radius: 12px;
@@ -264,7 +265,7 @@
     }
     .u-select:focus { border-color: #7c3aed; }
 
-    .programs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 24px; }
+    .programs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px; }
     .prog-card {
       background: #fff; border-radius: 20px; overflow: hidden;
       border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm);
@@ -273,8 +274,8 @@
     }
     .prog-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
     .prog-banner {
-      position: relative; padding: 24px 20px 22px; color: #fff;
-      min-height: 150px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+      position: relative; padding: 26px 20px 24px; color: #fff;
+      min-height: 162px; display: flex; flex-direction: column; justify-content: center; text-align: center;
       overflow: hidden;
     }
     .p-theme-magenta { background: linear-gradient(135deg, #be185d 0%, #581c87 100%); }
@@ -287,13 +288,13 @@
     .prog-banner-content { position: relative; z-index: 2; }
     .prog-card-tag {
       display: inline-block; background: #facc15; color: #0f172a;
-      font-weight: 800; font-size: 12px; padding: 3px 12px; border-radius: 999px; margin-bottom: 8px;
+      font-weight: 800; font-size: 12.5px; padding: 3px 13px; border-radius: 999px; margin-bottom: 9px;
     }
-    .prog-banner h3 { font-size: 21px; font-weight: 800; line-height: 1.26; text-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+    .prog-banner h3 { font-size: 21.5px; font-weight: 800; line-height: 1.26; text-shadow: 0 2px 10px rgba(0,0,0,0.28); }
     .prog-mode-pill {
-      display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700;
-      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
-      padding: 2px 10px; border-radius: 999px;
+      display: inline-block; margin-top: 9px; font-size: 12.5px; font-weight: 700;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32);
+      padding: 2px 11px; border-radius: 999px;
     }
     .prog-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
     .prog-sub { font-size: 14.5px; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
@@ -314,22 +315,21 @@
     .btn-u-details:hover, .btn-u-enroll:hover { filter: brightness(1.07); }
 
     /* Hall of Fame Achievers */
-    .achievers-sec { background: #ffffff; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+    .achievers-sec { background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
     .ach-counters { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 24px; }
     .ach-stat {
-      background: linear-gradient(135deg, #f5f3ff, #eff6ff);
-      border: 1.5px solid #ddd6fe; border-radius: 16px;
-      padding: 14px 26px; text-align: center; min-width: 175px;
+      background: #fff; border: 1.5px solid #ddd6fe; border-radius: 18px;
+      padding: 15px 28px; text-align: center; min-width: 180px; box-shadow: var(--shadow-sm);
     }
-    .ach-stat strong { display: block; font-size: 30px; font-weight: 800; color: #4338ca; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.1; }
-    .ach-stat span { font-size: 14px; font-weight: 700; color: #334155; }
-    .pill-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 26px; }
+    .ach-stat strong { display: block; font-size: 32px; font-weight: 800; color: #4338ca; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.1; }
+    .ach-stat span { font-size: 14.5px; font-weight: 700; color: #334155; }
+    .pill-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 28px; }
     .filter-pill {
-      padding: 9px 18px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
-      background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+      padding: 9px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
+      background: #fff; color: #334155; border: 1.5px solid #cbd5e1;
     }
     .filter-pill.active { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(79,70,229,0.28); }
-    .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+    .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
     .ach-card {
       background: #fff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden;
       box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
@@ -343,23 +343,23 @@
       font-size: 11.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
       box-shadow: 0 4px 12px rgba(217,119,6,0.38);
     }
-    .ach-info { padding: 15px 16px 17px; text-align: center; }
+    .ach-info { padding: 15px 16px 18px; text-align: center; }
     .ach-name { font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 9px; line-height: 1.25; }
     .ach-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-    .badge-drmc { background: #dbeafe; color: #1e3a8a; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
-    .badge-bnmpc { background: #dcfce7; color: #166534; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
+    .badge-drmc { background: #dbeafe; color: #1e3a8a; font-size: 13px; font-weight: 800; padding: 4px 13px; border-radius: 999px; }
+    .badge-bnmpc { background: #dcfce7; color: #166534; font-size: 13px; font-weight: 800; padding: 4px 13px; border-radius: 999px; }
 
-    /* Udvash-Style "অনন্য সব সেবা পরিক্রমা" Soft Green Grid */
+    /* Udvash-Style "অনন্য সব সেবা পরিক্রমা" */
     .seba-sec { background: #ffffff; }
     .seba-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
     .seba-card {
-      text-align: center; padding: 24px 18px; border-radius: 20px;
+      text-align: center; padding: 26px 18px; border-radius: 20px;
       background: #f8fafc; border: 1px solid #e2e8f0;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .seba-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); background: #fff; }
     .seba-ico {
-      width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 22px;
+      width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 22px;
       background: linear-gradient(135deg, #dcfce7, #bbf7d0);
       display: flex; align-items: center; justify-content: center; font-size: 32px;
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.16);
@@ -367,49 +367,37 @@
     .seba-card h3 { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
     .seba-card p { font-size: 14.5px; color: var(--muted); }
 
-    /* Mentor Spotlight */
+    /* Mentor & Portal & FAQ & Contact */
     .mentor-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      color: #fff; border-radius: 26px; padding: 34px 24px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4c1d95 100%);
+      color: #fff; border-radius: 26px; padding: 36px 26px;
       display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center;
       box-shadow: var(--shadow-lg);
     }
-    @media (min-width: 820px) { .mentor-card { grid-template-columns: 270px 1fr; padding: 44px; } }
+    @media (min-width: 820px) { .mentor-card { grid-template-columns: 270px 1fr; padding: 46px; } }
     .mentor-photo-box {
       width: 240px; height: 270px; margin: 0 auto; border-radius: 22px; overflow: hidden;
-      border: 3px solid rgba(250, 204, 21, 0.65);
+      border: 3px solid rgba(250, 204, 21, 0.7);
       background: linear-gradient(135deg, #4f46e5, #0f172a);
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     }
     .mentor-photo-box img { width: 100%; height: 100%; object-fit: cover; }
     .mentor-highlights { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 18px 0 22px; }
     @media (min-width: 640px) { .mentor-highlights { grid-template-columns: 1fr 1fr; } }
-    .mentor-hi { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); padding: 11px 14px; border-radius: 12px; font-size: 14.5px; color: #e2e8f0; }
+    .mentor-hi { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); padding: 11px 14px; border-radius: 12px; font-size: 14.5px; color: #f1f5f9; }
 
-    /* Digital Portal Showcase */
     .portal-showcase {
       background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 26px;
       box-shadow: var(--shadow-md); display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center;
     }
     @media (min-width: 860px) { .portal-showcase { grid-template-columns: 1fr 1.15fr; padding: 36px; } }
-    .ptab-btn {
-      width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px;
-      border: 1.5px solid var(--line); background: #f8fafc; margin-bottom: 10px;
-    }
+    .ptab-btn { width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: #f8fafc; margin-bottom: 10px; }
     .ptab-btn.active { background: #f5f3ff; border-color: #7c3aed; }
     .ptab-btn strong { display: block; font-size: 15.5px; color: var(--ink); }
     .ptab-btn span { font-size: 13.5px; color: var(--muted); }
-    .mockup-screen {
-      background: #0f172a; color: #f8fafc; border-radius: 20px; padding: 24px;
-      min-height: 290px; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .mock-row {
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 12px; padding: 11px 14px; margin-bottom: 9px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 14px;
-    }
+    .mockup-screen { background: #0f172a; color: #f8fafc; border-radius: 20px; padding: 24px; min-height: 290px; display: flex; flex-direction: column; justify-content: space-between; }
+    .mock-row { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 11px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
 
-    /* FAQ & Contact */
     .faq-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; }
     .faq-item { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
     .faq-q { width: 100%; padding: 17px 22px; text-align: left; font-weight: 700; font-size: 16.5px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -421,32 +409,25 @@
     .contact-card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 28px; box-shadow: var(--shadow-sm); }
     .map-frame { width: 100%; height: 100%; min-height: 300px; border: 0; border-radius: 22px; box-shadow: var(--shadow-sm); }
 
-    /* Footer */
-    footer { background: #1e1b4b; color: #cbd5e1; padding: 48px 0 28px; margin-top: 30px; }
+    footer { background: #2e1065; color: #e2e8f0; padding: 50px 0 28px; margin-top: 30px; }
     .foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; margin-bottom: 28px; }
-    .foot-h { color: #fff; font-weight: 800; font-size: 16.5px; margin-bottom: 12px; }
+    .foot-h { color: #fff; font-weight: 800; font-size: 17px; margin-bottom: 12px; }
     .foot-links { display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; }
     .foot-links a:hover { color: #facc15; }
-    .foot-bottom { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 13.5px; color: #94a3b8; }
+    .foot-bottom { border-top: 1px solid rgba(255,255,255,0.16); padding-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 13.5px; color: #cbd5e1; }
 
-    /* Mobile Dock */
     .mobile-dock {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 95;
-      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      background: rgba(30, 27, 75, 0.97); backdrop-filter: blur(12px);
       display: grid; grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid rgba(255,255,255,0.12);
+      border-top: 1px solid rgba(255,255,255,0.14);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) { .mobile-dock { display: none; } }
     .dock-item { color: #f8fafc; font-size: 11.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; }
     .dock-item span.ico { font-size: 19px; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 120;
-      background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(6px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-box { background: #fff; border-radius: 22px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 26px; box-shadow: var(--shadow-lg); position: relative; }
     .modal-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: #f1f5f9; font-size: 19px; font-weight: 700; color: #334155; }
@@ -462,13 +443,11 @@
 </head>
 <body>
 
-  <!-- Notice Ticker -->
   <div class="notice-bar" id="noticeBar">
     <div class="notice-pill">📢 Notice</div>
     <div class="notice-track-wrap"><div class="notice-track" id="noticeTrack"></div></div>
   </div>
 
-  <!-- Navbar -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
       <a href="#top" class="brand-link">
@@ -498,30 +477,17 @@
       <a href="#programs" onclick="closeMobileMenu()">📚 প্রোগ্রামসমূহ (Programs)</a>
       <a href="#achievers" onclick="closeMobileMenu()">🏆 আমাদের সাফল্য (DRMC & BNMPC)</a>
       <a href="#features" onclick="closeMobileMenu()">🌟 অনন্য সেবাসমূহ</a>
-      <a id="mPortalLink" href="portal.html">🎓 Student Portal Login</a>
+      <a id="mPortalLink" href="portal.html">🎓 Student & Admin Portal</a>
       <a href="#contact" onclick="closeMobileMenu()">📍 ক্যাম্পাস ও যোগাযোগ</a>
-      <a href="cms.html" style="color:#7c3aed;">✏️ Edit Website (Admin CMS)</a>
     </div>
   </header>
 
   <main id="top">
-    <!-- FULL-WIDTH UDVASH-STYLE HERO SLIDER -->
-    <div class="hero-full hero-theme-magenta" id="heroFull">
-      <img id="heroBgImg" class="hero-bg-img" alt="" style="display:none;" />
-      <div class="hero-glow-1"></div>
-      <div class="hero-glow-2"></div>
+    <!-- TRUE HORIZONTAL SLIDING FULL-WIDTH HERO CAROUSEL -->
+    <div class="hero-carousel" id="heroCarousel">
+      <div class="hero-track" id="heroTrack"></div>
       <button type="button" class="hero-arrow hero-prev" onclick="stepHero(-1)" aria-label="Previous">‹</button>
       <button type="button" class="hero-arrow hero-next" onclick="stepHero(1)" aria-label="Next">›</button>
-      <div class="hero-inner">
-        <div class="hero-kicker" id="heroKicker"></div>
-        <h1 class="hero-big-headline" id="heroHeadline"></h1>
-        <div class="hero-highlight-pill" id="heroHighlight"></div>
-        <p class="hero-sub" id="heroSub"></p>
-        <div class="hero-ctas">
-          <a id="heroPrimaryBtn" href="#achievers" class="btn-hero-1">সাফল্যের গ্যালারি দেখুন →</a>
-          <button id="heroSecondaryBtn" type="button" class="btn-hero-2">অনলাইন ভর্তি আবেদন</button>
-        </div>
-      </div>
       <div class="hero-dots" id="heroDots"></div>
     </div>
 
@@ -533,9 +499,9 @@
           <p class="sec-desc">আপনার ক্লাস ও লক্ষ্য অনুযায়ী সেরা ব্যাচ বেছে নিন — অফলাইন ক্লাস, প্রিন্টেড শিট ও ডিজিটাল এক্সাম।</p>
         </div>
         <div class="udvash-filters">
-          <select id="filterClass" class="u-select" onchange="renderPrograms()"></select>
-          <select id="filterMode" class="u-select" onchange="renderPrograms()"></select>
-          <select id="filterType" class="u-select" onchange="renderPrograms()"></select>
+          <select id="filterClass" class="u-select" autocomplete="off" onchange="renderPrograms()"></select>
+          <select id="filterMode" class="u-select" autocomplete="off" onchange="renderPrograms()"></select>
+          <select id="filterType" class="u-select" autocomplete="off" onchange="renderPrograms()"></select>
         </div>
         <div class="programs-grid" id="programsGrid"></div>
       </div>
@@ -574,7 +540,7 @@
             <div class="hero-kicker" id="mentorBadge" style="margin-bottom:10px;font-size:13.5px;"></div>
             <h2 style="font-size:clamp(26px,3.2vw,36px);font-weight:800;line-height:1.2;" id="mentorName">Jakaria Jibon</h2>
             <div style="color:#93c5fd;font-weight:700;font-size:16px;margin-bottom:14px;" id="mentorTitle"></div>
-            <p style="color:#e2e8f0;font-size:16px;" id="mentorBio"></p>
+            <p style="color:#f1f5f9;font-size:16px;" id="mentorBio"></p>
             <div class="mentor-highlights" id="mentorHighlights"></div>
             <div style="display:flex;flex-wrap:wrap;gap:12px;">
               <button type="button" class="btn-hero-1" style="padding:12px 24px;" onclick="openAdmissionModal('')">📝 ভর্তি আবেদন করুন</button>
@@ -654,7 +620,6 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer>
     <div class="container">
       <div class="foot-grid">
@@ -673,11 +638,10 @@
           </div>
         </div>
         <div>
-          <div class="foot-h">অ্যাপ, পোর্টাল ও কাস্টমাইজ</div>
+          <div class="foot-h">অ্যাপ ও পোর্টাল</div>
           <div class="foot-links">
             <a href="javascript:void(0)" onclick="triggerInstallApp()" style="color:#f472b6;font-weight:700;">📲 Install / Download Android App (.APK)</a>
             <a id="footPortal" href="portal.html">🎓 Student & Admin Portal</a>
-            <a href="cms.html" style="color:#facc15;font-weight:700;">✏️ Edit Website (Admin CMS)</a>
           </div>
         </div>
       </div>
@@ -688,7 +652,6 @@
     </div>
   </footer>
 
-  <!-- Mobile Dock -->
   <div class="mobile-dock">
     <a id="dockCall" href="tel:01705212151" class="dock-item"><span class="ico">📞</span>Call</a>
     <a id="dockWa" href="#" target="_blank" rel="noopener" class="dock-item"><span class="ico">💬</span>WhatsApp</a>
@@ -696,15 +659,10 @@
     <a id="dockPortal" href="portal.html" class="dock-item"><span class="ico">🎓</span>Portal</a>
   </div>
 
-  <!-- Details Modal -->
   <div class="modal-backdrop" id="detailsModal" onclick="if(event.target===this)closeModal('detailsModal')">
-    <div class="modal-box">
-      <button type="button" class="modal-close" onclick="closeModal('detailsModal')">×</button>
-      <div id="detailsModalBody"></div>
-    </div>
+    <div class="modal-box"><button type="button" class="modal-close" onclick="closeModal('detailsModal')">×</button><div id="detailsModalBody"></div></div>
   </div>
 
-  <!-- Admission Modal -->
   <div class="modal-backdrop" id="admissionModal" onclick="if(event.target===this)closeModal('admissionModal')">
     <div class="modal-box">
       <button type="button" class="modal-close" onclick="closeModal('admissionModal')">×</button>
@@ -730,19 +688,15 @@
     </div>
   </div>
 
-  <!-- Achiever Zoom Modal -->
   <div class="modal-backdrop" id="achModal" onclick="if(event.target===this)closeModal('achModal')">
-    <div class="modal-box" style="max-width:410px;text-align:center;">
-      <button type="button" class="modal-close" onclick="closeModal('achModal')">×</button>
-      <div id="achModalBody"></div>
-    </div>
+    <div class="modal-box" style="max-width:410px;text-align:center;"><button type="button" class="modal-close" onclick="closeModal('achModal')">×</button><div id="achModalBody"></div></div>
   </div>
 
   <script src="site-default-data.js"></script>
   <script>
-    const EJJ_API_URL = "https://rirfpanvcsbnsdhkhgic.supabase.co/functions/v1/dynamic-task";
-    const EJJ_ANON_KEY = "";
-    const EJJ_LOGO_FALLBACK = "logo.png";
+    const EJJ_API_URL = "__EJJ_API_URL__";
+    const EJJ_ANON_KEY = "__EJJ_ANON_KEY__";
+    const EJJ_LOGO_FALLBACK = "__EJJ_LOGO_FALLBACK__";
 
     let SITE = JSON.parse(JSON.stringify(window.EJJ_DEFAULT_SITE_DATA || {}));
     let heroIndex = 0;
@@ -750,29 +704,18 @@
     let selectedAchFilter = "All";
     let deferredInstallPrompt = null;
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
     function triggerInstallApp() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
         return;
       }
-      const apk = (SITE.brand && SITE.brand.apkUrl) || "https://github.com/almueed01/english-with-jakaria-jibon/releases/latest/download/english-with-jakaria-jibon.apk";
-      window.location.href = apk;
+      window.location.href = (SITE.brand && SITE.brand.apkUrl) || "https://github.com/almueed01/english-with-jakaria-jibon/releases/latest/download/english-with-jakaria-jibon.apk";
     }
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-    function apiHeaders() {
-      const h = { "Content-Type": "application/json" };
-      if (EJJ_ANON_KEY) { h["apikey"] = EJJ_ANON_KEY; h["Authorization"] = "Bearer " + EJJ_ANON_KEY; }
-      return h;
-    }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function apiHeaders() { const h = { "Content-Type": "application/json" }; if (EJJ_ANON_KEY) { h["apikey"] = EJJ_ANON_KEY; h["Authorization"] = "Bearer " + EJJ_ANON_KEY; } return h; }
     function buildWaUrl(text) {
       const num = String((SITE.brand && SITE.brand.whatsapp) || "8801705212151").replace(/[^0-9]/g, "");
       return "https://wa.me/" + num + "?text=" + encodeURIComponent(text || "আসসালামু আলাইকুম, English with Jakaria Jibon-এর ব্যাচ সম্পর্কে জানতে চাই।");
@@ -783,30 +726,17 @@
       document.title = (b.name || "English with Jakaria Jibon") + " | Academic & Admission English Care";
       document.getElementById("navBrandName").textContent = b.name || "English with Jakaria Jibon";
       document.getElementById("navBrandTag").textContent = b.tagline || "";
-
       const logoSrc = b.logoUrl || EJJ_LOGO_FALLBACK;
       const lw = document.getElementById("navLogoWrap");
-      if (logoSrc) {
-        lw.innerHTML = '<img src="' + esc(logoSrc) + '" alt="Logo" onerror="this.parentElement.textContent=\'EJJ\'">';
-      } else {
-        lw.textContent = "EJJ";
-      }
+      lw.innerHTML = logoSrc ? '<img src="' + esc(logoSrc) + '" alt="Logo" onerror="this.parentElement.textContent=\'EJJ\'">' : "EJJ";
 
-      const p1 = b.phone || "01705212151";
-      const p2 = b.phone2 || "01590022124";
+      const p1 = b.phone || "01705212151", p2 = b.phone2 || "01590022124";
       const portal = b.portalUrl || "portal.html";
       const wa = buildWaUrl("আসসালামু আলাইকুম, English with Jakaria Jibon-এর নতুন ব্যাচ সম্পর্কে জানতে চাই।");
 
-      document.getElementById("navPhone1").href = "tel:" + p1;
-      document.getElementById("navPhone1").textContent = "📞 " + p1;
-      if (p2) {
-        document.getElementById("navPhone2").style.display = "inline-flex";
-        document.getElementById("navPhone2").href = "tel:" + p2;
-        document.getElementById("navPhone2").textContent = "📞 " + p2;
-      } else {
-        document.getElementById("navPhone2").style.display = "none";
-      }
-
+      document.getElementById("navPhone1").href = "tel:" + p1; document.getElementById("navPhone1").textContent = "📞 " + p1;
+      document.getElementById("navPhone2").style.display = p2 ? "inline-flex" : "none";
+      document.getElementById("navPhone2").href = "tel:" + p2; document.getElementById("navPhone2").textContent = "📞 " + p2;
       document.getElementById("cPhone1").href = "tel:" + p1; document.getElementById("cPhone1").textContent = p1;
       document.getElementById("cPhone2").href = "tel:" + p2; document.getElementById("cPhone2").textContent = p2;
       document.getElementById("contactCall1").href = "tel:" + p1; document.getElementById("contactCall1").textContent = "📞 কল: " + p1;
@@ -815,9 +745,7 @@
       document.getElementById("dockCall").href = "tel:" + p1;
       document.getElementById("contactWaBtn").href = wa;
       document.getElementById("dockWa").href = wa;
-      ["mPortalLink", "showcasePortalBtn", "footPortal", "dockPortal"].forEach(id => {
-        const el = document.getElementById(id); if (el) el.href = portal;
-      });
+      ["mPortalLink", "showcasePortalBtn", "footPortal", "dockPortal"].forEach(id => { const el = document.getElementById(id); if (el) el.href = portal; });
 
       document.getElementById("contactBrand").textContent = b.name || "English with Jakaria Jibon";
       document.getElementById("contactAddr").textContent = b.address || "";
@@ -832,49 +760,68 @@
       document.getElementById("noticeTrack").innerHTML = notices.map(n => "<span>" + esc(n) + "</span>").join("");
     }
 
-    function renderHero() {
+    function handleHeroSecondary(action) {
+      if (action === "openWhatsApp") window.open(buildWaUrl(), "_blank");
+      else if (action === "openPortal") window.location.href = (SITE.brand && SITE.brand.portalUrl) || "portal.html";
+      else if (action === "downloadApk") triggerInstallApp();
+      else openAdmissionModal("");
+    }
+
+    function buildHeroSlides() {
       const slides = Array.isArray(SITE.heroSlides) && SITE.heroSlides.length ? SITE.heroSlides : [];
+      const track = document.getElementById("heroTrack");
+      track.innerHTML = slides.map(s => {
+        const isInstall = s.ctaPrimaryLink === "#install-app";
+        const pBtn = isInstall
+          ? '<button type="button" class="btn-hero-1" onclick="triggerInstallApp()">' + esc(s.ctaPrimaryText || "Install App") + '</button>'
+          : '<a href="' + esc(s.ctaPrimaryLink || "#programs") + '" class="btn-hero-1">' + esc(s.ctaPrimaryText || "দেখুন") + ' →</a>';
+        return (
+          '<div class="hero-slide hero-theme-' + esc(s.theme || "magenta") + '">' +
+            (s.imageUrl ? '<img class="hero-bg-img" src="' + esc(s.imageUrl) + '" alt="" />' : '') +
+            '<div class="hero-glow-1"></div><div class="hero-glow-2"></div>' +
+            '<div class="hero-inner">' +
+              (s.kicker || s.badge ? '<div class="hero-kicker">' + esc(s.kicker || s.badge) + '</div>' : '') +
+              '<h1 class="hero-big-headline">' + esc(s.bigHeadline || s.title || "") + '</h1>' +
+              (s.highlightBadge ? '<div class="hero-highlight-pill">' + esc(s.highlightBadge) + '</div>' : '') +
+              '<p class="hero-sub">' + esc(s.subtitle || "") + '</p>' +
+              '<div class="hero-ctas">' +
+                pBtn +
+                '<button type="button" class="btn-hero-2" onclick="handleHeroSecondary(\'' + esc(s.ctaSecondaryAction || "openAdmission") + '\')">' + esc(s.ctaSecondaryText || "অনলাইন ভর্তি আবেদন") + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+      updateHeroPosition();
+    }
+
+    function updateHeroPosition() {
+      const slides = Array.isArray(SITE.heroSlides) ? SITE.heroSlides : [];
       if (!slides.length) return;
       heroIndex = ((heroIndex % slides.length) + slides.length) % slides.length;
-      const s = slides[heroIndex];
-      document.getElementById("heroFull").className = "hero-full hero-theme-" + (s.theme || "magenta");
-      const bg = document.getElementById("heroBgImg");
-      if (s.imageUrl) { bg.src = s.imageUrl; bg.style.display = "block"; } else { bg.style.display = "none"; }
-
-      document.getElementById("heroKicker").textContent = s.kicker || s.badge || "";
-      document.getElementById("heroHeadline").textContent = s.bigHeadline || s.title || "";
-      const hi = document.getElementById("heroHighlight");
-      if (s.highlightBadge) { hi.textContent = s.highlightBadge; hi.style.display = "inline-block"; } else { hi.style.display = "none"; }
-      document.getElementById("heroSub").textContent = s.subtitle || "";
-
-      const pBtn = document.getElementById("heroPrimaryBtn");
-      pBtn.textContent = (s.ctaPrimaryText || "দেখুন") + " →";
-      if (s.ctaPrimaryLink === "#install-app") {
-        pBtn.href = "javascript:void(0)";
-        pBtn.onclick = () => triggerInstallApp();
-      } else {
-        pBtn.href = s.ctaPrimaryLink || "#programs";
-        pBtn.onclick = null;
-      }
-
-      const sBtn = document.getElementById("heroSecondaryBtn");
-      sBtn.textContent = s.ctaSecondaryText || "অনলাইন ভর্তি আবেদন";
-      sBtn.onclick = () => {
-        if (s.ctaSecondaryAction === "openWhatsApp") window.open(buildWaUrl(), "_blank");
-        else if (s.ctaSecondaryAction === "openPortal") window.location.href = (SITE.brand && SITE.brand.portalUrl) || "portal.html";
-        else if (s.ctaSecondaryAction === "downloadApk") triggerInstallApp();
-        else openAdmissionModal("");
-      };
-
+      document.getElementById("heroTrack").style.transform = "translateX(-" + (heroIndex * 100) + "%)";
       document.getElementById("heroDots").innerHTML = slides.map((_, idx) =>
         '<button type="button" class="hero-dot ' + (idx === heroIndex ? "active" : "") + '" onclick="goHero(' + idx + ')" aria-label="Slide ' + (idx + 1) + '"></button>'
       ).join("");
     }
-    function stepHero(d) { heroIndex += d; renderHero(); restartHeroTimer(); }
-    function goHero(i) { heroIndex = i; renderHero(); restartHeroTimer(); }
-    function restartHeroTimer() { if (heroTimer) clearInterval(heroTimer); heroTimer = setInterval(() => { heroIndex++; renderHero(); }, 6000); }
+    function stepHero(d) { heroIndex += d; updateHeroPosition(); restartHeroTimer(); }
+    function goHero(i) { heroIndex = i; updateHeroPosition(); restartHeroTimer(); }
+    function restartHeroTimer() { if (heroTimer) clearInterval(heroTimer); heroTimer = setInterval(() => { heroIndex++; updateHeroPosition(); }, 5200); }
 
-    function populateProgramFilters() {
+    // Touch swipe support for Hero Slider
+    (function () {
+      let startX = 0;
+      const el = document.getElementById("heroCarousel");
+      el.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+      el.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 45) stepHero(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      el.addEventListener("mouseenter", () => { if (heroTimer) clearInterval(heroTimer); });
+      el.addEventListener("mouseleave", restartHeroTimer);
+    })();
+
+    function populateProgramFilters(resetToAll) {
       const list = Array.isArray(SITE.programs) ? SITE.programs : [];
       const classes = ["All Class", ...Array.from(new Set(list.map(p => p.category).filter(Boolean)))];
       const modes = ["All Program", ...Array.from(new Set(list.map(p => p.mode).filter(Boolean)))];
@@ -883,16 +830,10 @@
       const fc = document.getElementById("filterClass");
       const fm = document.getElementById("filterMode");
       const ft = document.getElementById("filterType");
-      const curC = fc.value || "All Class";
-      const curM = fm.value || "All Program";
-      const curT = ft.value || "All Type";
-
       fc.innerHTML = classes.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
       fm.innerHTML = modes.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
       ft.innerHTML = types.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
-      if (classes.includes(curC)) fc.value = curC;
-      if (modes.includes(curM)) fm.value = curM;
-      if (types.includes(curT)) ft.value = curT;
+      if (resetToAll) { fc.value = "All Class"; fm.value = "All Program"; ft.value = "All Type"; }
     }
 
     function renderPrograms() {
@@ -907,7 +848,6 @@
         if (tVal !== "All Type" && (p.type || p.badge) !== tVal) return false;
         return true;
       });
-
       const grid = document.getElementById("programsGrid");
       if (!filtered.length) {
         grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--muted);font-weight:700;">এই ফিল্টারে কোনো প্রোগ্রাম পাওয়া যায়নি।</div>';
@@ -940,8 +880,7 @@
     }
 
     function openProgramDetails(idx) {
-      const p = (SITE.programs || [])[idx];
-      if (!p) return;
+      const p = (SITE.programs || [])[idx]; if (!p) return;
       const feats = (p.features || []).map(f => "<li style='margin-bottom:7px;'>✓ " + esc(f) + "</li>").join("");
       document.getElementById("detailsModalBody").innerHTML =
         '<h3 style="font-size:22px;font-weight:800;margin-bottom:6px;color:#1e1b4b;">' + esc(p.title) + '</h3>' +
@@ -973,11 +912,7 @@
         '<button type="button" class="filter-pill ' + (selectedAchFilter === p.k ? "active" : "") + '" onclick="setAchFilter(\'' + p.k + '\')">' + p.label + '</button>'
       ).join("");
 
-      const filtered = list.filter(a => {
-        if (selectedAchFilter === "All") return true;
-        return (a.institutions || []).includes(selectedAchFilter);
-      });
-
+      const filtered = list.filter(a => selectedAchFilter === "All" ? true : (a.institutions || []).includes(selectedAchFilter));
       document.getElementById("achieversGrid").innerHTML = filtered.map(a => {
         const realIdx = list.indexOf(a);
         const insts = a.institutions || [];
@@ -990,9 +925,7 @@
             '</div>' +
             '<div class="ach-info">' +
               '<div class="ach-name">' + esc(a.name) + '</div>' +
-              '<div class="ach-badges">' +
-                insts.map(ins => '<span class="' + (ins === "DRMC" ? "badge-drmc" : "badge-bnmpc") + '">' + esc(ins) + '</span>').join("") +
-              '</div>' +
+              '<div class="ach-badges">' + insts.map(ins => '<span class="' + (ins === "DRMC" ? "badge-drmc" : "badge-bnmpc") + '">' + esc(ins) + '</span>').join("") + '</div>' +
             '</div>' +
           '</article>'
         );
@@ -1001,15 +934,12 @@
     function setAchFilter(k) { selectedAchFilter = k; renderAchievers(); }
 
     function openAchModal(idx) {
-      const a = (SITE.achievers || [])[idx];
-      if (!a) return;
+      const a = (SITE.achievers || [])[idx]; if (!a) return;
       const insts = a.institutions || [];
       document.getElementById("achModalBody").innerHTML =
         '<img src="' + esc(a.photo || "") + '" alt="' + esc(a.name) + '" style="width:230px;height:265px;object-fit:cover;object-position:top;border-radius:18px;margin:0 auto 14px;box-shadow:0 12px 26px rgba(15,23,42,0.16);" />' +
         '<h3 style="font-size:22px;font-weight:800;margin-bottom:8px;">' + esc(a.name) + '</h3>' +
-        '<div class="ach-badges" style="margin-bottom:10px;">' +
-          insts.map(ins => '<span class="' + (ins === "DRMC" ? "badge-drmc" : "badge-bnmpc") + '">' + esc(ins) + '</span>').join("") +
-        '</div>' +
+        '<div class="ach-badges" style="margin-bottom:10px;">' + insts.map(ins => '<span class="' + (ins === "DRMC" ? "badge-drmc" : "badge-bnmpc") + '">' + esc(ins) + '</span>').join("") + '</div>' +
         '<p style="font-size:14.5px;color:var(--muted);">' + esc(a.session || "Admission Batch") + ' — English with Jakaria Jibon</p>';
       document.getElementById("achModal").classList.add("open");
     }
@@ -1021,11 +951,9 @@
       document.getElementById("mentorTitle").textContent = m.title || "";
       document.getElementById("mentorBio").textContent = m.bio || "";
       const box = document.getElementById("mentorPhotoBox");
-      if (m.photo) {
-        box.innerHTML = '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" />';
-      } else {
-        box.innerHTML = '<div style="font-size:64px;font-weight:800;color:#fde68a;font-family:\'Plus Jakarta Sans\',sans-serif;">JJ</div><div style="font-size:13px;color:#cbd5e1;margin-top:6px;">' + esc(m.name || "Jakaria Jibon") + '</div>';
-      }
+      box.innerHTML = m.photo
+        ? '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" />'
+        : '<div style="font-size:64px;font-weight:800;color:#fde68a;font-family:\'Plus Jakarta Sans\',sans-serif;">JJ</div><div style="font-size:13px;color:#cbd5e1;margin-top:6px;">' + esc(m.name || "Jakaria Jibon") + '</div>';
       document.getElementById("mentorHighlights").innerHTML = (m.highlights || []).map(h => '<div class="mentor-hi">✦ ' + esc(h) + '</div>').join("");
     }
 
@@ -1063,8 +991,7 @@
 
     async function submitHomeAdmission(e) {
       e.preventDefault();
-      const btn = document.getElementById("admSubmitBtn");
-      const st = document.getElementById("admStatus");
+      const btn = document.getElementById("admSubmitBtn"), st = document.getElementById("admStatus");
       const payload = {
         studentName: document.getElementById("admName").value.trim(),
         className: document.getElementById("admClass").value.trim(),
@@ -1076,19 +1003,14 @@
       };
       btn.disabled = true; btn.textContent = "জমা হচ্ছে..."; st.className = "status-msg";
       try {
-        const res = await fetch(EJJ_API_URL, {
-          method: "POST", headers: apiHeaders(),
-          body: JSON.stringify({ fn: "submitPublicOnlineAdmission", args: [payload] })
-        });
+        const res = await fetch(EJJ_API_URL, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ fn: "submitPublicOnlineAdmission", args: [payload] }) });
         const j = await res.json();
         if (j && j.ok && j.data && j.data.success) {
-          st.className = "status-msg status-ok";
-          st.textContent = "✅ " + (j.data.message || "আবেদন সফলভাবে জমা হয়েছে!");
+          st.className = "status-msg status-ok"; st.textContent = "✅ " + (j.data.message || "আবেদন সফলভাবে জমা হয়েছে!");
           document.getElementById("admissionForm").reset();
         } else { throw new Error((j && (j.error || (j.data && j.data.message))) || "Submit failed"); }
       } catch (err) {
-        st.className = "status-msg status-err";
-        st.textContent = "⚠️ " + (err.message || "অনলাইন সাবমিটে সমস্যা হয়েছে — সরাসরি WhatsApp-এ পাঠাতে পারেন।");
+        st.className = "status-msg status-err"; st.textContent = "⚠️ " + (err.message || "সাবমিটে সমস্যা হয়েছে — সরাসরি WhatsApp-এ পাঠান।");
       } finally { btn.disabled = false; btn.textContent = "✅ আবেদন জমা দিন"; }
     }
 
@@ -1099,10 +1021,10 @@
       window.open(buildWaUrl("আসসালামু আলাইকুম, আমি ভর্তি হতে চাই।\nনাম: " + name + "\nক্লাস/ব্যাচ: " + cls + (phone ? "\nমোবাইল: " + phone : "")), "_blank");
     }
 
-    function renderAll() {
+    function renderAll(resetFilters) {
       renderBrand();
-      renderHero();
-      populateProgramFilters();
+      buildHeroSlides();
+      populateProgramFilters(resetFilters);
       renderPrograms();
       renderAchievers();
       renderMentor();
@@ -1113,10 +1035,7 @@
     async function hydrateLiveCms() {
       if (!EJJ_API_URL || EJJ_API_URL.includes("__EJJ_")) return;
       try {
-        const res = await fetch(EJJ_API_URL, {
-          method: "POST", headers: apiHeaders(),
-          body: JSON.stringify({ fn: "getPublicBranding", args: [] })
-        });
+        const res = await fetch(EJJ_API_URL, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ fn: "getPublicBranding", args: [] }) });
         const j = await res.json();
         if (!j || !j.ok || !j.data) return;
         if (j.data.logoUrl && (!SITE.brand || !SITE.brand.logoUrl)) SITE.brand.logoUrl = j.data.logoUrl;
@@ -1126,7 +1045,7 @@
             SITE = Object.assign({}, SITE, remote);
             SITE.brand = Object.assign({}, (window.EJJ_DEFAULT_SITE_DATA || {}).brand || {}, remote.brand || {});
             if (!SITE.brand.logoUrl && j.data.logoUrl) SITE.brand.logoUrl = j.data.logoUrl;
-            renderAll();
+            renderAll(true);
             return;
           }
         }
@@ -1138,7 +1057,7 @@
     document.getElementById("mobileMenuBtn").addEventListener("click", () => document.getElementById("mobileDrawer").classList.toggle("open"));
     window.addEventListener("scroll", () => document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 12));
 
-    renderAll();
+    renderAll(true);
     restartHeroTimer();
     hydrateLiveCms();
   </script>
