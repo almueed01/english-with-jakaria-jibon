@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Customizer (CMS) — English with Jakaria Jibon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --pri:#1d4ed8; --ok:#059669; --err:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Hind Siliguri','Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    button { font-family:inherit; cursor:pointer; }
+    input, textarea, select { font-family:inherit; width:100%; padding:9px 12px; border-radius:10px; border:1px solid var(--line); font-size:14px; outline:none; background:#fff; }
+    input:focus, textarea:focus, select:focus { border-color:var(--pri); box-shadow:0 0 0 3px rgba(29,78,216,0.12); }
+    label { display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px; }
+
+    /* Login Gate */
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px; background:linear-gradient(135deg,#0f172a,#1e3a8a); }
+    .login-card { background:#fff; border-radius:22px; padding:30px 26px; width:100%; max-width:410px; box-shadow:0 24px 50px rgba(0,0,0,0.3); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border-radius:11px; font-weight:700; font-size:14px; border:none; transition:opacity .15s; }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .btn-pri { background:linear-gradient(135deg,#1d4ed8,#1e40af); color:#fff; }
+    .btn-ok { background:linear-gradient(135deg,#059669,#047857); color:#fff; }
+    .btn-out { background:#fff; color:var(--ink); border:1px solid var(--line); }
+    .btn-danger { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
+    .btn-sm { padding:6px 11px; font-size:12.5px; border-radius:8px; }
+
+    /* App Shell */
+    .topbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:12px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 6px 20px rgba(15,23,42,0.2); }
+    .topbar-left { display:flex; align-items:center; gap:10px; }
+    .topbar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .size-pill { font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.12); color:#e2e8f0; }
+    .size-pill.warn { background:#fef3c7; color:#92400e; }
+    .wrap { max-width:1100px; margin:20px auto; padding:0 16px 60px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .tab-btn { padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:13.5px; color:#334155; }
+    .tab-btn.active { background:var(--pri); color:#fff; border-color:var(--pri); }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .card { background:var(--card); border:1px solid #e2e8f0; border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 4px 14px rgba(15,23,42,0.04); }
+    .card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #f1f5f9; }
+    .grid-2 { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media(min-width:680px){ .grid-2 { grid-template-columns:1fr 1fr; } }
+    .grid-3 { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media(min-width:780px){ .grid-3 { grid-template-columns:1fr 1fr 1fr; } }
+    .item-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:15px; margin-bottom:12px; }
+    .item-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .thumb-preview { width:72px; height:84px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1; background:#e2e8f0; }
+    .banner-preview { width:160px; height:72px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1; background:#e2e8f0; }
+    .toast { position:fixed; bottom:20px; right:20px; z-index:99; padding:12px 18px; border-radius:12px; font-weight:700; font-size:14px; color:#fff; background:#0f172a; box-shadow:0 12px 30px rgba(0,0,0,0.25); display:none; max-width:360px; }
+    .toast.show { display:block; }
+    .toast.ok { background:#059669; }
+    .toast.err { background:#dc2626; }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Login Gate -->
+  <div id="loginGate" class="login-wrap">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#1d4ed8,#0f172a);color:#fff;font-weight:800;font-size:20px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">EJJ</div>
+        <h2 style="font-size:21px;font-weight:800;">Website Customizer (CMS)</h2>
+        <p style="font-size:13.5px;color:var(--muted);">আপনার ERP Admin Username ও Password দিয়ে লগইন করুন</p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div style="margin-bottom:12px;">
+          <label>Admin Username</label>
+          <input type="text" id="loginUser" required autocomplete="username" placeholder="e.g., admin" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>Password</label>
+          <input type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <div id="loginErr" style="color:var(--err);font-size:13px;font-weight:700;margin-bottom:10px;display:none;"></div>
+        <button type="submit" id="loginBtn" class="btn btn-pri" style="width:100%;padding:12px;">🔐 লগইন করুন (Sign In)</button>
+      </form>
+      <div style="text-align:center;margin-top:14px;font-size:13px;">
+        <a href="index.html" style="color:var(--pri);font-weight:700;">← ওয়েবসাইটে ফিরে যান</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main CMS Workspace -->
+  <div id="cmsApp" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong style="font-size:16.5px;">⚙️ EJJ Website Customizer</strong>
+        <span id="sizePill" class="size-pill">Size: 0 KB</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" target="_blank" class="btn btn-out btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);">👁️ লাইভ সাইট দেখুন</a>
+        <button type="button" id="publishBtn" class="btn btn-ok btn-sm" onclick="publishToCloud()">🚀 সেভ ও লাইভ পাবলিশ</button>
+        <button type="button" class="btn btn-out btn-sm" onclick="logoutCms()">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('general', this)">🏠 সাধারণ তথ্য ও নোটিশ</button>
+        <button type="button" class="tab-btn" onclick="switchTab('hero', this)">🖼️ হিরো স্লাইডার</button>
+        <button type="button" class="tab-btn" onclick="switchTab('programs', this)">📚 প্রোগ্রাম ও ব্যাচ</button>
+        <button type="button" class="tab-btn" onclick="switchTab('achievers', this)">🏆 সাফল্যের গ্যালারি</button>
+        <button type="button" class="tab-btn" onclick="switchTab('mentor', this)">👨‍🏫 মেন্টর ও সেবাসমূহ</button>
+        <button type="button" class="tab-btn" onclick="switchTab('faq', this)">❓ FAQ ও ব্যাকআপ</button>
+      </div>
+
+      <!-- TAB 1: General & Notice -->
+      <div id="tab-general" class="panel active">
+        <div class="card">
+          <div class="card-head"><h3>প্রতিষ্ঠানের মূল তথ্য ও যোগাযোগ</h3></div>
+          <div class="grid-2">
+            <div><label>Brand / Website Name</label><input id="g_name" oninput="syncGeneral()" /></div>
+            <div><label>Tagline (সাবটাইটেল)</label><input id="g_tagline" oninput="syncGeneral()" /></div>
+            <div><label>Helpline Phone</label><input id="g_phone" oninput="syncGeneral()" /></div>
+            <div><label>WhatsApp Number (880 সহ)</label><input id="g_whatsapp" oninput="syncGeneral()" /></div>
+            <div><label>Campus Address</label><input id="g_address" oninput="syncGeneral()" /></div>
+            <div><label>Android App (.APK) Download URL</label><input id="g_apkUrl" oninput="syncGeneral()" /></div>
+            <div><label>Google Map Embed URL</label><input id="g_mapEmbedUrl" oninput="syncGeneral()" /></div>
+            <div><label>Copyright Text</label><input id="g_copyright" oninput="syncGeneral()" /></div>
+          </div>
+          <div style="margin-top:14px;">
+            <label>Custom Logo Upload (অপশনাল — অটো রিসাইজ হবে)</label>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <img id="g_logoPreview" class="thumb-preview" style="width:54px;height:54px;" alt="Logo" />
+              <input type="file" accept="image/*" style="max-width:260px;" onchange="uploadCompressedImage(this, 160, 160, 0.8, url => { CMS.brand.logoUrl = url; renderGeneral(); updateSizeMeter(); })" />
+              <button type="button" class="btn btn-danger btn-sm" onclick="CMS.brand.logoUrl='';renderGeneral();updateSizeMeter();">Remove Logo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📢 টপ লাইভ নোটিশ টিকার (Notice Bar)</h3>
+            <button type="button" class="btn btn-pri btn-sm" onclick="CMS.notices.push('নতুন নোটিশ এখানে লিখুন...');renderGeneral();updateSizeMeter();">+ নোটিশ যোগ করুন</button>
+          </div>
+          <div id="noticesEditor"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>📊 হিরো স্ট্যাটস (৪টি হাইলাইট বক্স)</h3></div>
+          <div class="grid-2" id="statsEditor"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Hero Sliders -->
+      <div id="tab-hero" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>🖼️ হোমপেজ হিরো স্লাইডার (Banners)</h3>
+            <button type="button" class="btn btn-pri btn-sm" onclick="addHeroSlide()">+ নতুন স্লাইড যোগ করুন</button>
+          </div>
+          <div id="heroEditor"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Programs -->
+      <div id="tab-programs" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>📚 প্রোগ্রাম ও ব্যাচ কার্ডসমূহ</h3>
+            <button type="button" class="btn btn-pri btn-sm" onclick="addProgram()">+ নতুন ব্যাচ / প্রোগ্রাম যোগ করুন</button>
+          </div>
+          <div id="programsEditor"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Achievers -->
+      <div id="tab-achievers" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>🏆 সাফল্যের গ্যালারি (DRMC / BNMPC Achievers)</h3>
+            <button type="button" class="btn btn-pri btn-sm" onclick="addAchiever()">+ নতুন শিক্ষার্থী যোগ করুন</button>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">যেকোনো শিক্ষার্থীর ছবি আপলোড করলে সেটি অটোমেটিক স্টুডিও পোর্ট্রেট (`260×300`) সাইজে কম্প্রেস হয়ে যাবে।</p>
+          <div id="achieversEditor"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Mentor & Features -->
+      <div id="tab-mentor" class="panel">
+        <div class="card">
+          <div class="card-head"><h3>👨‍🏫 মেন্টর পরিচিতি (Jakaria Jibon Sir)</h3></div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+            <img id="m_photoPreview" class="thumb-preview" alt="Mentor" />
+            <div>
+              <label>স্যারের ছবি আপলোড করুন (অটো-কম্প্রেস হবে)</label>
+              <input type="file" accept="image/*" style="max-width:270px;margin-bottom:6px;" onchange="uploadCompressedImage(this, 320, 360, 0.76, url => { CMS.mentor.photo = url; renderMentorEd(); updateSizeMeter(); })" />
+              <button type="button" class="btn btn-danger btn-sm" onclick="CMS.mentor.photo='';renderMentorEd();updateSizeMeter();">ছবি মুছুন</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label>Name</label><input id="m_name" oninput="syncMentor()" /></div>
+            <div><label>Title / Designation</label><input id="m_title" oninput="syncMentor()" /></div>
+          </div>
+          <div style="margin-top:10px;"><label>Top Badge</label><input id="m_badge" oninput="syncMentor()" /></div>
+          <div style="margin-top:10px;"><label>Bio / পরিচিতি</label><textarea id="m_bio" rows="3" oninput="syncMentor()"></textarea></div>
+          <div style="margin-top:10px;"><label>Highlights (প্রতি লাইনে ১টি পয়েন্ট)</label><textarea id="m_highlights" rows="4" oninput="syncMentor()"></textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>🌟 অনন্য সেবাসমূহ (Why Choose Us)</h3>
+            <button type="button" class="btn btn-pri btn-sm" onclick="CMS.features.push({icon:'✨',title:'নতুন সুবিধা',desc:'বিস্তারিত লিখুন'});renderFeaturesEd();updateSizeMeter();">+ সুবিধা যোগ করুন</button>
+          </div>
+          <div id="featuresEditor"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: FAQ & Backup -->
+      <div id="tab-faq" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>❓ সাধারণ প্রশ্নোত্তর (FAQ)</h3>
+            <button type="button" class="btn btn-pri btn-sm" onclick="CMS.faqs.push({q:'নতুন প্রশ্ন?',a:'উত্তর এখানে লিখুন'});renderFaqEd();updateSizeMeter();">+ প্রশ্ন যোগ করুন</button>
+          </div>
+          <div id="faqEditor"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>💾 ব্যাকআপ ও রিসেট (Backup & Restore)</h3></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button type="button" class="btn btn-out" onclick="exportBackupJson()">⬇️ ব্যাকআপ JSON ডাউনলোড</button>
+            <label class="btn btn-out" style="margin:0;cursor:pointer;">⬆️ JSON ইমপোর্ট করুন <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(this)" /></label>
+            <button type="button" class="btn btn-danger" onclick="resetToDefault()">♻️ ডিফল্ট ডিজাইনে ফিরিয়ে নিন</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="site-default-data.js"></script>
+  <script>
+    const EJJ_API_URL = "https://rirfpanvcsbnsdhkhgic.supabase.co/functions/v1/dynamic-task";
+    const EJJ_ANON_KEY = "";
+    const TOKEN_KEY = "ejj_cms_admin_token";
+
+    let ADMIN_TOKEN = sessionStorage.getItem(TOKEN_KEY) || "";
+    let CMS = JSON.parse(JSON.stringify(window.EJJ_DEFAULT_SITE_DATA || {}));
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function apiHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (EJJ_ANON_KEY) { h["apikey"] = EJJ_ANON_KEY; h["Authorization"] = "Bearer " + EJJ_ANON_KEY; }
+      return h;
+    }
+    function showToast(msg, type) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show " + (type || "");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.className = "toast", 3400);
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      const err = document.getElementById("loginErr");
+      err.style.display = "none";
+      btn.disabled = true; btn.textContent = "যাচাই হচ্ছে...";
+      try {
+        const res = await fetch(EJJ_API_URL, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({
+            fn: "verifyLogin",
+            args: ["admin", document.getElementById("loginUser").value.trim(), document.getElementById("loginPass").value]
+          })
+        });
+        const j = await res.json();
+        if (j && j.ok && j.data && j.data.success && j.data.token) {
+          ADMIN_TOKEN = j.data.token;
+          sessionStorage.setItem(TOKEN_KEY, ADMIN_TOKEN);
+          await enterCms();
+        } else {
+          throw new Error((j && ((j.data && j.data.message) || j.error)) || "Invalid credentials");
+        }
+      } catch (ex) {
+        err.textContent = "⚠️ " + (ex.message || "লগইন ব্যর্থ হয়েছে");
+        err.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "🔐 লগইন করুন (Sign In)";
+      }
+    }
+
+    function logoutCms() {
+      ADMIN_TOKEN = "";
+      sessionStorage.removeItem(TOKEN_KEY);
+      document.getElementById("cmsApp").style.display = "none";
+      document.getElementById("loginGate").style.display = "flex";
+    }
+
+    async function enterCms() {
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("cmsApp").style.display = "block";
+      try {
+        const res = await fetch(EJJ_API_URL, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ fn: "getPublicBranding", args: [] })
+        });
+        const j = await res.json();
+        if (j && j.ok && j.data && j.data.ejj_homepage_cms_v1) {
+          const remote = JSON.parse(j.data.ejj_homepage_cms_v1);
+          if (remote && typeof remote === "object") {
+            CMS = Object.assign({}, JSON.parse(JSON.stringify(window.EJJ_DEFAULT_SITE_DATA)), remote);
+            CMS.brand = Object.assign({}, (window.EJJ_DEFAULT_SITE_DATA || {}).brand || {}, remote.brand || {});
+          }
+        }
+      } catch (_) {}
+      renderAllEditors();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("tab-" + id).classList.add("active");
+    }
+
+    function updateSizeMeter() {
+      const kb = Math.round(new Blob([JSON.stringify(CMS)]).size / 1024);
+      const pill = document.getElementById("sizePill");
+      pill.textContent = "Data: " + kb + " KB / 350 KB";
+      pill.className = "size-pill" + (kb > 320 ? " warn" : "");
+      return kb;
+    }
+
+    function uploadCompressedImage(input, maxW, maxH, quality, cb) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height;
+          const ratio = Math.min(maxW / w, maxH / h, 1);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality || 0.75);
+          cb(dataUrl);
+          showToast("✅ ছবি অপ্টিমাইজ করে যোগ করা হয়েছে!", "ok");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      input.value = "";
+    }
+
+    function renderGeneral() {
+      const b = CMS.brand || {};
+      ["name", "tagline", "phone", "whatsapp", "address", "apkUrl", "mapEmbedUrl", "copyright"].forEach(k => {
+        const el = document.getElementById("g_" + k);
+        if (el) el.value = b[k] || "";
+      });
+      document.getElementById("g_logoPreview").src = b.logoUrl || "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><rect width='60' height='60' fill='%231d4ed8'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='18'>EJJ</text></svg>";
+
+      document.getElementById("noticesEditor").innerHTML = (CMS.notices || []).map((n, i) =>
+        '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+          '<input value="' + esc(n) + '" oninput="CMS.notices[' + i + ']=this.value;updateSizeMeter();" />' +
+          '<button type="button" class="btn btn-danger btn-sm" onclick="CMS.notices.splice(' + i + ',1);renderGeneral();updateSizeMeter();">✕</button>' +
+        '</div>'
+      ).join("");
+
+      document.getElementById("statsEditor").innerHTML = (CMS.stats || []).map((st, i) =>
+        '<div class="item-box" style="margin:0;">' +
+          '<div class="grid-2">' +
+            '<div><label>Number / Value</label><input value="' + esc(st.value) + '" oninput="CMS.stats[' + i + '].value=this.value;updateSizeMeter();" /></div>' +
+            '<div><label>Label</label><input value="' + esc(st.label) + '" oninput="CMS.stats[' + i + '].label=this.value;updateSizeMeter();" /></div>' +
+          '</div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function syncGeneral() {
+      ["name", "tagline", "phone", "whatsapp", "address", "apkUrl", "mapEmbedUrl", "copyright"].forEach(k => {
+        CMS.brand[k] = document.getElementById("g_" + k).value;
+      });
+      updateSizeMeter();
+    }
+
+    function addHeroSlide() {
+      CMS.heroSlides.push({
+        id: "slide_" + Date.now(),
+        badge: "✨ NEW UPDATE",
+        title: "নতুন ব্যানার শিরোনাম",
+        subtitle: "এখানে সংক্ষিপ্ত বিবরণ লিখুন।",
+        ctaPrimaryText: "বিস্তারিত দেখুন",
+        ctaPrimaryLink: "#programs",
+        ctaSecondaryText: "ভর্তি আবেদন করুন",
+        ctaSecondaryAction: "openAdmission",
+        theme: "indigo",
+        imageUrl: ""
+      });
+      renderHeroEd(); updateSizeMeter();
+    }
+
+    function renderHeroEd() {
+      document.getElementById("heroEditor").innerHTML = (CMS.heroSlides || []).map((s, i) =>
+        '<div class="item-box">' +
+          '<div class="item-bar"><strong>Slide #' + (i + 1) + '</strong>' +
+            '<div style="display:flex;gap:6px;">' +
+              (i > 0 ? '<button type="button" class="btn btn-out btn-sm" onclick="moveArr(CMS.heroSlides,' + i + ',-1);renderHeroEd();">↑</button>' : '') +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="CMS.heroSlides.splice(' + i + ',1);renderHeroEd();updateSizeMeter();">Delete</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div><label>Top Badge</label><input value="' + esc(s.badge) + '" oninput="CMS.heroSlides[' + i + '].badge=this.value;updateSizeMeter();" /></div>' +
+            '<div><label>Color Theme</label><select onchange="CMS.heroSlides[' + i + '].theme=this.value;updateSizeMeter();">' +
+              ['indigo','emerald','navy'].map(t => '<option value="' + t + '" ' + (s.theme===t?'selected':'') + '>' + t + '</option>').join('') +
+            '</select></div>' +
+          '</div>' +
+          '<div style="margin-top:8px;"><label>Headline (শিরোনাম)</label><input value="' + esc(s.title) + '" oninput="CMS.heroSlides[' + i + '].title=this.value;updateSizeMeter();" /></div>' +
+          '<div style="margin-top:8px;"><label>Subtitle (বিবরণ)</label><textarea rows="2" oninput="CMS.heroSlides[' + i + '].subtitle=this.value;updateSizeMeter();">' + esc(s.subtitle) + '</textarea></div>' +
+          '<div class="grid-3" style="margin-top:8px;">' +
+            '<div><label>Primary Button Text</label><input value="' + esc(s.ctaPrimaryText) + '" oninput="CMS.heroSlides[' + i + '].ctaPrimaryText=this.value;" /></div>' +
+            '<div><label>Primary Link (#achievers / portal.html)</label><input value="' + esc(s.ctaPrimaryLink) + '" oninput="CMS.heroSlides[' + i + '].ctaPrimaryLink=this.value;" /></div>' +
+            '<div><label>Secondary Action</label><select onchange="CMS.heroSlides[' + i + '].ctaSecondaryAction=this.value;">' +
+              '<option value="openAdmission" ' + (s.ctaSecondaryAction==='openAdmission'?'selected':'') + '>Open Online Admission</option>' +
+              '<option value="openWhatsApp" ' + (s.ctaSecondaryAction==='openWhatsApp'?'selected':'') + '>Open WhatsApp</option>' +
+              '<option value="downloadApk" ' + (s.ctaSecondaryAction==='downloadApk'?'selected':'') + '>Download APK</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+            (s.imageUrl ? '<img src="' + esc(s.imageUrl) + '" class="banner-preview" />' : '') +
+            '<input type="file" accept="image/*" style="max-width:260px;" onchange="uploadCompressedImage(this, 960, 420, 0.72, url => { CMS.heroSlides[' + i + '].imageUrl = url; renderHeroEd(); updateSizeMeter(); })" />' +
+            (s.imageUrl ? '<button type="button" class="btn btn-danger btn-sm" onclick="CMS.heroSlides[' + i + '].imageUrl=\'\';renderHeroEd();updateSizeMeter();">Remove BG</button>' : '') +
+          '</div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function addProgram() {
+      CMS.programs.unshift({
+        id: "prog_" + Date.now(),
+        category: "Class 9-10 / SSC",
+        mode: "Offline / Hybrid",
+        badge: "New Batch",
+        title: "নতুন ব্যাচের নাম",
+        subtitle: "সংক্ষিপ্ত বিবরণ",
+        startInfo: "ভর্তি চলছে",
+        feeTag: "মাসিক ব্যাচ",
+        accent: "indigo",
+        imageUrl: "",
+        features: ["সপ্তাহে ৩ দিন ক্লাস", "প্রিন্টেড লেকচার শিট", "সাপ্তাহিক মডেল টেস্ট"]
+      });
+      renderProgramsEd(); updateSizeMeter();
+    }
+
+    function renderProgramsEd() {
+      document.getElementById("programsEditor").innerHTML = (CMS.programs || []).map((p, i) =>
+        '<div class="item-box">' +
+          '<div class="item-bar"><strong>' + esc(p.title || ("Program #" + (i + 1))) + '</strong>' +
+            '<div style="display:flex;gap:6px;">' +
+              (i > 0 ? '<button type="button" class="btn btn-out btn-sm" onclick="moveArr(CMS.programs,' + i + ',-1);renderProgramsEd();">↑</button>' : '') +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="CMS.programs.splice(' + i + ',1);renderProgramsEd();updateSizeMeter();">Delete</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div><label>Title (ব্যাচের নাম)</label><input value="' + esc(p.title) + '" oninput="CMS.programs[' + i + '].title=this.value;updateSizeMeter();" /></div>' +
+            '<div><label>Category (ফিল্টার ট্যাব)</label><input value="' + esc(p.category) + '" oninput="CMS.programs[' + i + '].category=this.value;updateSizeMeter();" /></div>' +
+            '<div><label>Mode (Offline/Online)</label><input value="' + esc(p.mode) + '" oninput="CMS.programs[' + i + '].mode=this.value;" /></div>' +
+            '<div><label>Badge</label><input value="' + esc(p.badge) + '" oninput="CMS.programs[' + i + '].badge=this.value;" /></div>' +
+            '<div><label>Start / Routine Info</label><input value="' + esc(p.startInfo) + '" oninput="CMS.programs[' + i + '].startInfo=this.value;" /></div>' +
+            '<div><label>Fee / Offer Tag</label><input value="' + esc(p.feeTag) + '" oninput="CMS.programs[' + i + '].feeTag=this.value;" /></div>' +
+          '</div>' +
+          '<div style="margin-top:8px;"><label>Subtitle</label><input value="' + esc(p.subtitle) + '" oninput="CMS.programs[' + i + '].subtitle=this.value;" /></div>' +
+          '<div style="margin-top:8px;"><label>ব্যাচের সুবিধাসমূহ (প্রতি লাইনে ১টি পয়েন্ট)</label><textarea rows="4" oninput="CMS.programs[' + i + '].features=this.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);updateSizeMeter();">' + esc((p.features || []).join("\n")) + '</textarea></div>' +
+          '<div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+            (p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" class="banner-preview" />' : '') +
+            '<input type="file" accept="image/*" style="max-width:260px;" onchange="uploadCompressedImage(this, 600, 320, 0.72, url => { CMS.programs[' + i + '].imageUrl = url; renderProgramsEd(); updateSizeMeter(); })" />' +
+            (p.imageUrl ? '<button type="button" class="btn btn-danger btn-sm" onclick="CMS.programs[' + i + '].imageUrl=\'\';renderProgramsEd();updateSizeMeter();">Remove Image</button>' : '') +
+          '</div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function addAchiever() {
+      CMS.achievers.unshift({
+        id: "ach_" + Date.now(),
+        name: "Student Name",
+        photo: "",
+        institutions: ["DRMC"],
+        drmcShift: "Morning Shift",
+        bnmpc: false,
+        session: "Admission Batch"
+      });
+      renderAchieversEd(); updateSizeMeter();
+    }
+
+    function toggleAchInst(i, inst, checked) {
+      const a = CMS.achievers[i];
+      const set = new Set(a.institutions || []);
+      if (checked) set.add(inst); else set.delete(inst);
+      a.institutions = Array.from(set);
+      if (inst === "BNMPC") a.bnmpc = checked;
+      updateSizeMeter();
+    }
+
+    function renderAchieversEd() {
+      document.getElementById("achieversEditor").innerHTML = (CMS.achievers || []).map((a, i) => {
+        const hasDrmc = (a.institutions || []).includes("DRMC");
+        const hasBnmpc = a.bnmpc || (a.institutions || []).includes("BNMPC");
+        return (
+          '<div class="item-box">' +
+            '<div class="item-bar"><strong>#' + (i + 1) + ' — ' + esc(a.name) + '</strong>' +
+              '<div style="display:flex;gap:6px;">' +
+                (i > 0 ? '<button type="button" class="btn btn-out btn-sm" onclick="moveArr(CMS.achievers,' + i + ',-1);renderAchieversEd();">↑</button>' : '') +
+                '<button type="button" class="btn btn-danger btn-sm" onclick="CMS.achievers.splice(' + i + ',1);renderAchieversEd();updateSizeMeter();">Delete</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;">' +
+              '<div>' +
+                '<img src="' + esc(a.photo || "") + '" class="thumb-preview" alt="" />' +
+                '<input type="file" accept="image/*" style="max-width:190px;margin-top:6px;" onchange="uploadCompressedImage(this, 260, 300, 0.72, url => { CMS.achievers[' + i + '].photo = url; renderAchieversEd(); updateSizeMeter(); })" />' +
+              '</div>' +
+              '<div style="flex:1;min-width:240px;" class="grid-2">' +
+                '<div><label>Student Name</label><input value="' + esc(a.name) + '" oninput="CMS.achievers[' + i + '].name=this.value;updateSizeMeter();" /></div>' +
+                '<div><label>DRMC Shift / Detail</label><input value="' + esc(a.drmcShift || "") + '" oninput="CMS.achievers[' + i + '].drmcShift=this.value;updateSizeMeter();" placeholder="Morning & Day Shift" /></div>' +
+                '<div style="display:flex;gap:16px;align-items:center;padding-top:8px;">' +
+                  '<label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" style="width:auto;" ' + (hasDrmc ? 'checked' : '') + ' onchange="toggleAchInst(' + i + ',\'DRMC\',this.checked)" /> DRMC</label>' +
+                  '<label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" style="width:auto;" ' + (hasBnmpc ? 'checked' : '') + ' onchange="toggleAchInst(' + i + ',\'BNMPC\',this.checked)" /> BNMPC</label>' +
+                '</div>' +
+                '<div><label>Session / Batch</label><input value="' + esc(a.session || "Admission Batch") + '" oninput="CMS.achievers[' + i + '].session=this.value;" /></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function renderMentorEd() {
+      const m = CMS.mentor || {};
+      document.getElementById("m_name").value = m.name || "";
+      document.getElementById("m_title").value = m.title || "";
+      document.getElementById("m_badge").value = m.badge || "";
+      document.getElementById("m_bio").value = m.bio || "";
+      document.getElementById("m_highlights").value = (m.highlights || []).join("\n");
+      document.getElementById("m_photoPreview").src = m.photo || "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='92'><rect width='80' height='92' fill='%230f172a'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23fde68a' font-family='sans-serif' font-weight='bold' font-size='26'>JJ</text></svg>";
+    }
+    function syncMentor() {
+      CMS.mentor.name = document.getElementById("m_name").value;
+      CMS.mentor.title = document.getElementById("m_title").value;
+      CMS.mentor.badge = document.getElementById("m_badge").value;
+      CMS.mentor.bio = document.getElementById("m_bio").value;
+      CMS.mentor.highlights = document.getElementById("m_highlights").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      updateSizeMeter();
+    }
+
+    function renderFeaturesEd() {
+      document.getElementById("featuresEditor").innerHTML = (CMS.features || []).map((f, i) =>
+        '<div class="item-box">' +
+          '<div class="grid-3">' +
+            '<div><label>Emoji Icon</label><input value="' + esc(f.icon) + '" oninput="CMS.features[' + i + '].icon=this.value;" /></div>' +
+            '<div><label>Title</label><input value="' + esc(f.title) + '" oninput="CMS.features[' + i + '].title=this.value;" /></div>' +
+            '<div style="display:flex;align-items:flex-end;justify-content:flex-end;"><button type="button" class="btn btn-danger btn-sm" onclick="CMS.features.splice(' + i + ',1);renderFeaturesEd();updateSizeMeter();">Delete</button></div>' +
+          '</div>' +
+          '<div style="margin-top:8px;"><label>Description</label><input value="' + esc(f.desc) + '" oninput="CMS.features[' + i + '].desc=this.value;" /></div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function renderFaqEd() {
+      document.getElementById("faqEditor").innerHTML = (CMS.faqs || []).map((f, i) =>
+        '<div class="item-box">' +
+          '<div class="item-bar"><strong>FAQ #' + (i + 1) + '</strong><button type="button" class="btn btn-danger btn-sm" onclick="CMS.faqs.splice(' + i + ',1);renderFaqEd();updateSizeMeter();">Delete</button></div>' +
+          '<div style="margin-bottom:8px;"><label>Question</label><input value="' + esc(f.q) + '" oninput="CMS.faqs[' + i + '].q=this.value;" /></div>' +
+          '<div><label>Answer</label><textarea rows="2" oninput="CMS.faqs[' + i + '].a=this.value;">' + esc(f.a) + '</textarea></div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function moveArr(arr, idx, dir) {
+      const ni = idx + dir;
+      if (ni < 0 || ni >= arr.length) return;
+      const tmp = arr[idx]; arr[idx] = arr[ni]; arr[ni] = tmp;
+    }
+
+    function renderAllEditors() {
+      renderGeneral();
+      renderHeroEd();
+      renderProgramsEd();
+      renderAchieversEd();
+      renderMentorEd();
+      renderFeaturesEd();
+      renderFaqEd();
+      updateSizeMeter();
+    }
+
+    async function publishToCloud() {
+      const kb = updateSizeMeter();
+      if (kb > 450) {
+        showToast("⚠️ ডাটা সাইজ ৪৫০ KB-র বেশি — কিছু বড় ব্যানার ছবি কমালে সাইট দ্রুত লোড হবে।", "err");
+        return;
+      }
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true; btn.textContent = "পাবলিশ হচ্ছে...";
+      try {
+        const res = await fetch(EJJ_API_URL, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({
+            fn: "erpSecureCall",
+            args: [ADMIN_TOKEN, "saveSystemConfig", [{ ejj_homepage_cms_v1: JSON.stringify(CMS) }]]
+          })
+        });
+        const j = await res.json();
+        if (j && j.ok && j.data && j.data.success) {
+          showToast("🚀 সফলভাবে লাইভ পাবলিশ হয়েছে! এখনই হোমপেজ রিফ্রেশ করে দেখুন।", "ok");
+        } else {
+          throw new Error((j && j.error) || "Publish failed");
+        }
+      } catch (err) {
+        showToast("⚠️ " + (err.message || "পাবলিশ ব্যর্থ হয়েছে — আবার লগইন করে চেষ্টা করুন"), "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "🚀 সেভ ও লাইভ পাবলিশ";
+      }
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(CMS, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ejj-website-backup.json";
+      a.click();
+    }
+
+    function importBackupJson(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON");
+          CMS = parsed;
+          renderAllEditors();
+          showToast("✅ ব্যাকআপ লোড হয়েছে — এখন 'সেভ ও লাইভ পাবলিশ' চাপুন।", "ok");
+        } catch (e) { showToast("⚠️ ফাইলটি সঠিক JSON নয়।", "err"); }
+      };
+      r.readAsText(f);
+      input.value = "";
+    }
+
+    function resetToDefault() {
+      if (!confirm("ডিফল্ট ওয়েবসাইট ডাটায় ফিরে যেতে চান? (পাবলিশ না করা পর্যন্ত লাইভ সাইট বদলাবে না)")) return;
+      CMS = JSON.parse(JSON.stringify(window.EJJ_DEFAULT_SITE_DATA || {}));
+      renderAllEditors();
+      showToast("♻️ ডিফল্ট ডাটা লোড হয়েছে — লাইভ করতে পাবলিশ চাপুন।", "ok");
+    }
+
+    if (ADMIN_TOKEN) { enterCms(); }
+  </script>
+</body>
+</html>

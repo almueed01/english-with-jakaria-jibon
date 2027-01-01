@@ -1,353 +1,1358 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English with Jakaria Jibon | Official Student Portal &amp; Android App</title>
-  <meta name="description" content="Official Student Portal, Online Admission, Results, Fee Payment &amp; Android App for English with Jakaria Jibon, Tajmahal Road, Mohammadpur, Dhaka." />
-  <meta name="keywords" content="English with Jakaria Jibon, Jakaria Jibon, Mohammadpur Coaching, English Coaching Dhaka, Student Portal, Online Admission" />
-  <meta property="og:title" content="English with Jakaria Jibon | Official App &amp; Student Portal" />
-  <meta property="og:description" content="Download the official Android app or open the Web Portal for Online Admission, Results, Routines, and Fee Payments." />
-  <meta property="og:type" content="website" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "English with Jakaria Jibon",
-    "telephone": "+8801705212151",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur",
-      "addressLocality": "Dhaka",
-      "addressCountry": "BD"
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>English with Jakaria Jibon | Academic & Admission English Care</title>
+  <meta name="description" content="English with Jakaria Jibon — Academic & Admission English Care, Mohammadpur, Dhaka. DRMC & BNMPC Admission Batch, Class 5–10 & SSC English, Online Exams, Student Portal & Android App." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #059669;
+      --gold: #d97706;
+      --radius: 18px;
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.14);
     }
-  }
-  </script>
-<link rel="icon" type="image/png" sizes="192x192" href="https://almueed01.github.io/english-with-jakaria-jibon/logo.png">
-  <link rel="apple-touch-icon" href="https://almueed01.github.io/english-with-jakaria-jibon/logo.png">
-  <meta property="og:site_name" content="English with Jakaria Jibon">
-  <meta property="og:image" content="https://almueed01.github.io/english-with-jakaria-jibon/logo.png">
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#065f46" />
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 72px;
+    }
+    @media (min-width: 768px) { body { padding-bottom: 0; } }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    img { max-width: 100%; display: block; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+
+    /* Top Live Notice Bar */
+    .notice-bar {
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 55%, #0f172a 100%);
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .notice-pill {
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+      text-transform: uppercase;
+    }
+    .notice-track-wrap { overflow: hidden; flex: 1; padding: 6px 0; }
+    .notice-track {
+      display: inline-flex;
+      gap: 48px;
+      white-space: nowrap;
+      animation: ejjMarquee 32s linear infinite;
+      padding-left: 100%;
+    }
+    .notice-bar:hover .notice-track { animation-play-state: paused; }
+    @keyframes ejjMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Sticky Glass Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      transition: box-shadow 0.2s ease;
+    }
+    .navbar.scrolled { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08); }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 68px;
+    }
+    .brand-link { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      object-fit: cover; flex-shrink: 0;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff; font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .brand-title { font-weight: 800; font-size: 17px; line-height: 1.15; color: var(--ink); font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .nav-links { display: none; align-items: center; gap: 22px; font-weight: 600; font-size: 14.5px; color: #334155; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 9px; }
+    .btn-call-pill {
+      display: none; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px;
+      background: #eff6ff; color: var(--primary-dark);
+      font-weight: 700; font-size: 13.5px; border: 1px solid #bfdbfe;
+    }
+    .btn-call-pill:hover { background: #dbeafe; }
+    .btn-portal {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border-radius: 999px;
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      color: #fff; font-weight: 700; font-size: 13.5px;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-portal:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(29, 78, 216, 0.36); }
+    .btn-menu {
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    @media (min-width: 960px) {
+      .nav-links { display: flex; }
+      .btn-call-pill { display: inline-flex; }
+      .btn-menu { display: none; }
+    }
+    .mobile-drawer {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px 18px;
+    }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer a {
+      display: block; padding: 10px 12px; border-radius: 10px;
+      font-weight: 600; color: var(--ink);
+    }
+    .mobile-drawer a:hover { background: #f1f5f9; }
+
+    /* Hero Carousel */
+    .hero-wrap { padding: 20px 0 12px; }
+    .hero-card {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 410px;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      transition: background 0.4s ease;
+    }
+    .hero-theme-indigo { background: radial-gradient(circle at 85% 20%, #3b82f6 0%, #1e3a8a 42%, #0f172a 100%); }
+    .hero-theme-emerald { background: radial-gradient(circle at 85% 20%, #10b981 0%, #065f46 45%, #0f172a 100%); }
+    .hero-theme-navy { background: radial-gradient(circle at 85% 20%, #6366f1 0%, #312e81 45%, #0b1120 100%); }
+    .hero-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.28; pointer-events: none;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(95deg, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.72) 55%, rgba(15,23,42,0.35) 100%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr; gap: 26px;
+      padding: 36px 24px 48px;
+      width: 100%; align-items: center;
+    }
+    @media (min-width: 900px) {
+      .hero-grid { grid-template-columns: 1.25fr 0.75fr; padding: 52px 48px 58px; }
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em;
+      color: #fde68a; margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: clamp(26px, 4vw, 44px);
+      line-height: 1.18; font-weight: 800;
+      margin-bottom: 14px; letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      font-size: clamp(15px, 1.8vw, 17.5px);
+      color: #e2e8f0; max-width: 620px; margin-bottom: 24px;
+    }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 11px; }
+    .btn-hero-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 13px;
+      background: #f59e0b; color: #0f172a;
+      font-weight: 800; font-size: 15px;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.34);
+      transition: transform 0.15s ease;
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); background: #fbbf24; }
+    .btn-hero-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 20px; border-radius: 13px;
+      background: rgba(255,255,255,0.13); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      font-weight: 700; font-size: 15px;
+      backdrop-filter: blur(8px);
+      transition: background 0.15s ease;
+    }
+    .btn-hero-secondary:hover { background: rgba(255,255,255,0.22); }
+
+    /* Hero Side Quick Action Card */
+    .hero-side-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .hero-side-title { font-size: 15px; font-weight: 700; color: #fde68a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .quick-links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .q-tile {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px; padding: 13px 12px;
+      color: #fff; text-align: left;
+      transition: transform 0.15s ease, background 0.15s ease;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .q-tile:hover { transform: translateY(-2px); background: rgba(15, 23, 42, 0.7); border-color: rgba(253, 230, 138, 0.5); }
+    .q-tile strong { font-size: 14px; }
+    .q-tile span { font-size: 11.5px; color: #cbd5e1; }
+
+    .hero-controls {
+      position: absolute; bottom: 16px; left: 24px; right: 24px; z-index: 3;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .hero-dots { display: flex; gap: 8px; }
+    .hero-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.35); transition: all 0.25s ease;
+    }
+    .hero-dot.active { width: 28px; background: #fbbf24; }
+    .hero-arrows { display: flex; gap: 8px; }
+    .hero-arrow {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255,255,255,0.16); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .hero-arrow:hover { background: rgba(255,255,255,0.3); }
+
+    /* Stats Ribbon */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      margin-top: 16px;
+    }
+    @media (min-width: 768px) { .stats-strip { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px; font-weight: 800; color: var(--primary);
+      line-height: 1;
+    }
+    .stat-lbl { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+
+    /* Section Header */
+    section { padding: 54px 0; }
+    .sec-head { text-align: center; max-width: 740px; margin: 0 auto 30px; }
+    .sec-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eff6ff; color: var(--primary);
+      border: 1px solid #bfdbfe; border-radius: 999px;
+      padding: 5px 14px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px;
+    }
+    .sec-title { font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; color: var(--ink); line-height: 1.22; margin-bottom: 8px; }
+    .sec-desc { font-size: 15.5px; color: var(--muted); }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 14px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; box-shadow: var(--shadow-sm);
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-pill {
+      padding: 7px 14px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 700;
+      background: #f1f5f9; color: #334155;
+      transition: all 0.15s ease;
+    }
+    .filter-pill.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(29,78,216,0.28); }
+    .search-input {
+      padding: 9px 14px; border-radius: 12px;
+      border: 1px solid #cbd5e1; font-size: 14px; min-width: 220px; flex: 1; max-width: 300px;
+      font-family: inherit; outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+
+    /* Programs Grid */
+    .programs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; }
+    .prog-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .prog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .prog-top-bar { height: 6px; width: 100%; }
+    .acc-indigo { background: linear-gradient(90deg, #4f46e5, #2563eb); }
+    .acc-blue { background: linear-gradient(90deg, #0284c7, #1d4ed8); }
+    .acc-emerald { background: linear-gradient(90deg, #059669, #10b981); }
+    .acc-amber { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .acc-purple { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+    .acc-rose { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+    .prog-thumb { width: 100%; height: 155px; object-fit: cover; border-bottom: 1px solid var(--line); }
+    .prog-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+    .prog-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag-chip {
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: #eff6ff; color: var(--primary-dark);
+    }
+    .tag-mode { background: #ecfdf5; color: #065f46; }
+    .tag-badge { background: #fef3c7; color: #92400e; }
+    .prog-title { font-size: 18.5px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; color: var(--ink); }
+    .prog-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+    .prog-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; flex: 1; }
+    .prog-list li { font-size: 13.5px; color: #334155; display: flex; gap: 7px; align-items: flex-start; }
+    .prog-list li::before { content: "✓"; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+    .prog-foot-info {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;
+      font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 14px;
+    }
+    .prog-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
+    .btn-outline {
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      font-weight: 700; font-size: 13.5px; color: var(--ink); text-align: center;
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .btn-solid {
+      padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #1e40af); color: #fff;
+      font-weight: 700; font-size: 13.5px; text-align: center;
+      box-shadow: 0 6px 14px rgba(29,78,216,0.22);
+      transition: transform 0.15s ease;
+    }
+    .btn-solid:hover { transform: translateY(-1px); }
+
+    /* Hall of Fame Achievers */
+    .achievers-section {
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      border-top: 1px solid #dbeafe; border-bottom: 1px solid #dbeafe;
+    }
+    .ach-counters {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 22px;
+    }
+    .ach-stat {
+      background: #fff; border: 1px solid #dbeafe; border-radius: 14px;
+      padding: 10px 18px; text-align: center; min-width: 140px; box-shadow: var(--shadow-sm);
+    }
+    .ach-stat strong { display: block; font-size: 22px; font-weight: 800; color: var(--primary); font-family: 'Plus Jakarta Sans', sans-serif; }
+    .ach-stat span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 18px; }
+    .ach-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 20px;
+      overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease; cursor: pointer;
+    }
+    .ach-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+    .ach-photo-wrap {
+      position: relative; aspect-ratio: 7 / 8; background: #e2e8f0; overflow: hidden;
+    }
+    .ach-photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .dual-ribbon {
+      position: absolute; top: 10px; right: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(217,119,6,0.35);
+    }
+    .ach-info { padding: 14px 15px 16px; }
+    .ach-name { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 8px; line-height: 1.25; }
+    .ach-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge-drmc { background: #dbeafe; color: #1e3a8a; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+    .badge-bnmpc { background: #dcfce7; color: #166534; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+
+    /* Mentor Section */
+    .mentor-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; border-radius: 26px; padding: 32px 24px;
+      display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center;
+      box-shadow: var(--shadow-lg);
+    }
+    @media (min-width: 820px) { .mentor-card { grid-template-columns: 280px 1fr; padding: 42px; } }
+    .mentor-photo-box {
+      width: 240px; height: 270px; margin: 0 auto; border-radius: 22px; overflow: hidden;
+      border: 3px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; box-shadow: 0 16px 34px rgba(0,0,0,0.35);
+    }
+    .mentor-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .mentor-monogram { font-size: 62px; font-weight: 800; color: #fde68a; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1; }
+    .mentor-highlights { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 18px 0 22px; }
+    @media (min-width: 640px) { .mentor-highlights { grid-template-columns: 1fr 1fr; } }
+    .mentor-hi {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      padding: 10px 13px; border-radius: 12px; font-size: 13.5px; color: #e2e8f0;
+    }
+
+    /* Digital Portal Showcase */
+    .portal-showcase {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 24px; padding: 24px; box-shadow: var(--shadow-md);
+      display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center;
+    }
+    @media (min-width: 860px) { .portal-showcase { grid-template-columns: 1fr 1.15fr; padding: 34px; } }
+    .ptab-btn {
+      width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--line); background: #f8fafc; margin-bottom: 10px;
+      transition: all 0.15s ease;
+    }
+    .ptab-btn.active { background: #eff6ff; border-color: var(--primary); box-shadow: 0 6px 16px rgba(29,78,216,0.12); }
+    .ptab-btn strong { display: block; font-size: 15px; color: var(--ink); }
+    .ptab-btn span { font-size: 13px; color: var(--muted); }
+    .mockup-screen {
+      background: #0f172a; color: #f8fafc; border-radius: 20px; padding: 22px;
+      border: 1px solid #334155; min-height: 290px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .mock-row {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13.5px;
+    }
+
+    /* Features Grid */
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 20px; box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease;
+    }
+    .feat-card:hover { transform: translateY(-3px); border-color: #93c5fd; }
+    .feat-ico {
+      width: 46px; height: 46px; border-radius: 13px;
+      background: #eff6ff; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 12px;
+    }
+    .feat-card h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 5px; }
+    .feat-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* FAQ */
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .faq-q {
+      width: 100%; padding: 16px 20px; text-align: left;
+      font-weight: 700; font-size: 15.5px; color: var(--ink);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .faq-a { display: none; padding: 0 20px 16px; font-size: 14.5px; color: var(--muted); border-top: 1px solid #f1f5f9; padding-top: 12px; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Contact & Map */
+    .contact-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 820px) { .contact-grid { grid-template-columns: 1fr 1.2fr; } }
+    .contact-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; padding: 26px; box-shadow: var(--shadow-sm);
+    }
+    .map-frame { width: 100%; height: 100%; min-height: 290px; border: 0; border-radius: 22px; box-shadow: var(--shadow-sm); }
+
+    /* Footer */
+    footer {
+      background: #0f172a; color: #cbd5e1; padding: 44px 0 26px; margin-top: 30px;
+    }
+    .foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 26px; margin-bottom: 26px; }
+    .foot-h { color: #fff; font-weight: 800; font-size: 15.5px; margin-bottom: 12px; }
+    .foot-links { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .foot-links a:hover { color: #fbbf24; }
+    .foot-bottom {
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 13px; color: #94a3b8;
+    }
+
+    /* Mobile Sticky Bottom Quick Dock */
+    .mobile-dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 95;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) { .mobile-dock { display: none; } }
+    .dock-item {
+      color: #f8fafc; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px;
+    }
+    .dock-item span.ico { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 22px; width: 100%; max-width: 540px;
+      max-height: 90vh; overflow-y: auto; padding: 24px;
+      box-shadow: var(--shadow-lg); position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px; border-radius: 50%; background: #f1f5f9;
+      font-size: 18px; font-weight: 700; color: #334155;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    @media (min-width: 520px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid #cbd5e1; font-family: inherit; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+    .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 11px; font-size: 13.5px; font-weight: 600; display: none; }
+    .status-ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status-err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
-  <header class="bg-emerald-900 text-white">
-    <div class="max-w-4xl mx-auto px-5 py-12 text-center space-y-4">
-      <img src="logo.png" alt="Logo" class="block w-24 h-24 mx-auto mb-3 rounded-full bg-white p-1 shadow-xl object-contain" /><span class="inline-block px-3 py-1 rounded-full bg-emerald-800 border border-emerald-700 text-emerald-200 text-xs font-semibold tracking-wide uppercase">
-        Official Portal &amp; Mobile App
-      </span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">English with Jakaria Jibon</h1>
-      <p class="text-sm sm:text-base text-emerald-100 max-w-xl mx-auto">
-        2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka
-      </p>
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-        <a href="https://github.com/almueed01/english-with-jakaria-jibon/releases/latest/download/english-with-jakaria-jibon.apk" target="_blank" rel="noopener"
-          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-lg transition">
-          Download Android App (.APK)
-        </a>
-        <a href="portal.html" target="_blank" rel="noopener"
-          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
-          Open Web Portal
-        </a>
+<body>
+
+  <!-- Live Notice Ticker -->
+  <div class="notice-bar" id="noticeBar">
+    <div class="notice-pill">📢 Notice</div>
+    <div class="notice-track-wrap">
+      <div class="notice-track" id="noticeTrack"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-link">
+        <div id="navLogoWrap" class="brand-logo">EJJ</div>
+        <div>
+          <div class="brand-title" id="navBrandName">English with Jakaria Jibon</div>
+          <div class="brand-sub" id="navBrandTag">Academic & Admission English Care</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#programs">প্রোগ্রামসমূহ</a>
+        <a href="#achievers">সাফল্য</a>
+        <a href="#mentor">মেন্টর</a>
+        <a href="#portal-preview">ডিজিটাল পোর্টাল</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">যোগাযোগ</a>
+      </nav>
+      <div class="nav-actions">
+        <a id="navPhoneBtn" href="tel:01705212151" class="btn-call-pill">📞 01705212151</a>
+        <a id="navPortalBtn" href="portal.html" class="btn-portal">Student Portal →</a>
+        <button class="btn-menu" id="mobileMenuBtn" aria-label="Menu">☰</button>
       </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#programs" onclick="closeMobileMenu()">প্রোগ্রামসমূহ (Programs)</a>
+      <a href="#achievers" onclick="closeMobileMenu()">আমাদের সাফল্য (Hall of Fame)</a>
+      <a href="#mentor" onclick="closeMobileMenu()">মেন্টর পরিচিতি</a>
+      <a href="#portal-preview" onclick="closeMobileMenu()">ডিজিটাল পোর্টাল ও অ্যাপ</a>
+      <a href="#faq" onclick="closeMobileMenu()">সাধারণ প্রশ্নোত্তর (FAQ)</a>
+      <a href="#contact" onclick="closeMobileMenu()">যোগাযোগ ও ক্যাম্পাস</a>
+      <a href="cms.html" style="color:#1d4ed8;">⚙️ Website Customizer (Admin)</a>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl mx-auto px-5 py-10 w-full space-y-8">
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1.5">
-        <h2 class="font-bold text-slate-900 text-sm">Online Admission</h2>
-        <p class="text-xs text-slate-600 leading-relaxed">Apply online anytime, upload student photo, and pay admission fee or register interest.</p>
+  <!-- Hero Section -->
+  <main id="top">
+    <div class="container hero-wrap">
+      <div class="hero-card hero-theme-indigo" id="heroCard">
+        <img id="heroBgImg" class="hero-bg-img" alt="" style="display:none;" />
+        <div class="hero-overlay"></div>
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge" id="heroBadge">🏆 ADMISSION SUCCESS</div>
+            <h1 class="hero-title" id="heroTitle">English with Jakaria Jibon</h1>
+            <p class="hero-sub" id="heroSub"></p>
+            <div class="hero-btns">
+              <a id="heroPrimaryBtn" href="#achievers" class="btn-hero-primary">সাফল্যের গ্যালারি দেখুন →</a>
+              <button id="heroSecondaryBtn" type="button" class="btn-hero-secondary">ভর্তি আবেদন করুন</button>
+            </div>
+          </div>
+          <div class="hero-side-card">
+            <div class="hero-side-title">⚡ কুইক অ্যাক্সেস (Quick Access)</div>
+            <div class="quick-links-grid">
+              <button type="button" class="q-tile" onclick="openAdmissionModal('')">
+                <strong>📝 Online Admission</strong>
+                <span>১ মিনিটে ভর্তি আবেদন</span>
+              </button>
+              <a id="qPortalLink" href="portal.html" class="q-tile">
+                <strong>🎓 Student Portal</strong>
+                <span>রুটিন, ফি ও রেজাল্ট</span>
+              </a>
+              <a id="qApkLink" href="#" class="q-tile">
+                <strong>📱 Android App</strong>
+                <span>ডিরেক্ট .APK ডাউনলোড</span>
+              </a>
+              <a id="qWaLink" href="#" target="_blank" rel="noopener" class="q-tile">
+                <strong>💬 WhatsApp</strong>
+                <span>সরাসরি কথা বলুন</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-controls">
+          <div class="hero-dots" id="heroDots"></div>
+          <div class="hero-arrows">
+            <button type="button" class="hero-arrow" onclick="stepHero(-1)" aria-label="Previous">‹</button>
+            <button type="button" class="hero-arrow" onclick="stepHero(1)" aria-label="Next">›</button>
+          </div>
+        </div>
       </div>
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1.5">
-        <h2 class="font-bold text-slate-900 text-sm">Student Portal &amp; Results</h2>
-        <p class="text-xs text-slate-600 leading-relaxed">Check fee payment history, class routines, notices, and exam marksheets in one place.</p>
-      </div>
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1.5">
-        <h2 class="font-bold text-slate-900 text-sm">Online Exams</h2>
-        <p class="text-xs text-slate-600 leading-relaxed">Attend timed online tests and view instant grades and answer sheets.</p>
+
+      <!-- Stats Strip -->
+      <div class="stats-strip" id="statsStrip"></div>
+    </div>
+
+    <!-- Filterable Programs Section -->
+    <section id="programs">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">📚 সময়োপযোগী প্রোগ্রামসমূহ</div>
+          <h2 class="sec-title">আপনার ক্লাস ও লক্ষ্য অনুযায়ী সেরা ব্যাচ বেছে নিন</h2>
+          <p class="sec-desc">কনসেপ্ট বেইজড ক্লাস, প্রিন্টেড শিট, বোর্ড-স্ট্যান্ডার্ড এক্সাম ও ডিজিটাল স্টুডেন্ট পোর্টাল — সব একসাথে।</p>
+        </div>
+        <div class="filter-bar">
+          <div class="pill-group" id="progCatPills"></div>
+          <input type="search" id="progSearchInput" class="search-input" placeholder="🔍 ব্যাচ বা ক্লাস খুঁজুন..." />
+        </div>
+        <div class="programs-grid" id="programsGrid"></div>
       </div>
     </section>
 
-    <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="font-bold text-slate-900 text-base">Contact &amp; Campus</h2>
-        <p class="text-xs text-slate-600 mt-1">2nd Floor, Children Foundation School, Tajmahal Road, Mohammadpur, Dhaka</p>
-        <p class="text-xs text-slate-700 font-semibold mt-1">Phone: <a href="tel:01705212151" class="text-emerald-700 hover:underline">01705212151</a></p>
+    <!-- Hall of Fame Achievers -->
+    <section id="achievers" class="achievers-section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">🏆 Hall of Fame • Admission Batch</div>
+          <h2 class="sec-title">আমাদের গর্বের সাফল্য — DRMC & BNMPC</h2>
+          <p class="sec-desc">জাকারিয়া জীবন স্যারের অ্যাডমিশন ব্যাচ থেকে শীর্ষস্থানীয় প্রতিষ্ঠানে চান্সপ্রাপ্ত মেধাবী শিক্ষার্থীবৃন্দ।</p>
+        </div>
+        <div class="ach-counters" id="achCounters"></div>
+        <div style="display:flex;justify-content:center;margin-bottom:22px;">
+          <div class="pill-group" id="achFilterPills"></div>
+        </div>
+        <div class="ach-grid" id="achieversGrid"></div>
       </div>
-      <a href="tel:01705212151" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0">
-        Call Now: 01705212151
-      </a>
+    </section>
+
+    <!-- Mentor Spotlight -->
+    <section id="mentor">
+      <div class="container">
+        <div class="mentor-card">
+          <div class="mentor-photo-box" id="mentorPhotoBox">
+            <div class="mentor-monogram">JJ</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:6px;">Jakaria Jibon</div>
+          </div>
+          <div>
+            <div class="hero-badge" id="mentorBadge" style="margin-bottom:10px;">Personal Care & Concept-Based Teaching</div>
+            <h2 style="font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.2;" id="mentorName">Jakaria Jibon</h2>
+            <div style="color:#93c5fd;font-weight:600;margin-bottom:14px;" id="mentorTitle">Founder & Chief English Mentor</div>
+            <p style="color:#e2e8f0;font-size:15.5px;" id="mentorBio"></p>
+            <div class="mentor-highlights" id="mentorHighlights"></div>
+            <div class="hero-btns">
+              <button type="button" class="btn-hero-primary" onclick="openAdmissionModal('')">ভর্তি ও ব্যাচ সম্পর্কে জানুন →</button>
+              <a id="mentorCallBtn" href="tel:01705212151" class="btn-hero-secondary">📞 সরাসরি কল করুন</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Digital Portal Showcase -->
+    <section id="portal-preview" style="padding-top:16px;">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">🚀 Smart Digital Ecosystem</div>
+          <h2 class="sec-title">উদ্ভাসের চেয়েও স্মার্ট স্টুডেন্ট পোর্টাল ও অ্যান্ড্রয়েড অ্যাপ</h2>
+          <p class="sec-desc">অভিভাবক ও শিক্ষার্থীরা ঘরে বসেই সব একাডেমিক আপডেট, ফি রসিদ, অনলাইন এক্সাম ও গ্রেডেড খাতা দেখতে পারবেন।</p>
+        </div>
+        <div class="portal-showcase">
+          <div>
+            <button type="button" class="ptab-btn active" onclick="selectPortalTab(0, this)">
+              <strong>✅ Timed Online Exam & ✓/✗ Graded Script</strong>
+              <span>পরীক্ষার পর প্রতিটি প্রশ্নের সঠিক/ভুল মার্কিং ও স্যারের মন্তব্য সরাসরি পোর্টালে।</span>
+            </button>
+            <button type="button" class="ptab-btn" onclick="selectPortalTab(1, this)">
+              <strong>🗓️ Live 7-Day Batch Routine & Notices</strong>
+              <span>কোন দিন কয়টায় ক্লাস ও জরুরি পুশ নোটিশ — সবসময় আপ-টু-ডেট।</span>
+            </button>
+            <button type="button" class="ptab-btn" onclick="selectPortalTab(2, this)">
+              <strong>💳 Transparent Fee History & Receipts</strong>
+              <span>মাসিক ফি, পেমেন্ট তারিখ ও বকেয়ার স্বচ্ছ ডিজিটাল হিসাব।</span>
+            </button>
+            <button type="button" class="ptab-btn" onclick="selectPortalTab(3, this)">
+              <strong>📄 Instant Marksheet PDF Download</strong>
+              <span>ফলাফল প্রকাশের সাথে সাথে ১ ক্লিকে প্রিন্ট-রেডি মার্কশিট।</span>
+            </button>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+              <a id="showcasePortalBtn" href="portal.html" class="btn-solid" style="padding:12px 20px;">Open Web Portal →</a>
+              <a id="showcaseApkBtn" href="#" class="btn-outline" style="padding:12px 20px;">📱 Download Android App</a>
+            </div>
+          </div>
+          <div class="mockup-screen" id="portalMockup"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section id="features" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">🌟 অনন্য সব সেবা পরিক্রমা</div>
+          <h2 class="sec-title">কেন English with Jakaria Jibon সেরা?</h2>
+          <p class="sec-desc">অফলাইন ব্যক্তিগত কেয়ার এবং আধুনিক ডিজিটাল প্রযুক্তির নিখুঁত সমন্বয়।</p>
+        </div>
+        <div class="feat-grid" id="featuresGrid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">❓ সাধারণ প্রশ্নোত্তর</div>
+          <h2 class="sec-title">অভিভাবক ও শিক্ষার্থীদের সাধারণ প্রশ্ন</h2>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- Contact & Campus -->
+    <section id="contact" style="padding-top:10px;">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">📍 ক্যাম্পাস ও যোগাযোগ</div>
+          <h2 class="sec-title">সরাসরি ক্যাম্পাসে আসুন বা অনলাইনে কথা বলুন</h2>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <h3 style="font-size:21px;font-weight:800;margin-bottom:14px;" id="contactBrand">English with Jakaria Jibon</h3>
+            <p style="color:var(--muted);margin-bottom:14px;"><strong>📍 ক্যাম্পাস:</strong> <span id="contactAddr"></span></p>
+            <p style="color:var(--muted);margin-bottom:18px;"><strong>📞 হেল্পলাইন:</strong> <a id="contactPhoneLink" href="tel:01705212151" style="color:var(--primary);font-weight:800;">01705212151</a></p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a id="contactCallBtn" href="tel:01705212151" class="btn-solid" style="padding:11px 18px;">📞 Call Now</a>
+              <a id="contactWaBtn" href="#" target="_blank" rel="noopener" class="btn-solid" style="background:linear-gradient(135deg,#059669,#047857);padding:11px 18px;">💬 WhatsApp</a>
+              <button type="button" class="btn-outline" style="padding:11px 18px;" onclick="openAdmissionModal('')">📝 Online Admission</button>
+            </div>
+          </div>
+          <iframe id="campusMapFrame" class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Campus Map"></iframe>
+        </div>
+      </div>
     </section>
   </main>
 
-  
-<!-- EJJ_ACHIEVERS_SHOWCASE_START -->
-<section id="admission-success" class="ejj-ach-sec">
-  <style>
-    .ejj-ach-sec{padding:64px 18px;background:linear-gradient(180deg,#f8fafc 0%,#ecfdf5 55%,#f8fafc 100%);font-family:Inter,system-ui,-apple-system,sans-serif;color:#0f172a;}
-    .ejj-ach-wrap{max-width:1140px;margin:0 auto;}
-    .ejj-ach-head{text-align:center;max-width:740px;margin:0 auto 28px;}
-    .ejj-ach-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#065f46;color:#ecfdf5;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;box-shadow:0 4px 14px rgba(6,95,70,.2);}
-    .ejj-ach-title{margin:0 0 10px;font-size:clamp(24px,3.6vw,36px);font-weight:900;line-height:1.18;color:#0f172a;letter-spacing:-.02em;}
-    .ejj-ach-title span{color:#059669;}
-    .ejj-ach-sub{margin:0;font-size:15px;color:#475569;line-height:1.6;}
-    .ejj-ach-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 24px;}
-    .ejj-ach-stat{background:#ffffff;border:1px solid #d1fae5;border-radius:14px;padding:10px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(15,23,42,.04);}
-    .ejj-ach-stat b{font-size:20px;font-weight:900;color:#065f46;}
-    .ejj-ach-stat span{font-size:12.5px;font-weight:700;color:#334155;}
-    .ejj-ach-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:26px;}
-    .ejj-ach-tab{border:1px solid #cbd5e1;background:#ffffff;color:#334155;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:800;cursor:pointer;transition:all .16s;}
-    .ejj-ach-tab:hover{border-color:#059669;color:#065f46;}
-    .ejj-ach-tab.active{background:#065f46;color:#ffffff;border-color:#065f46;box-shadow:0 4px 12px rgba(6,95,70,.22);}
-    .ejj-ach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;}
-    @media(max-width:960px){.ejj-ach-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}}
-    @media(max-width:440px){.ejj-ach-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
-    .ejj-ach-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.06);transition:transform .2s,box-shadow .2s,border-color .2s;display:flex;flex-direction:column;}
-    .ejj-ach-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(6,95,70,.14);border-color:#6ee7b7;}
-    .ejj-ach-photo-wrap{position:relative;aspect-ratio:7/8;background:#f1f5f9;overflow:hidden;}
-    .ejj-ach-photo{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .28s;}
-    .ejj-ach-card:hover .ejj-ach-photo{transform:scale(1.03);}
-    .ejj-ach-star{position:absolute;top:10px;right:10px;background:rgba(6,95,70,.92);color:#fef08a;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;backdrop-filter:blur(4px);}
-    .ejj-ach-info{padding:13px 12px 15px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;}
-    .ejj-ach-name{margin:0;font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.3;}
-    .ejj-ach-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;}
-    .ejj-ach-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.25;}
-    .ejj-ach-b-drmc{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;}
-    .ejj-ach-b-bnmpc{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;}
-  </style>
-  <div class="ejj-ach-wrap">
-    <div class="ejj-ach-head">
-      <div class="ejj-ach-kicker">&#127942; Admission Batch Success &bull; Hall of Fame</div>
-      <h2 class="ejj-ach-title">Our Proud Achievers — <span>DRMC &amp; BNMPC</span></h2>
-      <p class="ejj-ach-sub">Brilliant students from <b>English with Jakaria Jibon</b> Admission Batch who earned merit selection at Dhaka Residential Model College (DRMC) and Birshreshtha Noor Mohammad Public College (BNMPC).</p>
-    </div>
-
-    <div class="ejj-ach-stats">
-      <div class="ejj-ach-stat"><b>8</b><span>DRMC Selected</span></div>
-      <div class="ejj-ach-stat"><b>5</b><span>BNMPC Selected</span></div>
-      <div class="ejj-ach-stat"><b>5</b><span>Dual Selection (DRMC + BNMPC)</span></div>
-    </div>
-
-    <div class="ejj-ach-tabs" id="ejj-ach-tabs">
-      <button type="button" class="ejj-ach-tab active" data-ach-filter="all">All Achievers (8)</button>
-      <button type="button" class="ejj-ach-tab" data-ach-filter="drmc">DRMC (8)</button>
-      <button type="button" class="ejj-ach-tab" data-ach-filter="bnmpc">BNMPC (5)</button>
-    </div>
-
-    <div class="ejj-ach-grid" id="ejj-ach-grid">
-      <div class="ejj-ach-card" data-ach-tags="drmc,bnmpc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/01_nameer.jpg" alt="Nameer Anwar Rishan" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <div class="foot-h" id="footBrand">English with Jakaria Jibon</div>
+          <p style="font-size:14px;color:#94a3b8;" id="footAddr"></p>
         </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Nameer Anwar Rishan</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning &amp; Day)</span><span class="ejj-ach-badge ejj-ach-b-bnmpc">BNMPC</span></div>
+        <div>
+          <div class="foot-h">দ্রুত লিংক (Explore)</div>
+          <div class="foot-links">
+            <a href="#programs">প্রোগ্রামসমূহ (Programs)</a>
+            <a href="#achievers">সাফল্যের গ্যালারি (Achievers)</a>
+            <a href="#portal-preview">ডিজিটাল পোর্টাল</a>
+            <a href="#faq">সাধারণ প্রশ্নোত্তর (FAQ)</a>
+          </div>
+        </div>
+        <div>
+          <div class="foot-h">পোর্টাল ও অ্যাপ</div>
+          <div class="foot-links">
+            <a id="footPortal" href="portal.html">Student & Admin Portal</a>
+            <a id="footApk" href="#">Download Android App (.APK)</a>
+            <a href="cms.html" style="color:#fbbf24;">⚙️ Website Customizer (Admin)</a>
+          </div>
         </div>
       </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc,bnmpc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/02_uzan.jpg" alt="Uzan Rivu Dey" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Uzan Rivu Dey</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning &amp; Day)</span><span class="ejj-ach-badge ejj-ach-b-bnmpc">BNMPC</span></div>
-        </div>
-      </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc,bnmpc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/03_ishan.jpg" alt="Ishan Wrick Dey" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Ishan Wrick Dey</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning Shift)</span><span class="ejj-ach-badge ejj-ach-b-bnmpc">BNMPC</span></div>
-        </div>
-      </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc,bnmpc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/04_sadman.jpg" alt="Sadman Johayer" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Sadman Johayer</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning &amp; Day)</span><span class="ejj-ach-badge ejj-ach-b-bnmpc">BNMPC</span></div>
-        </div>
-      </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/05_anirudha.jpg" alt="Anirudha Bhowmick" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Anirudha Bhowmick</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Day Shift)</span></div>
-        </div>
-      </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/06_ahnaf.jpg" alt="Md. Ahnaf Rashid" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Md. Ahnaf Rashid</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning &amp; Day)</span></div>
-        </div>
-      </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/07_nasif.jpg" alt="Md. Nasif Adnin Patowary" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Md. Nasif Adnin Patowary</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning &amp; Day)</span></div>
-        </div>
-      </div>
-      <div class="ejj-ach-card" data-ach-tags="drmc,bnmpc">
-        <div class="ejj-ach-photo-wrap">
-          <img src="assets/achievers/08_alvee.jpg" alt="Md. Muntasir Rahman Alvee" loading="lazy" class="ejj-ach-photo" />
-          <span class="ejj-ach-star">&#9733; Selected</span>
-        </div>
-        <div class="ejj-ach-info">
-          <h3 class="ejj-ach-name">Md. Muntasir Rahman Alvee</h3>
-          <div class="ejj-ach-badges"><span class="ejj-ach-badge ejj-ach-b-drmc">DRMC (Morning Shift)</span><span class="ejj-ach-badge ejj-ach-b-bnmpc">BNMPC</span></div>
-        </div>
+      <div class="foot-bottom">
+        <span id="footCopy">© 2027 English with Jakaria Jibon. All rights reserved.</span>
+        <span>Powered by Orchid Soft Digital ERP</span>
       </div>
     </div>
-  </div>
-  <script>
-  (function () {
-    var tabs = document.getElementById('ejj-ach-tabs');
-    var grid = document.getElementById('ejj-ach-grid');
-    if (!tabs || !grid) return;
-    tabs.addEventListener('click', function (ev) {
-      var btn = ev.target.closest('[data-ach-filter]');
-      if (!btn) return;
-      var f = btn.getAttribute('data-ach-filter');
-      tabs.querySelectorAll('.ejj-ach-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
-      grid.querySelectorAll('.ejj-ach-card').forEach(function (card) {
-        var tags = (card.getAttribute('data-ach-tags') || '').split(',');
-        card.style.display = (f === 'all' || tags.indexOf(f) !== -1) ? '' : 'none';
-      });
-    });
-  })();
-  </script>
-</section>
-<!-- EJJ_ACHIEVERS_SHOWCASE_END -->
-
-<footer class="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
-    &copy; 2026 English with Jakaria Jibon. All rights reserved.
   </footer>
 
-<!-- EJJ_PWA_INSTALL_START -->
-<style id="ejj-pwa-modal-css">
-  #ejj-pwa-help-bg {
-    position: fixed; inset: 0; z-index: 99999;
-    background: rgba(15, 23, 42, .62); backdrop-filter: blur(3px);
-    display: none; align-items: center; justify-content: center; padding: 16px;
-    font-family: Segoe UI, Arial, sans-serif;
-  }
-  #ejj-pwa-help-bg.show { display: flex; }
-  .ejj-pwa-card {
-    background: #ffffff; color: #0f172a; border-radius: 18px;
-    width: 100%; max-width: 380px; padding: 20px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, .3);
-  }
-  .ejj-pwa-card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #064e3b; }
-  .ejj-pwa-card p { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.5; }
-  .ejj-pwa-step {
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-    padding: 10px 12px; font-size: 12.5px; color: #1e293b; margin-bottom: 8px; line-height: 1.45;
-  }
-  .ejj-pwa-actions { display: flex; gap: 8px; margin-top: 14px; }
-  .ejj-pwa-actions a, .ejj-pwa-actions button {
-    flex: 1; text-align: center; padding: 10px 12px; border-radius: 10px;
-    font-size: 12.5px; font-weight: 700; text-decoration: none; border: none; cursor: pointer;
-  }
-  .ejj-pwa-apk { background: #065f46; color: #ffffff; }
-  .ejj-pwa-close { background: #f1f5f9; color: #334155; }
-</style>
-<div id="ejj-pwa-help-bg" role="dialog" aria-modal="true" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="ejj-pwa-card">
-    <h3>Install English with Jakaria Jibon</h3>
-    <p>Follow these quick steps to add the app directly to your home screen:</p>
-    <div class="ejj-pwa-step"><b>Android (Chrome):</b> Tap the top-right <b>&#8942;</b> menu &rarr; <b>Install app</b> (or <b>Add to Home screen</b>).</div>
-    <div class="ejj-pwa-step"><b>iPhone (Safari):</b> Tap <b>Share (&uarr;)</b> at the bottom &rarr; <b>Add to Home Screen</b>.</div>
-    <div class="ejj-pwa-actions">
-      <a id="ejj-pwa-apk-fallback" class="ejj-pwa-apk" href="#">Download .APK</a>
-      <button type="button" class="ejj-pwa-close" onclick="document.getElementById('ejj-pwa-help-bg').classList.remove('show')">Close</button>
+  <!-- Mobile Sticky Bottom Dock -->
+  <div class="mobile-dock">
+    <a id="dockCall" href="tel:01705212151" class="dock-item"><span class="ico">📞</span>Call</a>
+    <a id="dockWa" href="#" target="_blank" rel="noopener" class="dock-item"><span class="ico">💬</span>WhatsApp</a>
+    <a id="dockPortal" href="portal.html" class="dock-item"><span class="ico">🎓</span>Portal</a>
+    <a id="dockApk" href="#" class="dock-item"><span class="ico">📱</span>App</a>
+  </div>
+
+  <!-- Program Details Modal -->
+  <div class="modal-backdrop" id="detailsModal" onclick="if(event.target===this)closeModal('detailsModal')">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal('detailsModal')">×</button>
+      <div id="detailsModalBody"></div>
     </div>
   </div>
-</div>
-<script>
-(function () {
-  var deferredPrompt = null;
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  }
 
-  function findApkButton() {
-    var els = document.querySelectorAll('a, button');
-    for (var i = 0; i < els.length; i++) {
-      var t = (els[i].textContent || '').toLowerCase();
-      if (t.indexOf('download android app') !== -1 || t.indexOf('.apk') !== -1) {
-        return els[i];
+  <!-- Live Online Admission Modal -->
+  <div class="modal-backdrop" id="admissionModal" onclick="if(event.target===this)closeModal('admissionModal')">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal('admissionModal')">×</button>
+      <h3 style="font-size:21px;font-weight:800;margin-bottom:4px;">📝 Online Admission / ভর্তি আবেদন</h3>
+      <p style="font-size:13.5px;color:var(--muted);">নিচের ফর্মটি পূরণ করলে সরাসরি আমাদের অ্যাডমিন প্যানেলে আপনার আবেদন পৌঁছে যাবে।</p>
+      <form id="admissionForm" onsubmit="submitHomeAdmission(event)">
+        <div class="form-grid two">
+          <div class="field">
+            <label>Student Name (শিক্ষার্থীর নাম) *</label>
+            <input type="text" id="admName" required placeholder="e.g., Tanvir Ahmed" />
+          </div>
+          <div class="field">
+            <label>Class / Batch (শ্রেণি/ব্যাচ) *</label>
+            <input type="text" id="admClass" required placeholder="e.g., Class 8 / DRMC Admission" />
+          </div>
+          <div class="field">
+            <label>Guardian Phone / WhatsApp *</label>
+            <input type="tel" id="admPhone" required placeholder="01XXXXXXXXX" />
+          </div>
+          <div class="field">
+            <label>Father's / Guardian's Name</label>
+            <input type="text" id="admFather" placeholder="Optional" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Current School / College</label>
+            <input type="text" id="admSchool" placeholder="e.g., Mohammadpur Preparatory School" />
+          </div>
+          <div class="field">
+            <label>Address (ঠিকানা)</label>
+            <input type="text" id="admAddress" placeholder="e.g., Tajmahal Road, Mohammadpur" />
+          </div>
+        </div>
+        <div id="admStatus" class="status-msg"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+          <button type="submit" id="admSubmitBtn" class="btn-solid" style="flex:1;padding:12px;">✅ আবেদন জমা দিন (Submit)</button>
+          <button type="button" class="btn-outline" style="padding:12px 16px;" onclick="sendAdmissionWhatsApp()">💬 WhatsApp-এ পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Achiever Lightbox Modal -->
+  <div class="modal-backdrop" id="achModal" onclick="if(event.target===this)closeModal('achModal')">
+    <div class="modal-box" style="max-width:420px;text-align:center;">
+      <button type="button" class="modal-close" onclick="closeModal('achModal')">×</button>
+      <div id="achModalBody"></div>
+    </div>
+  </div>
+
+  <script src="site-default-data.js"></script>
+  <script>
+    const EJJ_API_URL = "https://rirfpanvcsbnsdhkhgic.supabase.co/functions/v1/dynamic-task";
+    const EJJ_ANON_KEY = "";
+    const EJJ_LOGO_FALLBACK = "logo.png";
+
+    let SITE = JSON.parse(JSON.stringify(window.EJJ_DEFAULT_SITE_DATA || {}));
+    let heroIndex = 0;
+    let heroTimer = null;
+    let selectedProgCat = "All";
+    let selectedAchFilter = "All";
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function apiHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (EJJ_ANON_KEY) {
+        h["apikey"] = EJJ_ANON_KEY;
+        h["Authorization"] = "Bearer " + EJJ_ANON_KEY;
+      }
+      return h;
+    }
+
+    function buildWaUrl(text) {
+      const num = String((SITE.brand && SITE.brand.whatsapp) || "8801705212151").replace(/[^0-9]/g, "");
+      return "https://wa.me/" + num + "?text=" + encodeURIComponent(text || "Assalamu Alaikum, I want to know about English with Jakaria Jibon batches.");
+    }
+
+    function renderBrandAndStatic() {
+      const b = SITE.brand || {};
+      document.title = (b.name || "English with Jakaria Jibon") + " | Academic & Admission English Care";
+      document.getElementById("navBrandName").textContent = b.name || "English with Jakaria Jibon";
+      document.getElementById("navBrandTag").textContent = b.tagline || "";
+      const logoSrc = b.logoUrl || EJJ_LOGO_FALLBACK;
+      const logoWrap = document.getElementById("navLogoWrap");
+      if (logoSrc) {
+        logoWrap.innerHTML = '<img src="' + esc(logoSrc) + '" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.parentElement.textContent=\'EJJ\'">';
+      } else {
+        logoWrap.textContent = "EJJ";
+      }
+
+      const phone = b.phone || "01705212151";
+      const portal = b.portalUrl || "portal.html";
+      const apk = b.apkUrl || "#";
+      const wa = buildWaUrl("আসসালামু আলাইকুম, English with Jakaria Jibon-এর নতুন ব্যাচ সম্পর্কে জানতে চাই।");
+
+      ["navPhoneBtn", "mentorCallBtn", "contactPhoneLink", "contactCallBtn", "dockCall"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.href = "tel:" + phone;
+        if (id === "navPhoneBtn") el.textContent = "📞 " + phone;
+        if (id === "contactPhoneLink") el.textContent = phone;
+      });
+      ["navPortalBtn", "qPortalLink", "showcasePortalBtn", "footPortal", "dockPortal"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = portal;
+      });
+      ["qApkLink", "showcaseApkBtn", "footApk", "dockApk"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = apk;
+      });
+      ["qWaLink", "contactWaBtn", "dockWa"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = wa;
+      });
+
+      document.getElementById("contactBrand").textContent = b.name || "English with Jakaria Jibon";
+      document.getElementById("contactAddr").textContent = b.address || "";
+      document.getElementById("footBrand").textContent = b.name || "English with Jakaria Jibon";
+      document.getElementById("footAddr").textContent = b.address || "";
+      document.getElementById("footCopy").textContent = b.copyright || "© 2027 English with Jakaria Jibon.";
+      document.getElementById("campusMapFrame").src = b.mapEmbedUrl || "https://www.google.com/maps?q=Tajmahal+Road,+Mohammadpur,+Dhaka&output=embed";
+
+      // Notice Ticker
+      const notices = Array.isArray(SITE.notices) ? SITE.notices.filter(Boolean) : [];
+      const nBar = document.getElementById("noticeBar");
+      if (notices.length) {
+        nBar.style.display = "flex";
+        document.getElementById("noticeTrack").innerHTML = notices.map(n => "<span>" + esc(n) + "</span>").join("");
+      } else {
+        nBar.style.display = "none";
+      }
+
+      // Stats Strip
+      const stats = Array.isArray(SITE.stats) ? SITE.stats : [];
+      document.getElementById("statsStrip").innerHTML = stats.map(st =>
+        '<div class="stat-box"><div class="stat-num">' + esc(st.value) + '</div><div class="stat-lbl">' + esc(st.label) + '</div></div>'
+      ).join("");
+    }
+
+    function renderHero() {
+      const slides = Array.isArray(SITE.heroSlides) && SITE.heroSlides.length ? SITE.heroSlides : [];
+      if (!slides.length) return;
+      heroIndex = ((heroIndex % slides.length) + slides.length) % slides.length;
+      const s = slides[heroIndex];
+      const card = document.getElementById("heroCard");
+      card.className = "hero-card hero-theme-" + (s.theme || "indigo");
+      const bg = document.getElementById("heroBgImg");
+      if (s.imageUrl) {
+        bg.src = s.imageUrl;
+        bg.style.display = "block";
+      } else {
+        bg.style.display = "none";
+      }
+      document.getElementById("heroBadge").textContent = s.badge || "English with Jakaria Jibon";
+      document.getElementById("heroTitle").textContent = s.title || "";
+      document.getElementById("heroSub").textContent = s.subtitle || "";
+      const pBtn = document.getElementById("heroPrimaryBtn");
+      pBtn.textContent = (s.ctaPrimaryText || "দেখুন") + " →";
+      pBtn.href = s.ctaPrimaryLink || "#programs";
+
+      const sBtn = document.getElementById("heroSecondaryBtn");
+      sBtn.textContent = s.ctaSecondaryText || "ভর্তি আবেদন করুন";
+      sBtn.onclick = function() {
+        if (s.ctaSecondaryAction === "openWhatsApp") {
+          window.open(buildWaUrl("আসসালামু আলাইকুম, নতুন ব্যাচে ভর্তি সম্পর্কে জানতে চাই।"), "_blank");
+        } else if (s.ctaSecondaryAction === "downloadApk") {
+          window.location.href = (SITE.brand && SITE.brand.apkUrl) || "#";
+        } else {
+          openAdmissionModal("");
+        }
+      };
+
+      document.getElementById("heroDots").innerHTML = slides.map((_, idx) =>
+        '<button type="button" class="hero-dot ' + (idx === heroIndex ? "active" : "") + '" onclick="goHero(' + idx + ')" aria-label="Slide ' + (idx + 1) + '"></button>'
+      ).join("");
+    }
+
+    function stepHero(delta) {
+      heroIndex += delta;
+      renderHero();
+      restartHeroTimer();
+    }
+    function goHero(idx) {
+      heroIndex = idx;
+      renderHero();
+      restartHeroTimer();
+    }
+    function restartHeroTimer() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => { heroIndex++; renderHero(); }, 6500);
+    }
+
+    function renderPrograms() {
+      const list = Array.isArray(SITE.programs) ? SITE.programs : [];
+      const cats = ["All", ...Array.from(new Set(list.map(p => p.category).filter(Boolean)))];
+      document.getElementById("progCatPills").innerHTML = cats.map(c =>
+        '<button type="button" class="filter-pill ' + (selectedProgCat === c ? "active" : "") + '" onclick="setProgCat(\'' + esc(c).replace(/'/g, "\\'") + '\')">' + (c === "All" ? "সকল প্রোগ্রাম (" + list.length + ")" : esc(c)) + '</button>'
+      ).join("");
+
+      const q = (document.getElementById("progSearchInput").value || "").trim().toLowerCase();
+      const filtered = list.filter(p => {
+        if (selectedProgCat !== "All" && p.category !== selectedProgCat) return false;
+        if (!q) return true;
+        const hay = [p.title, p.subtitle, p.category, p.mode, p.badge, ...(p.features || [])].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById("programsGrid");
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);">এই ফিল্টারে কোনো প্রোগ্রাম পাওয়া যায়নি।</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map((p, idx) => {
+        const realIdx = list.indexOf(p);
+        const feats = (p.features || []).slice(0, 5).map(f => "<li>" + esc(f) + "</li>").join("");
+        return (
+          '<article class="prog-card">' +
+            '<div class="prog-top-bar acc-' + esc(p.accent || "indigo") + '"></div>' +
+            (p.imageUrl ? '<img class="prog-thumb" src="' + esc(p.imageUrl) + '" alt="' + esc(p.title) + '" loading="lazy">' : '') +
+            '<div class="prog-body">' +
+              '<div class="prog-meta">' +
+                '<span class="tag-chip">' + esc(p.category || "Batch") + '</span>' +
+                (p.mode ? '<span class="tag-chip tag-mode">' + esc(p.mode) + '</span>' : '') +
+                (p.badge ? '<span class="tag-chip tag-badge">' + esc(p.badge) + '</span>' : '') +
+              '</div>' +
+              '<h3 class="prog-title">' + esc(p.title) + '</h3>' +
+              '<p class="prog-sub">' + esc(p.subtitle || "") + '</p>' +
+              '<ul class="prog-list">' + feats + '</ul>' +
+              '<div class="prog-foot-info"><span>📅 ' + esc(p.startInfo || "ভর্তি চলছে") + '</span><span>🏷️ ' + esc(p.feeTag || "") + '</span></div>' +
+              '<div class="prog-actions">' +
+                '<button type="button" class="btn-outline" onclick="openProgramDetails(' + realIdx + ')">বিস্তারিত</button>' +
+                '<button type="button" class="btn-solid" onclick="openAdmissionModal(\'' + esc(p.title).replace(/'/g, "\\'") + '\')">ভর্তি হোন →</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    function setProgCat(cat) { selectedProgCat = cat; renderPrograms(); }
+
+    function openProgramDetails(idx) {
+      const p = (SITE.programs || [])[idx];
+      if (!p) return;
+      const feats = (p.features || []).map(f => "<li style='margin-bottom:6px;'>✓ " + esc(f) + "</li>").join("");
+      document.getElementById("detailsModalBody").innerHTML =
+        '<div class="prog-meta" style="margin-bottom:10px;"><span class="tag-chip">' + esc(p.category) + '</span><span class="tag-chip tag-mode">' + esc(p.mode || "") + '</span></div>' +
+        '<h3 style="font-size:21px;font-weight:800;margin-bottom:6px;">' + esc(p.title) + '</h3>' +
+        '<p style="font-size:14px;color:var(--muted);margin-bottom:14px;">' + esc(p.subtitle || "") + '</p>' +
+        '<ul style="list-style:none;padding:14px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;font-size:14px;margin-bottom:16px;">' + feats + '</ul>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
+          '<button type="button" class="btn-solid" style="flex:1;padding:12px;" onclick="closeModal(\'detailsModal\');openAdmissionModal(\'' + esc(p.title).replace(/'/g, "\\'") + '\')">📝 এখনই ভর্তি আবেদন করুন</button>' +
+          '<a href="' + buildWaUrl("আসসালামু আলাইকুম, আমি '" + p.title + "' ব্যাচটি সম্পর্কে বিস্তারিত জানতে চাই।") + '" target="_blank" rel="noopener" class="btn-outline" style="padding:12px 16px;">💬 WhatsApp</a>' +
+        '</div>';
+      document.getElementById("detailsModal").classList.add("open");
+    }
+
+    function renderAchievers() {
+      const list = Array.isArray(SITE.achievers) ? SITE.achievers : [];
+      const drmcCount = list.filter(a => (a.institutions || []).includes("DRMC")).length;
+      const bnmpcCount = list.filter(a => a.bnmpc || (a.institutions || []).includes("BNMPC")).length;
+      const dualCount = list.filter(a => (a.institutions || []).includes("DRMC") && (a.bnmpc || (a.institutions || []).includes("BNMPC"))).length;
+
+      document.getElementById("achCounters").innerHTML =
+        '<div class="ach-stat"><strong>' + drmcCount + '</strong><span>DRMC Selected</span></div>' +
+        '<div class="ach-stat"><strong>' + bnmpcCount + '</strong><span>BNMPC Selected</span></div>' +
+        '<div class="ach-stat"><strong>' + dualCount + '</strong><span>Dual Selection (DRMC + BNMPC)</span></div>';
+
+      const pills = [
+        { k: "All", label: "All Achievers (" + list.length + ")" },
+        { k: "DRMC", label: "DRMC (" + drmcCount + ")" },
+        { k: "BNMPC", label: "BNMPC (" + bnmpcCount + ")" }
+      ];
+      document.getElementById("achFilterPills").innerHTML = pills.map(p =>
+        '<button type="button" class="filter-pill ' + (selectedAchFilter === p.k ? "active" : "") + '" onclick="setAchFilter(\'' + p.k + '\')">' + p.label + '</button>'
+      ).join("");
+
+      const filtered = list.filter(a => {
+        if (selectedAchFilter === "All") return true;
+        if (selectedAchFilter === "DRMC") return (a.institutions || []).includes("DRMC");
+        if (selectedAchFilter === "BNMPC") return a.bnmpc || (a.institutions || []).includes("BNMPC");
+        return true;
+      });
+
+      document.getElementById("achieversGrid").innerHTML = filtered.map(a => {
+        const realIdx = list.indexOf(a);
+        const isDual = (a.institutions || []).includes("DRMC") && (a.bnmpc || (a.institutions || []).includes("BNMPC"));
+        return (
+          '<article class="ach-card" onclick="openAchModal(' + realIdx + ')">' +
+            '<div class="ach-photo-wrap">' +
+              '<img src="' + esc(a.photo || "") + '" alt="' + esc(a.name) + '" loading="lazy" />' +
+              (isDual ? '<span class="dual-ribbon">★ Dual Selection</span>' : '') +
+            '</div>' +
+            '<div class="ach-info">' +
+              '<div class="ach-name">' + esc(a.name) + '</div>' +
+              '<div class="ach-badges">' +
+                ((a.institutions || []).includes("DRMC") ? '<span class="badge-drmc">DRMC • ' + esc(a.drmcShift || "Selected") + '</span>' : '') +
+                ((a.bnmpc || (a.institutions || []).includes("BNMPC")) ? '<span class="badge-bnmpc">BNMPC</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    function setAchFilter(k) { selectedAchFilter = k; renderAchievers(); }
+
+    function openAchModal(idx) {
+      const a = (SITE.achievers || [])[idx];
+      if (!a) return;
+      document.getElementById("achModalBody").innerHTML =
+        '<img src="' + esc(a.photo || "") + '" alt="' + esc(a.name) + '" style="width:220px;height:255px;object-fit:cover;object-position:top;border-radius:18px;margin:0 auto 14px;box-shadow:0 12px 26px rgba(15,23,42,0.16);" />' +
+        '<h3 style="font-size:21px;font-weight:800;margin-bottom:6px;">' + esc(a.name) + '</h3>' +
+        '<div class="ach-badges" style="justify-content:center;margin-bottom:10px;">' +
+          ((a.institutions || []).includes("DRMC") ? '<span class="badge-drmc">DRMC • ' + esc(a.drmcShift || "Selected") + '</span>' : '') +
+          ((a.bnmpc || (a.institutions || []).includes("BNMPC")) ? '<span class="badge-bnmpc">BNMPC Selected</span>' : '') +
+        '</div>' +
+        '<p style="font-size:13.5px;color:var(--muted);">' + esc(a.session || "Admission Batch") + ' — English with Jakaria Jibon</p>';
+      document.getElementById("achModal").classList.add("open");
+    }
+
+    function renderMentor() {
+      const m = SITE.mentor || {};
+      document.getElementById("mentorBadge").textContent = m.badge || "Chief English Mentor";
+      document.getElementById("mentorName").textContent = m.name || "Jakaria Jibon";
+      document.getElementById("mentorTitle").textContent = m.title || "";
+      document.getElementById("mentorBio").textContent = m.bio || "";
+      const box = document.getElementById("mentorPhotoBox");
+      if (m.photo) {
+        box.innerHTML = '<img src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" />';
+      } else {
+        box.innerHTML = '<div class="mentor-monogram">JJ</div><div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;">' + esc(m.name || "Jakaria Jibon") + '</div>';
+      }
+      document.getElementById("mentorHighlights").innerHTML = (m.highlights || []).map(h =>
+        '<div class="mentor-hi">✦ ' + esc(h) + '</div>'
+      ).join("");
+    }
+
+    const PORTAL_MOCKS = [
+      {
+        title: "📝 Online Exam & ✓/✗ Graded Script",
+        rows: [
+          ["SSC Model Test 04 (English 1st Paper)", "✅ 38 / 40"],
+          ["Q1. Multiple Choice Questions", "✓ 7 / 7"],
+          ["Q2. Short Answer Questions", "✓ 9 / 10"],
+          ["Teacher Feedback", "Excellent Writing!"]
+        ],
+        foot: "শিক্ষার্থী পোর্টাল থেকেই প্রতিটি প্রশ্নের ✓/✗ মার্কিং দেখতে পারে।"
+      },
+      {
+        title: "🗓️ 7-Day Live Batch Schedule",
+        rows: [
+          ["Saturday • 4:00 PM", "Class 9–10 Grammar"],
+          ["Monday • 4:00 PM", "Reading & Writing Care"],
+          ["Wednesday • 4:00 PM", "Weekly Model Test"],
+          ["Notice Alert", "📌 New Routine Published"]
+        ],
+        foot: "অ্যাডমিন থেকে রুটিন আপডেট করলেই সাথে সাথে স্টুডেন্ট পোর্টালে দেখা যায়।"
+      },
+      {
+        title: "💳 Monthly Fee & Digital Receipt",
+        rows: [
+          ["January 2027 Tuition Fee", "🟢 Paid"],
+          ["Receipt Reference", "#EJJ-2027-0142"],
+          ["Payment Method", "Verified"],
+          ["Current Due Balance", "৳ 0"]
+        ],
+        foot: "অভিভাবকরা যেকোনো সময় ফি হিস্ট্রি ও রসিদ চেক করতে পারেন।"
+      },
+      {
+        title: "📄 Instant Marksheet & Push Alerts",
+        rows: [
+          ["Half-Yearly English Result", "GPA 5.00 (A+)"],
+          ["Class Position", "Top 3 Merit"],
+          ["PDF Marksheet", "⬇️ Ready to Print"],
+          ["Android Push Notification", "🔔 Enabled"]
+        ],
+        foot: "রেজাল্ট প্রকাশ হওয়া মাত্র ফোনে নোটিফিকেশন ও PDF মার্কশিট।"
+      }
+    ];
+
+    function selectPortalTab(idx, btn) {
+      document.querySelectorAll(".ptab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const m = PORTAL_MOCKS[idx] || PORTAL_MOCKS[0];
+      document.getElementById("portalMockup").innerHTML =
+        '<div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+            '<strong style="font-size:15.5px;color:#fde68a;">' + m.title + '</strong>' +
+            '<span style="font-size:11px;background:#10b981;color:#052e16;font-weight:800;padding:3px 9px;border-radius:999px;">LIVE ERP</span>' +
+          '</div>' +
+          m.rows.map(r => '<div class="mock-row"><span>' + esc(r[0]) + '</span><strong style="color:#93c5fd;">' + esc(r[1]) + '</strong></div>').join("") +
+        '</div>' +
+        '<div style="font-size:12.5px;color:#94a3b8;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">' + m.foot + '</div>';
+    }
+
+    function renderFeaturesAndFaq() {
+      document.getElementById("featuresGrid").innerHTML = (SITE.features || []).map(f =>
+        '<div class="feat-card"><div class="feat-ico">' + esc(f.icon || "✨") + '</div><h3>' + esc(f.title) + '</h3><p>' + esc(f.desc) + '</p></div>'
+      ).join("");
+
+      document.getElementById("faqList").innerHTML = (SITE.faqs || []).map((f, i) =>
+        '<div class="faq-item ' + (i === 0 ? "open" : "") + '">' +
+          '<button type="button" class="faq-q" onclick="this.parentElement.classList.toggle(\'open\')"><span>' + esc(f.q) + '</span><span>▾</span></button>' +
+          '<div class="faq-a">' + esc(f.a) + '</div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function openAdmissionModal(prefillClass) {
+      document.getElementById("admStatus").className = "status-msg";
+      document.getElementById("admStatus").textContent = "";
+      if (prefillClass) document.getElementById("admClass").value = prefillClass;
+      document.getElementById("admissionModal").classList.add("open");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    async function submitHomeAdmission(e) {
+      e.preventDefault();
+      const btn = document.getElementById("admSubmitBtn");
+      const st = document.getElementById("admStatus");
+      const payload = {
+        studentName: document.getElementById("admName").value.trim(),
+        className: document.getElementById("admClass").value.trim(),
+        guardianPhone: document.getElementById("admPhone").value.trim(),
+        whatsapp: document.getElementById("admPhone").value.trim(),
+        fatherName: document.getElementById("admFather").value.trim(),
+        previousSchool: document.getElementById("admSchool").value.trim(),
+        address: document.getElementById("admAddress").value.trim()
+      };
+      btn.disabled = true;
+      btn.textContent = "জমা হচ্ছে...";
+      st.className = "status-msg";
+      try {
+        const res = await fetch(EJJ_API_URL, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ fn: "submitPublicOnlineAdmission", args: [payload] })
+        });
+        const j = await res.json();
+        if (j && j.ok && j.data && j.data.success) {
+          st.className = "status-msg status-ok";
+          st.textContent = "✅ " + (j.data.message || "আবেদন সফলভাবে জমা হয়েছে!");
+          document.getElementById("admissionForm").reset();
+        } else {
+          throw new Error((j && (j.error || (j.data && j.data.message))) || "Submit failed");
+        }
+      } catch (err) {
+        st.className = "status-msg status-err";
+        st.textContent = "⚠️ " + (err.message || "অনলাইন সাবমিটে সমস্যা হয়েছে — সরাসরি WhatsApp-এ পাঠাতে পারেন।");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ আবেদন জমা দিন (Submit)";
       }
     }
-    return null;
-  }
 
-  function ensureInstallButton() {
-    var apkBtn = findApkButton();
-    if (!apkBtn || document.getElementById('ejj-direct-install-btn')) return;
+    function sendAdmissionWhatsApp() {
+      const name = document.getElementById("admName").value.trim() || "(নাম লিখুন)";
+      const cls = document.getElementById("admClass").value.trim() || "(ক্লাস/ব্যাচ)";
+      const phone = document.getElementById("admPhone").value.trim() || "";
+      const msg = "আসসালামু আলাইকুম, আমি ভর্তি হতে চাই।\nশিক্ষার্থীর নাম: " + name + "\nক্লাস/ব্যাচ: " + cls + (phone ? "\nমোবাইল: " + phone : "");
+      window.open(buildWaUrl(msg), "_blank");
+    }
 
-    var apkHref = apkBtn.getAttribute('href') || '#';
-    var fbLink = document.getElementById('ejj-pwa-apk-fallback');
-    if (fbLink && apkHref && apkHref !== '#') fbLink.setAttribute('href', apkHref);
+    function renderAll() {
+      renderBrandAndStatic();
+      renderHero();
+      renderPrograms();
+      renderAchievers();
+      renderMentor();
+      renderFeaturesAndFaq();
+      selectPortalTab(0, document.querySelector(".ptab-btn"));
+    }
 
-    var installBtn = document.createElement('button');
-    installBtn.id = 'ejj-direct-install-btn';
-    installBtn.type = 'button';
-    installBtn.className = apkBtn.className;
-    installBtn.style.cursor = 'pointer';
-    installBtn.style.border = 'none';
-    installBtn.textContent = 'Install App (Direct)';
-    installBtn.onclick = function () {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function () {
-          deferredPrompt = null;
+    async function hydrateLiveCms() {
+      if (!EJJ_API_URL || EJJ_API_URL.includes("__EJJ_")) return;
+      try {
+        const res = await fetch(EJJ_API_URL, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ fn: "getPublicBranding", args: [] })
         });
-      } else {
-        document.getElementById('ejj-pwa-help-bg').classList.add('show');
+        const j = await res.json();
+        if (!j || !j.ok || !j.data) return;
+        if (j.data.logoUrl && (!SITE.brand || !SITE.brand.logoUrl)) {
+          SITE.brand.logoUrl = j.data.logoUrl;
+        }
+        if (j.data.ejj_homepage_cms_v1) {
+          const remote = JSON.parse(j.data.ejj_homepage_cms_v1);
+          if (remote && typeof remote === "object") {
+            SITE = Object.assign({}, SITE, remote);
+            SITE.brand = Object.assign({}, (window.EJJ_DEFAULT_SITE_DATA || {}).brand || {}, remote.brand || {});
+            if (!SITE.brand.logoUrl && j.data.logoUrl) SITE.brand.logoUrl = j.data.logoUrl;
+            renderAll();
+            return;
+          }
+        }
+        renderBrandAndStatic();
+      } catch (_) {
+        // Offline or network issue: default site-default-data.js already rendered in 0ms!
       }
-    };
+    }
 
-    apkBtn.parentNode.insertBefore(installBtn, apkBtn);
-    apkBtn.textContent = 'Download .APK';
-    apkBtn.style.background = 'rgba(255,255,255,0.14)';
-    apkBtn.style.color = '#ffffff';
-    apkBtn.style.border = '1px solid rgba(255,255,255,0.35)';
-  }
+    function closeMobileMenu() { document.getElementById("mobileDrawer").classList.remove("open"); }
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("mobileDrawer").classList.toggle("open");
+    });
+    document.getElementById("progSearchInput").addEventListener("input", renderPrograms);
+    window.addEventListener("scroll", () => {
+      document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 12);
+    });
 
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredPrompt = e;
-    ensureInstallButton();
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureInstallButton);
-  } else {
-    ensureInstallButton();
-  }
-})();
-</script>
-<!-- EJJ_PWA_INSTALL_END -->
-
+    renderAll();
+    restartHeroTimer();
+    hydrateLiveCms();
+  </script>
 </body>
 </html>
