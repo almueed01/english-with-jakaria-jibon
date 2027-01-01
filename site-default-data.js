@@ -1,5 +1,5 @@
 window.EJJ_DEFAULT_SITE_DATA = {
-  "version": 3,
+  "version": 4,
   "brand": {
     "name": "English with Jakaria Jibon",
     "tagline": "Academic & Admission English Care • Mohammadpur, Dhaka",
@@ -364,7 +364,18 @@ window.EJJ_DEFAULT_SITE_DATA = {
     "showMentor": true,
     "showPortal": true,
     "showFaq": true,
-    "showContact": true
+    "showContact": true,
+    "bgTexture": "diagonal",
+    "bgPrograms": "#f5f3ff",
+    "bgAchievers": "#fffbeb",
+    "bgServices": "#ecfdf5",
+    "bgMentor": "#eef2ff",
+    "bgPortal": "#f0f9ff",
+    "bgFaq": "#f8fafc",
+    "bgContact": "#ecfdf5",
+    "bgFooter": "#2e1065",
+    "bgImageUrl": "",
+    "bgImageOpacity": 12
   },
   "sections": {
     "programsTitle": "সময়োপযোগী প্রোগ্রামসমূহ",
