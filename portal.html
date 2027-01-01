@@ -7120,7 +7120,7 @@
         bodyHtml = '<div style="border-top:1px solid #e2e8f0;">' +
           visSecs.map(function (sec) {
             var secSelCnt = sec.items.filter(function (it) { return inCart(it.uid); }).length;
-            var isSecCollapsed = Boolean(secCollapseMap[sec.key]);
+            var isSecCollapsed = (secCollapseMap[sec.key] !== false);
             var quickBtns = '';
             if (sec.items.length > 1) {
               if (sec.secType === 'mcq') {
@@ -7623,7 +7623,7 @@
         expandedMap[bid] = !expandedMap[bid];
         renderBankList();
       } else if (act === 'togglesec') {
-        secCollapseMap[secKey] = !secCollapseMap[secKey];
+        secCollapseMap[secKey] = (secCollapseMap[secKey] === false);
         renderBankList();
       } else if (act === 'pickn' || act === 'secall' || act === 'secclr') {
         var row = bankCache.find(function (r) { return String(r.bank_id || r.bankId) === bid; });
