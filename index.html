@@ -1348,12 +1348,12 @@
   (function () {
     var API_URL = 'https://rirfpanvcsbnsdhkhgic.supabase.co/functions/v1/dynamic-task';
     var CONFIG_KEY = 'ejj_homepage_cms_v2';
-    var EJJ_ANON_KEY = '';
+    var EJJ_ANON_KEY = 'sb_publishable_F6_ra_f7MtxrO7zG5radLQ_6P3oiViu';
     function apiHeaders() {
       var h = { 'Content-Type': 'application/json' };
       if (EJJ_ANON_KEY && EJJ_ANON_KEY.indexOf('__EJJ_ANON') === -1) {
         h['apikey'] = EJJ_ANON_KEY;
-        h['Authorization'] = 'Bearer ' + EJJ_ANON_KEY;
+        if (EJJ_ANON_KEY.indexOf('eyJ') === 0) h['Authorization'] = 'Bearer ' + EJJ_ANON_KEY;
       }
       return h;
     }
