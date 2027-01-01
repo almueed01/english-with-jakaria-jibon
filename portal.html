@@ -897,7 +897,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">Fee Income &amp; Admissions Chart</h3>
-          <p class="text-xs text-slate-500">Live overview from Google Sheets</p>
+          <p class="text-xs text-slate-500">Live overview from Supabase Cloud</p>
         </div>
         <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
           <button id="dash-btn-monthly" type="button" onclick="renderDashChart('monthly')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs">Monthly</button>
@@ -2221,7 +2221,7 @@
 
   function loadStudentsTab() {
     var wrap = document.getElementById('stu-table-wrap');
-    if (wrap) wrap.innerHTML = '<p class="text-xs text-slate-400 py-10 text-center">Loading students from Google Sheets...</p>';
+    if (wrap) wrap.innerHTML = '<p class="text-xs text-slate-400 py-10 text-center">Loading students...</p>';
 
     google.script.run
       .withSuccessHandler(function (data) {
@@ -7713,6 +7713,97 @@
 })();
 </script>
 <!-- EJJ_OCR_FETCH_V2_END -->
+
+<!-- EJJ_OE_ORPHAN_CLEAN_START -->
+<script>
+(function () {
+  if (window.__EJJ_OE_ORPHAN_CLEAN__) return;
+  window.__EJJ_OE_ORPHAN_CLEAN__ = true;
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function injectCleanBtn() {
+    if (document.getElementById('ejj-clean-orphans-btn')) return;
+    var heads = document.querySelectorAll('h2, h3, h4');
+    var target = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (/Student Timer\s*&\s*Lock Control/i.test(heads[i].textContent || '')) {
+        target = heads[i];
+        break;
+      }
+    }
+    if (!target || !target.parentElement) return;
+
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;';
+    bar.innerHTML =
+      '<button type="button" id="ejj-clean-orphans-btn" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;">Clean Orphan / Deleted Exam Rows</button>' +
+      '<span id="ejj-clean-orphans-msg" style="font-size:11.5px;font-weight:700;color:#065f46;"></span>';
+    target.parentElement.appendChild(bar);
+
+    var btn = document.getElementById('ejj-clean-orphans-btn');
+    var msg = document.getElementById('ejj-clean-orphans-msg');
+    btn.onclick = function () {
+      if (!hasGas()) return;
+      if (btn.getAttribute('data-armed') !== '1') {
+        btn.setAttribute('data-armed', '1');
+        btn.textContent = 'Click Again to Confirm Cleanup';
+        btn.style.background = '#dc2626';
+        btn.style.color = '#fff';
+        setTimeout(function () {
+          if (btn && btn.getAttribute('data-armed') === '1') {
+            btn.removeAttribute('data-armed');
+            btn.textContent = 'Clean Orphan / Deleted Exam Rows';
+            btn.style.background = '#fee2e2';
+            btn.style.color = '#b91c1c';
+          }
+        }, 4000);
+        return;
+      }
+      btn.removeAttribute('data-armed');
+      btn.disabled = true;
+      btn.textContent = 'Cleaning...';
+      msg.style.color = '#3730a3';
+      msg.textContent = 'Removing orphan sessions & submissions...';
+
+      window.google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false;
+          btn.textContent = 'Clean Orphan / Deleted Exam Rows';
+          btn.style.background = '#fee2e2';
+          btn.style.color = '#b91c1c';
+          var rs = (res && res.removedSessions) || 0;
+          var rsub = (res && res.removedSubmissions) || 0;
+          msg.style.color = '#065f46';
+          msg.textContent = 'Cleaned ' + rs + ' session(s) & ' + rsub + ' submission(s)!';
+          if (typeof loadAdminExamCenter === 'function') loadAdminExamCenter();
+          else {
+            var rBtn = Array.prototype.slice.call(document.querySelectorAll('button')).find(function (b) {
+              return /Refresh/i.test(b.textContent || '');
+            });
+            if (rBtn) rBtn.click();
+          }
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'Clean Orphan / Deleted Exam Rows';
+          btn.style.background = '#fee2e2';
+          btn.style.color = '#b91c1c';
+          msg.style.color = '#b91c1c';
+          msg.textContent = 'Error: ' + (err && err.message ? err.message : err);
+        })
+        .cleanOrphanExamRecords();
+    };
+  }
+
+  var mo = new MutationObserver(injectCleanBtn);
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  setTimeout(injectCleanBtn, 500);
+})();
+</script>
+<!-- EJJ_OE_ORPHAN_CLEAN_END -->
 </body></html>
 
 
