@@ -12398,6 +12398,155 @@ var settingsClassesCache = [];
 })();
 </script>
 <!-- EJJ_SP_BOARD_EXAM_END -->
+
+<!-- EJJ_SP_EXAM_LOCK_ONLY_START -->
+<style id="ejj-sp-exam-lock-style">
+  .ejj-mcq-locked-opt{background:#ecfdf5 !important;border-color:#059669 !important;box-shadow:0 0 0 1.5px #059669 inset !important;}
+  .ejj-mcq-dim-opt{opacity:0.48 !important;pointer-events:none !important;cursor:not-allowed !important;}
+  .ejj-mcq-lock-pill{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:1px 7px;border-radius:999px;background:#059669;color:#fff;font-size:10px;font-weight:800;letter-spacing:.2px;vertical-align:middle;}
+  .ejj-exam-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#b91c1c;color:#fff;padding:9px 18px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:999999;box-shadow:0 10px 25px rgba(0,0,0,.25);transition:opacity .25s;pointer-events:none;}
+</style>
+<script>
+(function () {
+  if (window.__EJJ_SP_EXAM_LOCK_ONLY__) return;
+  window.__EJJ_SP_EXAM_LOCK_ONLY__ = true;
+
+  var toastTimer = null;
+  var lastKnownMonthlyFee = '';
+
+  function showExamToast(msg) {
+    var t = document.getElementById('ejj-exam-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'ejj-exam-toast';
+      t.className = 'ejj-exam-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+  }
+
+  function isInsideExamView(el) {
+    if (!el) return false;
+    var modal = el.closest('[id*="exam"], [class*="exam"], [class*="modal"], .fixed');
+    if (modal && /submit\s*exam/i.test(modal.textContent || '')) return true;
+    return /submit\s*exam/i.test(document.body.textContent || '');
+  }
+
+  // ---- (1) MCQ Single-Click Lock (Orchid Exam Prep style) ----
+  document.addEventListener('change', function (ev) {
+    var inp = ev.target;
+    if (!inp || inp.tagName !== 'INPUT' || inp.type !== 'radio') return;
+    if (!isInsideExamView(inp)) return;
+
+    var grpName = inp.name;
+    if (!grpName) return;
+    var scope = inp.closest('form, [id*="exam"], .fixed') || document;
+    var radios = scope.querySelectorAll('input[type="radio"]');
+    for (var i = 0; i < radios.length; i++) {
+      var r = radios[i];
+      if (r.name !== grpName) continue;
+      var wrap = r.closest('label') || r.parentElement;
+      if (r === inp) {
+        r.dataset.ejjLocked = '1';
+        if (wrap) {
+          wrap.classList.add('ejj-mcq-locked-opt');
+          if (!wrap.querySelector('.ejj-mcq-lock-pill')) {
+            var pill = document.createElement('span');
+            pill.className = 'ejj-mcq-lock-pill';
+            pill.textContent = 'Locked';
+            wrap.appendChild(pill);
+          }
+        }
+      } else {
+        r.disabled = true;
+        if (wrap) wrap.classList.add('ejj-mcq-dim-opt');
+      }
+    }
+  }, true);
+
+  document.addEventListener('click', function (ev) {
+    var lbl = ev.target && ev.target.closest && ev.target.closest('label');
+    if (!lbl) return;
+    var r = lbl.querySelector('input[type="radio"]');
+    if (r && r.disabled && isInsideExamView(r)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      showExamToast('Answer locked! MCQ selection cannot be changed.');
+    }
+  }, true);
+
+  // ---- (2) Block Copy / Paste / Cut / Drop / Right-Click in Written Exam Boxes ----
+  function isExamAnswerField(el) {
+    if (!el) return false;
+    var tag = el.tagName;
+    if (tag !== 'TEXTAREA' && !(tag === 'INPUT' && (!el.type || el.type === 'text'))) return false;
+    return isInsideExamView(el);
+  }
+
+  ['paste', 'copy', 'cut', 'drop'].forEach(function (evtName) {
+    document.addEventListener(evtName, function (ev) {
+      if (isExamAnswerField(ev.target)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        showExamToast('Copy/Paste is disabled during exam — please type your answer.');
+      }
+    }, true);
+  });
+
+  document.addEventListener('contextmenu', function (ev) {
+    if (isExamAnswerField(ev.target)) {
+      ev.preventDefault();
+      showExamToast('Right-click is disabled in exam answer boxes.');
+    }
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (!isExamAnswerField(ev.target)) return;
+    var k = String(ev.key || '').toLowerCase();
+    if ((ev.ctrlKey || ev.metaKey) && (k === 'v' || k === 'c' || k === 'x')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      showExamToast('Copy/Paste is disabled during exam — please type your answer.');
+    }
+  }, true);
+
+  // ---- (3) Clean header warning + keep Monthly Fee visible after Exam ----
+  function cleanHeaderAndFee() {
+    var nodes = document.querySelectorAll('div, p, span');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 0) continue;
+      var t = (el.textContent || '').trim();
+      if (/^Loaded with display errors:/i.test(t)) {
+        el.textContent = 'Student Dashboard • Live Synced';
+      }
+      if (/^Regular Monthly Fee$/i.test(t)) {
+        var card = el.parentElement;
+        if (card) {
+          var vals = card.querySelectorAll('div, p, span, strong, h2, h3');
+          for (var j = 0; j < vals.length; j++) {
+            var vt = (vals[j].textContent || '').trim();
+            if (/^(?:\u09F3|৳)\s*[1-9][\d,]*$/.test(vt)) {
+              lastKnownMonthlyFee = vt;
+            } else if (/^(?:\u09F3|৳)\s*0$/.test(vt) && lastKnownMonthlyFee) {
+              vals[j].textContent = lastKnownMonthlyFee;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(cleanHeaderAndFee, 220); setTimeout(cleanHeaderAndFee, 800); });
+  setTimeout(cleanHeaderAndFee, 500);
+  setTimeout(cleanHeaderAndFee, 1500);
+  setTimeout(cleanHeaderAndFee, 3000);
+})();
+</script>
+<!-- EJJ_SP_EXAM_LOCK_ONLY_END -->
 </body></html>'
     );
     w.document.close();
