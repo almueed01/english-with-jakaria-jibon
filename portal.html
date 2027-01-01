@@ -3516,6 +3516,35 @@
 })();
 </script>
 <!-- EJJ_LIVE_STU_COUNT_END -->
+
+<!-- EJJ_ALLCLASS_FILTER_START -->
+<script>
+(function () {
+  if (window.__EJJ_ALLCLASS_FILTER_STUDENTS__) return;
+  window.__EJJ_ALLCLASS_FILTER_STUDENTS__ = true;
+
+  function ensureAllClassFilter() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
+      if (!hasClassOpt) continue;
+      var hasAll = opts.some(function (o) { return /^all/i.test((o.text || '').trim()) || o.value === '' || o.value === 'All'; });
+      if (hasAll) continue;
+      var opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'All Classes';
+      sel.insertBefore(opt, sel.firstChild);
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(ensureAllClassFilter, 250); });
+  setTimeout(ensureAllClassFilter, 600);
+  setTimeout(ensureAllClassFilter, 1800);
+})();
+</script>
+<!-- EJJ_ALLCLASS_FILTER_END -->
 </div>
         <div data-tab="fees" class="admin-tab-panel hidden"><div id="tab-fees" class="admin-tab-panel hidden space-y-6">
   <!-- Official Payment Numbers -->
@@ -4514,6 +4543,38 @@
 })();
 </script>
 <!-- EJJ_FEES_PRO_FIX_END -->
+
+<!-- EJJ_FEES_ALLCLASS_V2_START -->
+<script>
+(function () {
+  if (window.__EJJ_FEES_ALLCLASS_V2__) return;
+  window.__EJJ_FEES_ALLCLASS_V2__ = true;
+
+  function addAllClassesToFeeDropdowns() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
+      if (!hasClassOpt) continue;
+      var hasAll = opts.some(function (o) { return /^all\s*classes/i.test((o.text || '').trim()) || o.value === '__ALL__'; });
+      if (hasAll) continue;
+
+      var opt = document.createElement('option');
+      opt.value = '__ALL__';
+      opt.textContent = 'All Classes (Apply to All)';
+      var ref = (sel.options.length > 0 && (!sel.options[0].value || /^select/i.test(sel.options[0].text || ''))) ? sel.options[1] || null : sel.firstChild;
+      sel.insertBefore(opt, ref);
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(addAllClassesToFeeDropdowns, 200); });
+  setTimeout(addAllClassesToFeeDropdowns, 450);
+  setTimeout(addAllClassesToFeeDropdowns, 1400);
+  setTimeout(addAllClassesToFeeDropdowns, 2800);
+})();
+</script>
+<!-- EJJ_FEES_ALLCLASS_V2_END -->
 </div>
         <div data-tab="results" class="admin-tab-panel hidden"><div id="tab-results" class="admin-tab-panel hidden space-y-6">
   <!-- Bulk Marks Entry Card -->
@@ -5213,6 +5274,35 @@
 })();
 </script>
 <!-- EJJ_LIVE_STU_COUNT_END -->
+
+<!-- EJJ_ALLCLASS_FILTER_START -->
+<script>
+(function () {
+  if (window.__EJJ_ALLCLASS_FILTER_RESULTS__) return;
+  window.__EJJ_ALLCLASS_FILTER_RESULTS__ = true;
+
+  function ensureAllClassFilter() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
+      if (!hasClassOpt) continue;
+      var hasAll = opts.some(function (o) { return /^all/i.test((o.text || '').trim()) || o.value === '' || o.value === 'All'; });
+      if (hasAll) continue;
+      var opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'All Classes';
+      sel.insertBefore(opt, sel.firstChild);
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(ensureAllClassFilter, 250); });
+  setTimeout(ensureAllClassFilter, 600);
+  setTimeout(ensureAllClassFilter, 1800);
+})();
+</script>
+<!-- EJJ_ALLCLASS_FILTER_END -->
 </div>
         <div data-tab="marksheet" class="admin-tab-panel hidden"><div id="tab-marksheet" class="admin-tab-panel hidden space-y-6">
   <!-- Filter & Action Bar -->
@@ -5991,6 +6081,35 @@
 })();
 </script>
 <!-- EJJ_LIVE_STU_COUNT_END -->
+
+<!-- EJJ_ALLCLASS_FILTER_START -->
+<script>
+(function () {
+  if (window.__EJJ_ALLCLASS_FILTER_MARKSHEET__) return;
+  window.__EJJ_ALLCLASS_FILTER_MARKSHEET__ = true;
+
+  function ensureAllClassFilter() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
+      if (!hasClassOpt) continue;
+      var hasAll = opts.some(function (o) { return /^all/i.test((o.text || '').trim()) || o.value === '' || o.value === 'All'; });
+      if (hasAll) continue;
+      var opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'All Classes';
+      sel.insertBefore(opt, sel.firstChild);
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(ensureAllClassFilter, 250); });
+  setTimeout(ensureAllClassFilter, 600);
+  setTimeout(ensureAllClassFilter, 1800);
+})();
+</script>
+<!-- EJJ_ALLCLASS_FILTER_END -->
 </body></html>`);
     win.document.close();
     setTimeout(() => { win.print(); }, 600);
@@ -7045,7 +7164,7 @@
         var rawG = curSec.rawLines.join('\n').trim();
         if (rawG) {
           // Split only on Extra Questions / Or markers so each gap passage stays whole!
-          var blocks = rawG.split(/\n*(?:Extra\s+Questions?|More\s+Questions?|\(?\s*Or\s*\)?)\n*/i).map(function (b) { return b.trim(); }).filter(Boolean);
+          var blocks = rawG.split(/(?:^|\n)\s*(?:Extra\s+Questions?|More\s+Questions?|\(?\s*Or\s*\)?\.?)\s*(?:\n|$)/i).map(function (b) { return b.replace(/^(?:text\.?|based\s+on\s+the\s+text\.?)\s*/i, '').replace(/^\d+\s*[×x\*]\s*\d+\s*=\s*\d+\s*/i, '').trim(); }).filter(function (b) { return b.length > 15; });
           curSec.subItems = blocks.map(function (b) {
             return { text: b, options: [], marks: curSec.defMarks || 5 };
           });
@@ -7059,7 +7178,7 @@
       var ln = lines[i];
 
       // Skip page headers/footers like "SSC Model Test 2026"
-      if (/^SSC\s+Model\s+Test\s+\d{4}/i.test(ln) || /^English\s+1st\s+Paper\s+Question\s+Bank/i.test(ln) || /^Part\s+[AB]\s*:/i.test(ln) || /^Model\s+Question\s+\d+$/i.test(ln)) {
+      if (/^SSC\s+Model\s+Test\s+\d{4}/i.test(ln) || /^English\s+1st\s+Paper\s+Question\s+Bank/i.test(ln) || /^Part\s+[AB]\s*:/i.test(ln) || /^Model\s+Question\s+\d+$/i.test(ln) || /^(?:alternatives\.?|text\.?|following\s+alternatives\.?|based\s+on\s+the\s+text\.?)$/i.test(ln) || /^\d+\s*[×x\*]\s*\d+\s*=\s*\d+$/i.test(ln)) {
         continue;
       }
 
@@ -7191,7 +7310,7 @@
         var heading = String(sec.heading || ('Section ' + secNo)).trim();
         var secPassage = String(sec.passage || '').trim();
         var wb = String(sec.wordBox || '').trim();
-        var subs = Array.isArray(sec.subItems) ? sec.subItems : [];
+        var subs = (Array.isArray(sec.subItems) ? sec.subItems : []).filter(function (sub) { var stx = String(sub && sub.text || '').replace(/\s+/g, ' ').trim(); if (!stx) return false; if (/^(?:alternatives\.?|text\.?|following\s+alternatives\.?|based\s+on\s+the\s+text\.?)(?:\s+\d+\s*[×x\*]\s*\d+\s*=\s*\d+)?$/i.test(stx)) return false; if (/^\d+\s*[×x\*]\s*\d+\s*=\s*\d+$/i.test(stx)) return false; return true; });
         var items = subs.map(function (sub, si) {
           var subTxt = String(sub.text || '').trim();
           var item = normalizeQuestionItem({
@@ -7203,7 +7322,7 @@
             secType: secType,
             type: (secType === 'mcq' || (Array.isArray(sub.options) && sub.options.length >= 2)) ? 'MCQ' : 'Written',
             wordBox: wb,
-            passage: si === 0 ? (secPassage || sharedPassage) : '',
+            passage: secPassage || sharedPassage,
             text: subTxt,
             html: (wb || subTxt.indexOf('<table') !== -1 || subTxt.indexOf('\t') !== -1) ? renderTextWithEmbeddedTables(subTxt, wb) : '',
             options: Array.isArray(sub.options) ? sub.options : [],
@@ -7705,7 +7824,7 @@
     var startT = document.getElementById('ejj-pa-estart').value || '';
     var endT = document.getElementById('ejj-pa-eend').value || '';
     if (!cartItems.length) { st.style.color = '#b91c1c'; st.textContent = 'Select at least 1 question first.'; return; }
-    if (!title || !cls) { st.style.color = '#b91c1c'; st.textContent = 'Enter Exam Title and select a Class.'; return; }
+    if (!cls) cls = 'All'; if (!title) { var src0 = (cartItems[0] && cartItems[0].sourceTitle) ? String(cartItems[0].sourceTitle).trim() : ''; title = src0 ? (src0 + (cls !== 'All' ? ' (' + cls + ')' : '')) : ('English Exam (' + (cls === 'All' ? 'All Classes' : cls) + ')'); var tInp = document.getElementById('ejj-pa-etitle'); if (tInp) tInp.value = title; }
 
     var groups = groupCartBySection();
     var payloadQs = [];
@@ -8484,6 +8603,36 @@
 })();
 </script>
 <!-- EJJ_OE_DEDUP_OCR_END -->
+
+<!-- EJJ_OE_ALLCLASS_START -->
+<script>
+(function () {
+  if (window.__EJJ_OE_ALLCLASS__) return;
+  window.__EJJ_OE_ALLCLASS__ = true;
+
+  function ensureAllClasses() {
+    var sels = document.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
+      if (!hasClassOpt) continue;
+      var hasAll = opts.some(function (o) { return /^all(\s+classes)?$/i.test((o.text || '').trim()) || o.value === 'All' || o.value === '__ALL__'; });
+      if (hasAll) continue;
+      var opt = document.createElement('option');
+      opt.value = 'All';
+      opt.textContent = 'All Classes';
+      var ref = (sel.options.length > 0 && !sel.options[0].value) ? sel.options[1] || null : sel.firstChild;
+      sel.insertBefore(opt, ref);
+    }
+  }
+
+  document.addEventListener('click', function () { setTimeout(ensureAllClasses, 250); });
+  setTimeout(ensureAllClasses, 600);
+  setTimeout(ensureAllClasses, 1800);
+})();
+</script>
+<!-- EJJ_OE_ALLCLASS_END -->
 </body></html>
 
 
