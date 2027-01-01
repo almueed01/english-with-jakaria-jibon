@@ -1106,6 +1106,7 @@
     });
   }
 </script>
+
 <!-- EJJ_DASHBOARD_LIVE_SYNC_START -->
 <script>
 (function () {
@@ -1119,12 +1120,8 @@
     return Boolean(window.google && window.google.script && window.google.script.run);
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function isMetricText(s) {
+    return /^(?:\u09F3|৳)?\s*\d[\d,]*$|^\d+%$/.test(s);
   }
 
   function setCardValue(titleRegex, valText, subText) {
@@ -1134,21 +1131,33 @@
       if (el.children.length > 0) continue;
       var t = (el.textContent || '').trim();
       if (!titleRegex.test(t)) continue;
-      // Walk up to card container
+
+      // Walk up up to 3 levels to find the card containing the big metric value
       var card = el.parentElement;
-      if (card && card.parentElement && card.textContent.length < 40) card = card.parentElement;
+      for (var up = 0; up < 3 && card; up++) {
+        var foundMetric = false;
+        var checkKids = card.querySelectorAll('div, p, span, h1, h2, h3, strong');
+        for (var c = 0; c < checkKids.length; c++) {
+          if (checkKids[c] !== el && checkKids[c].children.length === 0 && isMetricText((checkKids[c].textContent || '').trim())) {
+            foundMetric = true;
+            break;
+          }
+        }
+        if (foundMetric) break;
+        card = card.parentElement;
+      }
       if (!card) continue;
-      // Find big metric number element
-      var kids = card.querySelectorAll('div, p, span, h2, h3, strong');
+
+      var kids = card.querySelectorAll('div, p, span, h1, h2, h3, strong');
       var setNum = false;
       for (var j = 0; j < kids.length; j++) {
         var k = kids[j];
         if (k === el || k.children.length > 0) continue;
         var kt = (k.textContent || '').trim();
-        if (!setNum && /^(৳?s*d[d,]*|d+%)$/.test(kt)) {
+        if (!setNum && isMetricText(kt)) {
           if (kt !== valText) k.textContent = valText;
           setNum = true;
-        } else if (subText && (/Today:|Total Registered|Pending:|Average GPA:|Active faculty/i.test(kt))) {
+        } else if (subText && /Today:|Total|Pending:|Average GPA:|Active faculty/i.test(kt)) {
           if (kt !== subText) k.textContent = subText;
         }
       }
@@ -1158,7 +1167,6 @@
 
   function paintDashboard() {
     if (!dashData) return;
-    // Only paint when Main Dashboard is visible on screen
     if (!/ACTIVE STUDENTS/i.test(document.body ? document.body.innerText : '')) return;
 
     var active = Number(dashData.activeStudents ?? dashData.totalStudents ?? 0);
@@ -1174,8 +1182,8 @@
     var passRate = Number(dashData.passRate ?? 0);
     var avgGpa = Number(dashData.avgGpa ?? 0).toFixed(2);
 
-    setCardValue(/^ACTIVE STUDENTS$/i, String(active), total + ' Total • Today: ' + todayAdm + ' • Alumni: ' + alumni);
-    setCardValue(/^TEACHERSs*&s*STAFF$/i, String(staff), 'Active faculty & staff');
+    setCardValue(/^ACTIVE STUDENTS$/i, String(active), total + ' Total \u2022 Today: ' + todayAdm + ' \u2022 Alumni: ' + alumni);
+    setCardValue(/^TEACHERS\s*&\s*STAFF$/i, String(staff), 'Active faculty & staff');
     setCardValue(/^TOTAL FEE INCOME$/i, '\u09F3' + totFee.toLocaleString(), 'Pending: \u09F3' + pendFee.toLocaleString());
     setCardValue(/^EXAM PASS RATE$/i, passRate + '%', 'Average GPA: ' + avgGpa);
     setCardValue(/^REGULAR FEE COLLECTION$/i, '\u09F3' + regFee.toLocaleString(), null);
@@ -1202,8 +1210,8 @@
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
     if (/Main Dashboard|^Refresh$/i.test(txt)) {
-      setTimeout(fetchDash, 250);
-      setTimeout(paintDashboard, 600);
+      setTimeout(fetchDash, 200);
+      setTimeout(paintDashboard, 550);
     }
   });
 
@@ -1211,8 +1219,8 @@
     if (dashData) paintDashboard();
   });
   if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-  setTimeout(fetchDash, 500);
-  setTimeout(fetchDash, 2000);
+  setTimeout(fetchDash, 400);
+  setTimeout(fetchDash, 1800);
 })();
 </script>
 <!-- EJJ_DASHBOARD_LIVE_SYNC_END -->
@@ -6220,107 +6228,6 @@
   window.loadAdminExamCenter = loadAdminExamCenter;
   setTimeout(function () { if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') loadAdminExamCenter(); }, 150);
 </script>
-
-<!-- EJJ_OE_TABS_PRO_START -->
-<style id="ejj-oe-tabs-pro-style">
-  .ejj-oe-tabbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:#fff;padding:8px 10px;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(15,23,42,.05);}
-  .ejj-oe-tbtn{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:800;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;cursor:pointer;transition:all .15s;}
-  .ejj-oe-tbtn:hover{background:#eef2ff;color:#312e81;border-color:#c7d2fe;}
-  .ejj-oe-tbtn.active{background:#312e81;color:#fff;border-color:#312e81;box-shadow:0 2px 8px rgba(49,46,129,.25);}
-  .ejj-oe-hidden{display:none !important;}
-</style>
-<script>
-(function () {
-  if (window.__EJJ_OE_TABS_PRO__) return;
-  window.__EJJ_OE_TABS_PRO__ = true;
-
-  var activeTab = 'create';
-
-  function findSectionCard(root, keyword) {
-    var heads = root.querySelectorAll('h2, h3, h4, div');
-    for (var i = 0; i < heads.length; i++) {
-      var el = heads[i];
-      if (el.children.length > 2) continue;
-      if ((el.textContent || '').toLowerCase().indexOf(keyword.toLowerCase()) !== -1) {
-        var cur = el;
-        while (cur && cur.parentElement && cur.parentElement !== root) {
-          cur = cur.parentElement;
-        }
-        if (cur && cur.parentElement === root) return cur;
-      }
-    }
-    return null;
-  }
-
-  function initTabs() {
-    if (document.getElementById('ejj-oe-tabbar')) return;
-    // Find the main OnlineExams container that holds the cards
-    var heads = document.querySelectorAll('h2, h3, h4');
-    var anchorHead = null;
-    for (var i = 0; i < heads.length; i++) {
-      if (/Online Exam, Answer Key/i.test(heads[i].textContent || '')) {
-        anchorHead = heads[i];
-        break;
-      }
-    }
-    if (!anchorHead) return;
-
-    // Walk up to find the parent container that holds >= 3 section blocks
-    var root = anchorHead.parentElement;
-    while (root && root.tagName !== 'BODY') {
-      if (root.children.length >= 3 && /Saved Question Bank/i.test(root.textContent || '') && /Published Online Exams/i.test(root.textContent || '')) {
-        break;
-      }
-      root = root.parentElement;
-    }
-    if (!root || root.tagName === 'BODY') return;
-
-    var cardCreate = findSectionCard(root, 'Online Exam, Answer Key');
-    var cardQbank = findSectionCard(root, 'Saved Question Bank') || findSectionCard(root, 'Question Bank');
-    var cardPublished = findSectionCard(root, 'Published Online Exams');
-    var cardGrading = findSectionCard(root, 'Student Timer') || findSectionCard(root, 'Submitted Answer Sheets');
-
-    // Make sure cardQbank has a clean id so Board-Format QBank v2 mounts right inside it!
-    if (cardQbank && !cardQbank.id) cardQbank.id = 'tab-qbank';
-
-    var bar = document.createElement('div');
-    bar.id = 'ejj-oe-tabbar';
-    bar.className = 'ejj-oe-tabbar';
-    bar.innerHTML =
-      '<button type="button" class="ejj-oe-tbtn active" data-oetab="create">1. Create Exam</button>' +
-      '<button type="button" class="ejj-oe-tbtn" data-oetab="qbank">2. Question Bank &amp; Builder</button>' +
-      '<button type="button" class="ejj-oe-tbtn" data-oetab="published">3. Published Exams</button>' +
-      '<button type="button" class="ejj-oe-tbtn" data-oetab="grading">4. Student Timer &amp; Grading</button>';
-
-    root.insertBefore(bar, root.firstChild);
-
-    function switchTab(tab) {
-      activeTab = tab;
-      bar.querySelectorAll('.ejj-oe-tbtn').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-oetab') === tab);
-      });
-      if (cardCreate) cardCreate.classList.toggle('ejj-oe-hidden', tab !== 'create');
-      if (cardQbank) cardQbank.classList.toggle('ejj-oe-hidden', tab !== 'qbank');
-      if (cardPublished) cardPublished.classList.toggle('ejj-oe-hidden', tab !== 'published');
-      if (cardGrading) cardGrading.classList.toggle('ejj-oe-hidden', tab !== 'grading');
-    }
-
-    bar.addEventListener('click', function (ev) {
-      var btn = ev.target && ev.target.closest && ev.target.closest('.ejj-oe-tbtn');
-      if (!btn) return;
-      switchTab(btn.getAttribute('data-oetab'));
-    });
-
-    switchTab('create');
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(initTabs, 200); });
-  else setTimeout(initTabs, 200);
-  var mo = new MutationObserver(function () { if (!document.getElementById('ejj-oe-tabbar')) initTabs(); });
-  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<!-- EJJ_OE_TABS_PRO_END -->
 <!-- EJJ_PHASE_A_QBANK_START -->
 <script>
 (function () {
@@ -7915,6 +7822,125 @@
 })();
 </script>
 <!-- EJJ_OE_ORPHAN_CLEAN_END -->
+
+<!-- EJJ_OE_TABS_PRO_START -->
+<style id="ejj-oe-tabs-pro-style">
+  .ejj-oe-tabbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:#fff;padding:8px 10px;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .ejj-oe-tbtn{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:800;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;cursor:pointer;transition:all .15s;}
+  .ejj-oe-tbtn:hover{background:#eef2ff;color:#312e81;border-color:#c7d2fe;}
+  .ejj-oe-tbtn.active{background:#312e81;color:#fff;border-color:#312e81;box-shadow:0 2px 8px rgba(49,46,129,.25);}
+  .ejj-oe-hidden{display:none !important;}
+  .ejj-oe-fullcol{grid-column:1 / -1 !important;width:100% !important;}
+</style>
+<script>
+(function () {
+  if (window.__EJJ_OE_TABS_PRO__) return;
+  window.__EJJ_OE_TABS_PRO__ = true;
+
+  function findSectionCard(root, keyword) {
+    var heads = root.querySelectorAll('h2, h3, h4, div');
+    for (var i = 0; i < heads.length; i++) {
+      var el = heads[i];
+      if (el.children.length > 2) continue;
+      if ((el.textContent || '').toLowerCase().indexOf(keyword.toLowerCase()) !== -1) {
+        var cur = el;
+        while (cur && cur.parentElement && cur.parentElement !== root) {
+          cur = cur.parentElement;
+        }
+        if (cur && cur.parentElement === root) return cur;
+      }
+    }
+    return null;
+  }
+
+  function findDirectChildByKeyword(container, keyword) {
+    if (!container) return null;
+    for (var i = 0; i < container.children.length; i++) {
+      var ch = container.children[i];
+      if ((ch.textContent || '').toLowerCase().indexOf(keyword.toLowerCase()) !== -1) return ch;
+    }
+    return null;
+  }
+
+  function initTabs() {
+    if (document.getElementById('ejj-oe-tabbar')) return;
+    var heads = document.querySelectorAll('h2, h3, h4');
+    var anchorHead = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (/Online Exam, Answer Key/i.test(heads[i].textContent || '')) {
+        anchorHead = heads[i];
+        break;
+      }
+    }
+    if (!anchorHead) return;
+
+    var root = anchorHead.parentElement;
+    while (root && root.tagName !== 'BODY') {
+      if (root.children.length >= 3 && /Saved Question Bank/i.test(root.textContent || '') && /Published Online Exams/i.test(root.textContent || '')) {
+        break;
+      }
+      root = root.parentElement;
+    }
+    if (!root || root.tagName === 'BODY') return;
+
+    var cardCreate = findSectionCard(root, 'Online Exam, Answer Key');
+    var cardQbank = findSectionCard(root, 'Saved Question Bank') || findSectionCard(root, 'Question Bank');
+    var cardPublished = findSectionCard(root, 'Published Online Exams');
+    var cardGradingWrap = findSectionCard(root, 'Student Timer') || findSectionCard(root, 'Submitted Answer Sheets');
+
+    // Split the 2 cards inside cardGradingWrap into Tab 4 (Timer) and Tab 5 (Grading)
+    var cardTimer = findDirectChildByKeyword(cardGradingWrap, 'Student Timer');
+    var cardSheets = findDirectChildByKeyword(cardGradingWrap, 'Submitted Answer Sheets');
+
+    if (cardQbank && !cardQbank.id) cardQbank.id = 'tab-qbank';
+
+    var bar = document.createElement('div');
+    bar.id = 'ejj-oe-tabbar';
+    bar.className = 'ejj-oe-tabbar';
+    bar.innerHTML =
+      '<button type="button" class="ejj-oe-tbtn active" data-oetab="create">1. Create Exam</button>' +
+      '<button type="button" class="ejj-oe-tbtn" data-oetab="qbank">2. Question Bank &amp; Builder</button>' +
+      '<button type="button" class="ejj-oe-tbtn" data-oetab="published">3. Published Exams</button>' +
+      '<button type="button" class="ejj-oe-tbtn" data-oetab="timer">4. Student Timer &amp; Lock</button>' +
+      '<button type="button" class="ejj-oe-tbtn" data-oetab="grading">5. Script Grading &amp; Sheets</button>';
+
+    root.insertBefore(bar, root.firstChild);
+
+    function switchTab(tab) {
+      bar.querySelectorAll('.ejj-oe-tbtn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-oetab') === tab);
+      });
+      if (cardCreate) cardCreate.classList.toggle('ejj-oe-hidden', tab !== 'create');
+      if (cardQbank) cardQbank.classList.toggle('ejj-oe-hidden', tab !== 'qbank');
+      if (cardPublished) cardPublished.classList.toggle('ejj-oe-hidden', tab !== 'published');
+
+      var inTimerOrGrading = (tab === 'timer' || tab === 'grading');
+      if (cardGradingWrap) cardGradingWrap.classList.toggle('ejj-oe-hidden', !inTimerOrGrading);
+
+      if (cardTimer && cardSheets && cardTimer !== cardSheets) {
+        cardTimer.classList.toggle('ejj-oe-hidden', tab !== 'timer');
+        cardTimer.classList.toggle('ejj-oe-fullcol', tab === 'timer');
+        cardSheets.classList.toggle('ejj-oe-hidden', tab !== 'grading');
+        cardSheets.classList.toggle('ejj-oe-fullcol', tab === 'grading');
+      }
+    }
+
+    bar.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest && ev.target.closest('.ejj-oe-tbtn');
+      if (!btn) return;
+      switchTab(btn.getAttribute('data-oetab'));
+    });
+
+    switchTab('create');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(initTabs, 200); });
+  else setTimeout(initTabs, 200);
+  var mo = new MutationObserver(function () { if (!document.getElementById('ejj-oe-tabbar')) initTabs(); });
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- EJJ_OE_TABS_PRO_END -->
 </body></html>
 
 
@@ -13160,7 +13186,6 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 </script>
 <!-- EJJ_NOTICE_MEDIA_COMPRESS_END -->
 
-
 <!-- EJJ_DASHBOARD_LIVE_SYNC_START -->
 <script>
 (function () {
@@ -13174,12 +13199,8 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     return Boolean(window.google && window.google.script && window.google.script.run);
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function isMetricText(s) {
+    return /^(?:\u09F3|৳)?\s*\d[\d,]*$|^\d+%$/.test(s);
   }
 
   function setCardValue(titleRegex, valText, subText) {
@@ -13189,21 +13210,33 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
       if (el.children.length > 0) continue;
       var t = (el.textContent || '').trim();
       if (!titleRegex.test(t)) continue;
-      // Walk up to card container
+
+      // Walk up up to 3 levels to find the card containing the big metric value
       var card = el.parentElement;
-      if (card && card.parentElement && card.textContent.length < 40) card = card.parentElement;
+      for (var up = 0; up < 3 && card; up++) {
+        var foundMetric = false;
+        var checkKids = card.querySelectorAll('div, p, span, h1, h2, h3, strong');
+        for (var c = 0; c < checkKids.length; c++) {
+          if (checkKids[c] !== el && checkKids[c].children.length === 0 && isMetricText((checkKids[c].textContent || '').trim())) {
+            foundMetric = true;
+            break;
+          }
+        }
+        if (foundMetric) break;
+        card = card.parentElement;
+      }
       if (!card) continue;
-      // Find big metric number element
-      var kids = card.querySelectorAll('div, p, span, h2, h3, strong');
+
+      var kids = card.querySelectorAll('div, p, span, h1, h2, h3, strong');
       var setNum = false;
       for (var j = 0; j < kids.length; j++) {
         var k = kids[j];
         if (k === el || k.children.length > 0) continue;
         var kt = (k.textContent || '').trim();
-        if (!setNum && /^(৳?s*d[d,]*|d+%)$/.test(kt)) {
+        if (!setNum && isMetricText(kt)) {
           if (kt !== valText) k.textContent = valText;
           setNum = true;
-        } else if (subText && (/Today:|Total Registered|Pending:|Average GPA:|Active faculty/i.test(kt))) {
+        } else if (subText && /Today:|Total|Pending:|Average GPA:|Active faculty/i.test(kt)) {
           if (kt !== subText) k.textContent = subText;
         }
       }
@@ -13213,7 +13246,6 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
 
   function paintDashboard() {
     if (!dashData) return;
-    // Only paint when Main Dashboard is visible on screen
     if (!/ACTIVE STUDENTS/i.test(document.body ? document.body.innerText : '')) return;
 
     var active = Number(dashData.activeStudents ?? dashData.totalStudents ?? 0);
@@ -13229,8 +13261,8 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     var passRate = Number(dashData.passRate ?? 0);
     var avgGpa = Number(dashData.avgGpa ?? 0).toFixed(2);
 
-    setCardValue(/^ACTIVE STUDENTS$/i, String(active), total + ' Total • Today: ' + todayAdm + ' • Alumni: ' + alumni);
-    setCardValue(/^TEACHERSs*&s*STAFF$/i, String(staff), 'Active faculty & staff');
+    setCardValue(/^ACTIVE STUDENTS$/i, String(active), total + ' Total \u2022 Today: ' + todayAdm + ' \u2022 Alumni: ' + alumni);
+    setCardValue(/^TEACHERS\s*&\s*STAFF$/i, String(staff), 'Active faculty & staff');
     setCardValue(/^TOTAL FEE INCOME$/i, '\u09F3' + totFee.toLocaleString(), 'Pending: \u09F3' + pendFee.toLocaleString());
     setCardValue(/^EXAM PASS RATE$/i, passRate + '%', 'Average GPA: ' + avgGpa);
     setCardValue(/^REGULAR FEE COLLECTION$/i, '\u09F3' + regFee.toLocaleString(), null);
@@ -13257,8 +13289,8 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
     if (/Main Dashboard|^Refresh$/i.test(txt)) {
-      setTimeout(fetchDash, 250);
-      setTimeout(paintDashboard, 600);
+      setTimeout(fetchDash, 200);
+      setTimeout(paintDashboard, 550);
     }
   });
 
@@ -13266,8 +13298,8 @@ if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.
     if (dashData) paintDashboard();
   });
   if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-  setTimeout(fetchDash, 500);
-  setTimeout(fetchDash, 2000);
+  setTimeout(fetchDash, 400);
+  setTimeout(fetchDash, 1800);
 })();
 </script>
 <!-- EJJ_DASHBOARD_LIVE_SYNC_END -->
