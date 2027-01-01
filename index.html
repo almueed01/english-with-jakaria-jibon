@@ -287,12 +287,12 @@
       backdrop-filter: blur(6px);
     }
     .hero-title {
-      margin: 0 0 16px;
-      font-size: calc(clamp(1.95rem, 4.4vw, 3.35rem) * var(--hero-scale));
-      font-weight: 800;
-      line-height: 1.15;
+      margin: 0 0 18px;
+      font-size: calc(clamp(2.35rem, 5.4vw, 4.15rem) * var(--hero-scale));
+      font-weight: 900;
+      line-height: 1.12;
       letter-spacing: -0.02em;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.30);
     }
     .hero-pill {
       display: inline-block;
@@ -306,10 +306,12 @@
       box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
     }
     .hero-sub {
-      margin: 0 auto 24px;
-      max-width: 720px;
-      font-size: 1.04rem;
-      color: rgba(255, 255, 255, 0.92);
+      margin: 0 auto 28px;
+      max-width: 740px;
+      font-size: 1.14rem;
+      font-weight: 500;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.95);
     }
     .hero-ctas {
       display: flex;
@@ -396,10 +398,7 @@
 
     /* SECTION 1: PROGRAMS (Udvash Pastel Mesh + Vibrant Cards) */
     .sec-programs {
-      background:
-        radial-gradient(rgba(91, 33, 182, 0.06) 1.2px, transparent 1.2px),
-        linear-gradient(180deg, #f3e8ff 0%, #fdf2f8 48%, #eef2ff 100%);
-      background-size: 26px 26px, 100% 100%;
+      background: var(--bg-programs, #f6f4fc) !important;
     }
     .filter-bar {
       display: grid;
@@ -570,7 +569,7 @@
 
     /* SECTION 2: ACHIEVERS (Warm Pearl & Gold Celebration) */
     .sec-achievers {
-      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 48%, #eff6ff 100%);
+      background: var(--bg-achievers, #f6f4fc) !important;
     }
     .ach-stats {
       display: grid;
@@ -676,10 +675,7 @@
 
     /* SECTION 3: UNIQUE SERVICES (Udvash Fresh Pastel Mint Green!) */
     .sec-services {
-      background:
-        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(52, 211, 153, 0.16) 0%, transparent 45%),
-        linear-gradient(180deg, #ecfdf5 0%, #d1fae5 52%, #f0fdf4 100%);
+      background: var(--bg-services, #ffffff) !important;
     }
     .sec-services .sec-head h2 { color: #065f46; }
     .feat-grid {
@@ -688,13 +684,13 @@
       gap: 20px;
     }
     .feat-card {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(167, 243, 208, 0.9);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
       border-radius: 20px;
       padding: 24px 18px;
       text-align: center;
-      box-shadow: 0 10px 26px rgba(6, 95, 70, 0.08);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .feat-card:hover { transform: translateY(-5px); box-shadow: 0 16px 34px rgba(6, 95, 70, 0.14); }
     .feat-ico {
@@ -713,7 +709,10 @@
     .feat-card p { margin: 0; font-size: 0.86rem; color: #334155; }
 
     /* SECTION 4: MENTOR SPOTLIGHT */
-    .sec-mentor { background: linear-gradient(180deg, #f0fdf4 0%, #eef2ff 100%); padding-top: 26px; }
+    .sec-mentor {
+      background: var(--bg-mentor, #ffffff) !important;
+      padding-top: 36px;
+    }
     .mentor-box {
       background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 58%, #831843 100%);
       color: #ffffff;
@@ -773,7 +772,7 @@
 
     /* SECTION 5: SMART PORTAL & APP */
     .sec-portal {
-      background: linear-gradient(180deg, #eef2ff 0%, #f5f3ff 55%, #ffffff 100%);
+      background: var(--bg-portal, #f6f4fc) !important;
     }
     .portal-card {
       background: #ffffff;
@@ -818,7 +817,10 @@
     }
 
     /* SECTION 6: FAQ */
-    .sec-faq { background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%); }
+    .sec-faq {
+      background: var(--bg-faq, #f6f4fc) !important;
+      padding-top: 24px;
+    }
     .faq-list { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
     .faq-item {
       background: #ffffff;
@@ -853,10 +855,7 @@
 
     /* SECTION 7: CAMPUS & CONTACT HUB (Rich Architectural Split!) */
     .sec-contact {
-      background:
-        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
-        linear-gradient(135deg, #ecfdf5 0%, #eff6ff 52%, #f5f3ff 100%);
+      background: var(--bg-contact, #f6f4fc) !important;
     }
     .contact-hub {
       display: grid;
@@ -1228,16 +1227,6 @@
   </section>
 
   <!-- FAQ SECTION -->
-  <section id="sec-faq" class="sec sec-faq">
-    <div class="container">
-      <div class="sec-head">
-        <h2 id="txt-faq-title">সাধারণ প্রশ্নোত্তর (FAQ)</h2>
-      </div>
-      <div id="faq-list" class="faq-list"></div>
-    </div>
-  </section>
-
-  <!-- CAMPUS & CONTACT HUB -->
   <section id="sec-contact" class="sec sec-contact">
     <div class="container">
       <div class="sec-head">
@@ -1245,6 +1234,16 @@
         <p id="txt-contact-sub"></p>
       </div>
       <div id="contact-hub" class="contact-hub"></div>
+    </div>
+  </section>
+
+  <!-- CAMPUS & CONTACT HUB -->
+  <section id="sec-faq" class="sec sec-faq">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="txt-faq-title">সাধারণ প্রশ্নোত্তর (FAQ)</h2>
+      </div>
+      <div id="faq-list" class="faq-list"></div>
     </div>
   </section>
 
@@ -1380,7 +1379,7 @@
       Object.keys(over).forEach(function (k) {
         if (over[k] === undefined || over[k] === null) return;
         if (Array.isArray(over[k])) {
-          out[k] = over[k];
+          out[k] = (over[k].length > 0 || !Array.isArray(base[k]) || base[k].length === 0) ? over[k] : base[k];
         } else if (typeof over[k] === 'object' && typeof out[k] === 'object' && !Array.isArray(out[k])) {
           out[k] = deepMerge(out[k], over[k]);
         } else {
@@ -1392,6 +1391,16 @@
 
     function applyDesign() {
       var d = DATA.design || {};
+      if (!d.themeVersion || Number(d.themeVersion) < 8) {
+        d.bgPrograms = '#f6f4fc';
+        d.bgAchievers = '#f6f4fc';
+        d.bgServices = '#ffffff';
+        d.bgMentor = '#ffffff';
+        d.bgPortal = '#f6f4fc';
+        d.bgFaq = '#f6f4fc';
+        d.bgContact = '#f6f4fc';
+        d.bgFooter = '#3b1254';
+      }
       var root = document.documentElement;
       if (d.primaryColor) root.style.setProperty('--primary', d.primaryColor);
       if (d.accentColor) root.style.setProperty('--accent', d.accentColor);
@@ -1442,20 +1451,23 @@
         var el = document.getElementById(id);
         if (!el) return;
         var enabled = flag !== false;
-        var viewOk = isHome ? true : views.indexOf(CURRENT_VIEW) > -1;
+        var viewOk = views.indexOf(CURRENT_VIEW) > -1;
         el.classList.toggle('hidden', !(enabled && viewOk));
       };
       var nEl = document.getElementById('sec-notices');
       if (nEl) nEl.classList.toggle('hidden', d.showNotices === false);
 
-      show('sec-hero', d.showHero, []);
-      show('sec-programs', d.showPrograms, ['programs']);
+      // Udvash-style clean Home: ONLY Hero + Programs + Services + Campus Highlight Band
+      // Detailed sections live cleanly inside their dedicated navbar tabs!
+      show('sec-hero', d.showHero, ['home']);
+      show('sec-programs', d.showPrograms, ['home', 'programs']);
       show('sec-achievers', d.showAchievers, ['achievers']);
-      show('sec-services', d.showServices, ['services']);
-      show('sec-mentor', d.showMentor, ['services']);
+      show('sec-services', d.showServices, ['home', 'services']);
       show('sec-portal', d.showPortal, ['services']);
-      show('sec-faq', d.showFaq, ['contact']);
+      show('sec-mentor', d.showMentor, ['services']);
       show('sec-contact', d.showContact, ['contact']);
+      show('sec-faq', d.showFaq, ['contact']);
+      show('sec-dhaka-banner', true, ['home']);
 
       var banner = document.getElementById('dedicated-view-banner');
       var bTitle = document.getElementById('dedicated-view-title');
