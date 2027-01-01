@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ejj-pro-cms-1798807651669';
+const CACHE_NAME = 'ejj-pro-v2-1798809016413';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {
   event.waitUntil(
