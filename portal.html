@@ -1246,7 +1246,7 @@
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
     if (/Main Dashboard|^Refresh$/i.test(txt)) {
-      setTimeout(fetchDash, 350);
+      setTimeout(fetchDash, 350); setTimeout(fetchDash, 1300);
     }
   });
 
@@ -4547,13 +4547,26 @@
 <!-- EJJ_FEES_ALLCLASS_V2_START -->
 <script>
 (function () {
-  if (window.__EJJ_FEES_ALLCLASS_V2__) return;
-  window.__EJJ_FEES_ALLCLASS_V2__ = true;
+  if (window.__EJJ_FEES_ALLCLASS_V3__) return;
+  window.__EJJ_FEES_ALLCLASS_V3__ = true;
 
-  function addAllClassesToFeeDropdowns() {
+  function addAllClassesToFeeTabOnly() {
     var sels = document.querySelectorAll('select');
     for (var i = 0; i < sels.length; i++) {
       var sel = sels[i];
+      var card = sel.closest('form, section, .bg-white, .rounded-xl, .rounded-2xl');
+      var cardTxt = card ? (card.textContent || '') : '';
+
+      // If this select is inside New Admission form, REMOVE any leaked __ALL__ option!
+      if (/New Student Admission|Save & Admit Student|Registration \/ Student ID/i.test(cardTxt)) {
+        var bad = sel.querySelector('option[value="__ALL__"]');
+        if (bad) bad.remove();
+        continue;
+      }
+
+      // Only add __ALL__ inside Fee Setup Tab 2 ("Class-Wise & Student Fixed Fees")
+      if (!/Class-Wise & Student Fixed Fees|Save Class Fee/i.test(cardTxt)) continue;
+
       var opts = Array.prototype.slice.call(sel.options || []);
       var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
       if (!hasClassOpt) continue;
@@ -4568,10 +4581,9 @@
     }
   }
 
-  document.addEventListener('click', function () { setTimeout(addAllClassesToFeeDropdowns, 200); });
-  setTimeout(addAllClassesToFeeDropdowns, 450);
-  setTimeout(addAllClassesToFeeDropdowns, 1400);
-  setTimeout(addAllClassesToFeeDropdowns, 2800);
+  document.addEventListener('click', function () { setTimeout(addAllClassesToFeeTabOnly, 220); });
+  setTimeout(addAllClassesToFeeTabOnly, 500);
+  setTimeout(addAllClassesToFeeTabOnly, 1500);
 })();
 </script>
 <!-- EJJ_FEES_ALLCLASS_V2_END -->
@@ -12408,8 +12420,8 @@ var settingsClassesCache = [];
 </style>
 <script>
 (function () {
-  if (window.__EJJ_SP_EXAM_LOCK_ONLY__) return;
-  window.__EJJ_SP_EXAM_LOCK_ONLY__ = true;
+  if (window.__EJJ_SP_EXAM_LOCK_ONLY_V2__) return;
+  window.__EJJ_SP_EXAM_LOCK_ONLY_V2__ = true;
 
   var toastTimer = null;
   var lastKnownMonthlyFee = '';
@@ -12428,23 +12440,48 @@ var settingsClassesCache = [];
     toastTimer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
   }
 
-  function isInsideExamView(el) {
-    if (!el) return false;
-    var modal = el.closest('[id*="exam"], [class*="exam"], [class*="modal"], .fixed');
-    if (modal && /submit\s*exam/i.test(modal.textContent || '')) return true;
-    return /submit\s*exam/i.test(document.body.textContent || '');
+  function isVisibleEl(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
 
-  // ---- (1) MCQ Single-Click Lock (Orchid Exam Prep style) ----
+  // STRICT check: true ONLY when el is inside a CURRENTLY VISIBLE Student Exam Modal
+  // that actually has a VISIBLE "Submit Exam" button! NEVER matches Admin Panel forms!
+  function getActiveStudentExamModal(el) {
+    if (!el || !el.closest) return null;
+    // Never match Admin sidebar / Admin pages
+    var cur = el.parentElement;
+    while (cur && cur !== document.body) {
+      if (isVisibleEl(cur)) {
+        var btns = cur.querySelectorAll('button');
+        for (var i = 0; i < btns.length; i++) {
+          var b = btns[i];
+          if (/^submit\s*exam$/i.test((b.textContent || '').trim()) && isVisibleEl(b)) {
+            // Confirm this container is a modal/exam wrapper (not the whole page body)
+            if (cur.tagName !== 'BODY' && cur.tagName !== 'HTML') {
+              return cur;
+            }
+          }
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  // ---- (1) MCQ Single-Click Lock (STRICTLY inside visible Student Exam Modal) ----
   document.addEventListener('change', function (ev) {
     var inp = ev.target;
     if (!inp || inp.tagName !== 'INPUT' || inp.type !== 'radio') return;
-    if (!isInsideExamView(inp)) return;
+    var modal = getActiveStudentExamModal(inp);
+    if (!modal) return;
 
     var grpName = inp.name;
     if (!grpName) return;
-    var scope = inp.closest('form, [id*="exam"], .fixed') || document;
-    var radios = scope.querySelectorAll('input[type="radio"]');
+    var radios = modal.querySelectorAll('input[type="radio"]');
     for (var i = 0; i < radios.length; i++) {
       var r = radios[i];
       if (r.name !== grpName) continue;
@@ -12471,24 +12508,24 @@ var settingsClassesCache = [];
     var lbl = ev.target && ev.target.closest && ev.target.closest('label');
     if (!lbl) return;
     var r = lbl.querySelector('input[type="radio"]');
-    if (r && r.disabled && isInsideExamView(r)) {
+    if (r && r.disabled && getActiveStudentExamModal(r)) {
       ev.preventDefault();
       ev.stopPropagation();
       showExamToast('Answer locked! MCQ selection cannot be changed.');
     }
   }, true);
 
-  // ---- (2) Block Copy / Paste / Cut / Drop / Right-Click in Written Exam Boxes ----
-  function isExamAnswerField(el) {
+  // ---- (2) Block Copy / Paste / Cut / Drop / Right-Click ONLY in Student Exam Answer Boxes ----
+  function isStudentExamAnswerField(el) {
     if (!el) return false;
     var tag = el.tagName;
     if (tag !== 'TEXTAREA' && !(tag === 'INPUT' && (!el.type || el.type === 'text'))) return false;
-    return isInsideExamView(el);
+    return Boolean(getActiveStudentExamModal(el));
   }
 
   ['paste', 'copy', 'cut', 'drop'].forEach(function (evtName) {
     document.addEventListener(evtName, function (ev) {
-      if (isExamAnswerField(ev.target)) {
+      if (isStudentExamAnswerField(ev.target)) {
         ev.preventDefault();
         ev.stopPropagation();
         showExamToast('Copy/Paste is disabled during exam — please type your answer.');
@@ -12497,14 +12534,14 @@ var settingsClassesCache = [];
   });
 
   document.addEventListener('contextmenu', function (ev) {
-    if (isExamAnswerField(ev.target)) {
+    if (isStudentExamAnswerField(ev.target)) {
       ev.preventDefault();
       showExamToast('Right-click is disabled in exam answer boxes.');
     }
   }, true);
 
   document.addEventListener('keydown', function (ev) {
-    if (!isExamAnswerField(ev.target)) return;
+    if (!isStudentExamAnswerField(ev.target)) return;
     var k = String(ev.key || '').toLowerCase();
     if ((ev.ctrlKey || ev.metaKey) && (k === 'v' || k === 'c' || k === 'x')) {
       ev.preventDefault();

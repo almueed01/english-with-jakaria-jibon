@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ejj-v1798793921189';
+const CACHE_NAME = 'ejj-v1798794842935';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {
   event.waitUntil(
