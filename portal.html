@@ -5707,11 +5707,7 @@
 })();
 </script>
 <!-- EJJ_ALLCLASS_FILTER_END -->
-</body></html>`);
-    win.document.close();
-    setTimeout(() => { win.print(); }, 600);
-  }
-</script></div>
+</body></html></div>
         <div data-tab="onlineexams" class="admin-tab-panel hidden"><div class="space-y-6">
   <!-- Create / Upload Exam & Answer Key -->
   <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
@@ -8469,8 +8465,14 @@
         Object.keys(sub.answers_json).forEach(function (k) { ansMap[k] = sub.answers_json[k]; });
       }
 
+      /* __EJJ_GRADE_TICK_V1__ */
       var totalFull = qs.reduce(function (s, q) { return s + Number(q.marks || 1); }, 0) || Number(ex && ex.total_marks || 100);
       var currentMarks = Number(sub.marks || 0);
+      var savedBreakdown = Array.isArray(sub.auto_grade_json) ? sub.auto_grade_json : (Array.isArray(sub.breakdown) ? sub.breakdown : []);
+      var savedByQ = {};
+      savedBreakdown.forEach(function (b, bi) {
+        if (b && typeof b === 'object') savedByQ[String(b.qNo || (bi + 1))] = b;
+      });
 
       var qHtml = '';
       if (qs.length) {
@@ -8478,13 +8480,21 @@
           var qKey = String(idx + 1);
           var stuAns = ansMap[qKey] ?? ansMap['q' + qKey] ?? ansMap[String(idx)] ?? '';
           var maxM = Number(q.marks || 1);
+          var prev = savedByQ[qKey];
+          var initM = (prev && prev.marks !== undefined && prev.marks !== null) ? Number(prev.marks) : 0;
+          var initSt = prev && prev.status ? String(prev.status) : (prev ? (prev.correct ? 'correct' : (initM > 0 ? 'partial' : 'wrong')) : '');
           var qBody = q.html ? String(q.html).replace(/<table/gi, '<table class="ejj-345-tbl"') : '<div style="white-space:pre-wrap;">' + esc(q.text || q.question || '') + '</div>';
-          return '<div class="ejj-345-qbox">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-              '<span style="font-weight:800;color:#312e81;">Question ' + (idx + 1) + ' (Max ' + maxM + ')</span>' +
+          return '<div class="ejj-345-qbox ejj-grade-card" data-qidx="' + idx + '" data-qno="' + (idx + 1) + '" data-max="' + maxM + '" data-status="' + esc(initSt) + '" style="transition:border-color .15s,background .15s;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span style="font-weight:800;color:#312e81;">Question ' + (idx + 1) + ' (Max ' + maxM + ')</span>' +
+                '<span class="ejj-qstatus-pill" style="display:none;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;"></span>' +
+              '</div>' +
               '<div style="display:flex;align-items:center;gap:6px;">' +
-                '<span style="font-size:11.5px;font-weight:700;color:#475569;">Give Marks:</span>' +
-                '<input type="number" class="ejj-qmark-inp" min="0" max="' + maxM + '" step="0.5" value="0" style="width:64px;padding:4px 7px;border:1.5px solid #818cf8;border-radius:7px;font-weight:800;text-align:center;" />' +
+                '<button type="button" class="ejj-qtick-btn" title="Mark Correct (Full Marks)" style="width:32px;height:30px;border-radius:7px;border:1.5px solid #10b981;background:#ecfdf5;color:#059669;font-size:15px;font-weight:900;cursor:pointer;line-height:1;">&#10003;</button>' +
+                '<button type="button" class="ejj-qcross-btn" title="Mark Wrong (0 Marks)" style="width:32px;height:30px;border-radius:7px;border:1.5px solid #f87171;background:#fef2f2;color:#dc2626;font-size:15px;font-weight:900;cursor:pointer;line-height:1;">&#10007;</button>' +
+                '<span style="font-size:11.5px;font-weight:700;color:#475569;margin-left:2px;">Marks:</span>' +
+                '<input type="number" class="ejj-qmark-inp" min="0" max="' + maxM + '" step="0.5" value="' + esc(initM) + '" style="width:62px;padding:4px 7px;border:1.5px solid #818cf8;border-radius:7px;font-weight:800;text-align:center;" />' +
               '</div>' +
             '</div>' +
             qBody +
@@ -8499,7 +8509,10 @@
         '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
           '<div><div style="font-weight:800;font-size:14px;color:#0f172a;">' + esc(sub.student_name || stuCell) + ' <span style="color:#4f46e5;">(' + esc(sub.admission_no || admNo) + ')</span></div>' +
           '<div style="font-size:12px;color:#475569;">' + esc(sub.exam_title || exCell) + ' &bull; Class: ' + esc(sub.class || '') + ' &bull; Full Marks: ' + totalFull + '</div></div>' +
-          (rowPdfUrl ? '<button type="button" id="ejj-345-openfull" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">Open Printable Sheet</button>' : '') +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            (qs.length ? '<button type="button" id="ejj-345-printgraded" style="background:#0f172a;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">Print Graded Script</button>' : '') +
+            (rowPdfUrl ? '<button type="button" id="ejj-345-openfull" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">Open Printable Sheet</button>' : '') +
+          '</div>' +
         '</div>';
 
       var footer =
@@ -8525,23 +8538,151 @@
         }).catch(function () {});
       }
 
-      // Auto-sum per-question inputs into Final Total Marks
-      var qInps = bg.querySelectorAll('.ejj-qmark-inp');
+      var cards = Array.prototype.slice.call(bg.querySelectorAll('.ejj-grade-card'));
       var totInp = document.getElementById('ejj-345-totmarks');
-      qInps.forEach(function (inp) {
-        inp.addEventListener('input', function () {
-          var sum = 0;
-          qInps.forEach(function (x) { sum += Number(x.value || 0); });
-          if (totInp) totInp.value = String(sum);
+
+      function paintCardState(card, stName) {
+        var tickBtn = card.querySelector('.ejj-qtick-btn');
+        var crossBtn = card.querySelector('.ejj-qcross-btn');
+        var pill = card.querySelector('.ejj-qstatus-pill');
+        var inp = card.querySelector('.ejj-qmark-inp');
+        var maxM = Number(card.getAttribute('data-max') || 1);
+        var val = Number(inp ? inp.value : 0);
+        card.setAttribute('data-status', stName || '');
+
+        if (tickBtn) {
+          tickBtn.style.background = stName === 'correct' ? '#059669' : '#ecfdf5';
+          tickBtn.style.color = stName === 'correct' ? '#ffffff' : '#059669';
+        }
+        if (crossBtn) {
+          crossBtn.style.background = stName === 'wrong' ? '#dc2626' : '#fef2f2';
+          crossBtn.style.color = stName === 'wrong' ? '#ffffff' : '#dc2626';
+        }
+
+        if (stName === 'correct') {
+          card.style.borderLeft = '4px solid #059669';
+          card.style.background = '#f0fdf4';
+          if (pill) { pill.style.display = 'inline-block'; pill.style.background = '#dcfce7'; pill.style.color = '#166534'; pill.textContent = '✓ Correct (' + val + '/' + maxM + ')'; }
+        } else if (stName === 'wrong') {
+          card.style.borderLeft = '4px solid #dc2626';
+          card.style.background = '#fef2f2';
+          if (pill) { pill.style.display = 'inline-block'; pill.style.background = '#fee2e2'; pill.style.color = '#991b1b'; pill.textContent = '✗ Wrong (0/' + maxM + ')'; }
+        } else if (stName === 'partial') {
+          card.style.borderLeft = '4px solid #d97706';
+          card.style.background = '#fffbeb';
+          if (pill) { pill.style.display = 'inline-block'; pill.style.background = '#fef3c7'; pill.style.color = '#92400e'; pill.textContent = 'Partial (' + val + '/' + maxM + ')'; }
+        } else {
+          card.style.borderLeft = '';
+          card.style.background = '#ffffff';
+          if (pill) pill.style.display = 'none';
+        }
+      }
+
+      function recalcTotal() {
+        var sum = 0;
+        cards.forEach(function (c) {
+          var inp = c.querySelector('.ejj-qmark-inp');
+          sum += Number(inp ? inp.value : 0);
         });
+        if (totInp) totInp.value = String(Math.round(sum * 100) / 100);
+      }
+
+      cards.forEach(function (card) {
+        var maxM = Number(card.getAttribute('data-max') || 1);
+        var inp = card.querySelector('.ejj-qmark-inp');
+        var tickBtn = card.querySelector('.ejj-qtick-btn');
+        var crossBtn = card.querySelector('.ejj-qcross-btn');
+        var initSt = card.getAttribute('data-status');
+        if (initSt) paintCardState(card, initSt);
+
+        if (tickBtn) {
+          tickBtn.onclick = function () {
+            if (inp) inp.value = String(maxM);
+            paintCardState(card, 'correct');
+            recalcTotal();
+          };
+        }
+        if (crossBtn) {
+          crossBtn.onclick = function () {
+            if (inp) inp.value = '0';
+            paintCardState(card, 'wrong');
+            recalcTotal();
+          };
+        }
+        if (inp) {
+          inp.addEventListener('input', function () {
+            var v = Number(inp.value || 0);
+            if (v >= maxM && maxM > 0) paintCardState(card, 'correct');
+            else if (v <= 0) paintCardState(card, 'wrong');
+            else paintCardState(card, 'partial');
+            recalcTotal();
+          });
+        }
       });
+
+      function collectBreakdown() {
+        return cards.map(function (card, idx) {
+          var q = qs[idx] || {};
+          var qNo = idx + 1;
+          var maxM = Number(card.getAttribute('data-max') || 1);
+          var inp = card.querySelector('.ejj-qmark-inp');
+          var given = Number(inp ? inp.value : 0);
+          var stName = card.getAttribute('data-status') || (given >= maxM && maxM > 0 ? 'correct' : (given > 0 ? 'partial' : 'wrong'));
+          var stuAns = ansMap[String(qNo)] ?? ansMap['q' + qNo] ?? ansMap[String(idx)] ?? '';
+          return {
+            qNo: qNo,
+            marks: given,
+            maxMarks: maxM,
+            status: stName,
+            correct: stName === 'correct',
+            studentAnswer: String(stuAns || ''),
+            question: String(q.text || q.question || '').slice(0, 300)
+          };
+        });
+      }
+
+      var printBtn = document.getElementById('ejj-345-printgraded');
+      if (printBtn) {
+        printBtn.onclick = function () {
+          var bd = collectBreakdown();
+          var totVal = Number(totInp ? totInp.value : 0);
+          var rowsHtml = bd.map(function (b, idx) {
+            var q = qs[idx] || {};
+            var badge = b.status === 'correct'
+              ? '<span style="background:#dcfce7;color:#166534;padding:2px 9px;border-radius:999px;font-weight:800;font-size:12px;">&#10003; Correct (' + b.marks + '/' + b.maxMarks + ')</span>'
+              : (b.status === 'partial'
+                ? '<span style="background:#fef3c7;color:#92400e;padding:2px 9px;border-radius:999px;font-weight:800;font-size:12px;">Partial (' + b.marks + '/' + b.maxMarks + ')</span>'
+                : '<span style="background:#fee2e2;color:#991b1b;padding:2px 9px;border-radius:999px;font-weight:800;font-size:12px;">&#10007; Wrong (0/' + b.maxMarks + ')</span>');
+            var qBody = q.html ? String(q.html) : '<div style="white-space:pre-wrap;">' + esc(q.text || q.question || '') + '</div>';
+            return '<div style="border:1px solid #cbd5e1;border-left:4px solid ' + (b.status === 'correct' ? '#059669' : (b.status === 'partial' ? '#d97706' : '#dc2626')) + ';border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>Question ' + b.qNo + '</b>' + badge + '</div>' +
+              '<div style="font-size:13px;margin-bottom:6px;">' + qBody + '</div>' +
+              '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:12.5px;"><b>Student Answer:</b> ' + (b.studentAnswer ? esc(b.studentAnswer) : '<i>(No answer written)</i>') + '</div>' +
+            '</div>';
+          }).join('');
+          var w = window.open('', '_blank', 'width=900,height=900');
+          if (!w) return;
+          w.document.open();
+          w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Graded Script - ' + esc(sub.student_name || stuCell) + '</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;line-height:1.5;}table{width:100%;border-collapse:collapse;margin:6px 0;}th,td{border:1px solid #334155;padding:4px 7px;text-align:left;}@media print{.no-print{display:none;}}</style></head><body>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">' +
+              '<div><div style="font-size:18px;font-weight:800;">English with Jakaria Jibon — Graded Answer Script</div>' +
+              '<div style="font-size:13px;color:#334155;">' + esc(sub.student_name || stuCell) + ' (' + esc(sub.admission_no || admNo) + ') &bull; ' + esc(sub.exam_title || exCell) + ' &bull; Class: ' + esc(sub.class || '') + '</div></div>' +
+              '<div style="text-align:right;"><div style="font-size:20px;font-weight:900;color:#059669;">' + totVal + ' / ' + totalFull + '</div><div style="font-size:11px;color:#64748b;">Final Marks</div></div>' +
+            '</div>' +
+            rowsHtml +
+            '<div class="no-print" style="margin-top:14px;text-align:right;"><button onclick="window.print()" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;">Print / Save PDF</button></div>' +
+          '</body></html>');
+          w.document.close();
+        };
+      }
 
       document.getElementById('ejj-345-cancelgrade').onclick = function () { bg.remove(); };
       document.getElementById('ejj-345-savegrade').onclick = function () {
         var st = document.getElementById('ejj-345-gstatus');
         var val = Number(totInp ? totInp.value : 0);
+        var breakdown = collectBreakdown();
         if (!subId) { st.style.color = '#b91c1c'; st.textContent = 'Missing submission ID.'; return; }
-        st.style.color = '#3730a3'; st.textContent = 'Saving marks...';
+        st.style.color = '#3730a3'; st.textContent = 'Saving marks & ✓/✗ breakdown...';
         window.google.script.run
           .withSuccessHandler(function () {
             st.style.color = '#059669'; st.textContent = 'Saved & published to Student Portal!';
@@ -8556,7 +8697,7 @@
           .withFailureHandler(function (err) {
             st.style.color = '#b91c1c'; st.textContent = 'Error: ' + (err && err.message ? err.message : err);
           })
-          .gradeStudentExamSubmission({ subId: subId, marks: val });
+          .gradeStudentScriptDetailed({ subId: subId, marks: val, totalMarks: totalFull, breakdown: breakdown });
       };
     }, true);
   }
@@ -12801,6 +12942,183 @@ var settingsClassesCache = [];
 })();
 </script>
 <!-- EJJ_SP_MASTER_SYNC_END -->
+
+<!-- EJJ_SP_GRADED_SCRIPT_VIEW_START -->
+<script>
+(function () {
+  if (window.__EJJ_SP_GRADED_VIEW__) return;
+  window.__EJJ_SP_GRADED_VIEW__ = true;
+
+  var gradedExams = [];
+  var fetching = false;
+  var loadedAdm = '';
+
+  function hasGas() {
+    return Boolean(window.google && window.google.script && window.google.script.run);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function isStudentPortalOpen() {
+    if (!document.body) return false;
+    var txt = document.body.innerText || '';
+    return /Student Portal/i.test(txt) && (/Sign Out/i.test(txt) || /Back to Overview/i.test(txt));
+  }
+
+  function detectAdmNo() {
+    var txt = document.body ? (document.body.innerText || '') : '';
+    var m = txt.match(/\b(20\d{4,})\b/);
+    return m ? m[1] : '';
+  }
+
+  function openStudentGradedModal(ex) {
+    var old = document.getElementById('ejj-sp-graded-modal');
+    if (old) old.remove();
+
+    var qs = Array.isArray(ex.questions) ? ex.questions : (Array.isArray(ex.questions_json) ? ex.questions_json : []);
+    var bd = Array.isArray(ex.autoGradeBreakdown) ? ex.autoGradeBreakdown : [];
+    var subs = Array.isArray(ex.submittedAnswers) ? ex.submittedAnswers : [];
+    var totalFull = Number(ex.totalMarks || ex.total_marks || 0) || qs.reduce(function (s, q) { return s + Number(q.marks || 1); }, 0) || 100;
+    var marksGot = ex.marksObtained !== null && ex.marksObtained !== undefined ? Number(ex.marksObtained) : 0;
+
+    var byQ = {};
+    bd.forEach(function (b, i) { if (b && typeof b === 'object') byQ[String(b.qNo || (i + 1))] = b; });
+
+    var count = Math.max(qs.length, bd.length);
+    var rowsHtml = '';
+    for (var i = 0; i < count; i++) {
+      var qNo = i + 1;
+      var q = qs[i] || {};
+      var b = byQ[String(qNo)] || bd[i] || {};
+      var maxM = Number(b.maxMarks || q.marks || 1);
+      var got = Number(b.marks || 0);
+      var stName = b.status || (b.correct ? 'correct' : (got > 0 ? 'partial' : 'wrong'));
+      var stuAns = b.studentAnswer || (subs[i] && (typeof subs[i] === 'object' ? (subs[i].answer || subs[i].selected || '') : subs[i])) || '';
+      var borderCol = stName === 'correct' ? '#059669' : (stName === 'partial' ? '#d97706' : '#dc2626');
+      var bgCol = stName === 'correct' ? '#f0fdf4' : (stName === 'partial' ? '#fffbeb' : '#fef2f2');
+      var badge = stName === 'correct'
+        ? '<span style="background:#dcfce7;color:#166534;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;">&#10003; Correct (' + got + '/' + maxM + ')</span>'
+        : (stName === 'partial'
+          ? '<span style="background:#fef3c7;color:#92400e;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;">Partial (' + got + '/' + maxM + ')</span>'
+          : '<span style="background:#fee2e2;color:#991b1b;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;">&#10007; Wrong (0/' + maxM + ')</span>');
+      var qBody = q.html ? String(q.html) : '<div style="white-space:pre-wrap;">' + esc(q.text || q.question || b.question || ('Question ' + qNo)) + '</div>';
+      rowsHtml +=
+        '<div style="border:1px solid #cbd5e1;border-left:4px solid ' + borderCol + ';background:' + bgCol + ';border-radius:10px;padding:10px 12px;margin-bottom:10px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
+            '<b style="color:#0f172a;font-size:13px;">Question ' + qNo + '</b>' + badge +
+          '</div>' +
+          '<div style="font-size:12.5px;color:#1e293b;margin-bottom:6px;">' + qBody + '</div>' +
+          '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:12px;color:#334155;"><b>Your Answer:</b> ' + (String(stuAns).trim() ? esc(stuAns) : '<i style="color:#94a3b8;">(No answer)</i>') + '</div>' +
+        '</div>';
+    }
+
+    var bg = document.createElement('div');
+    bg.id = 'ejj-sp-graded-modal';
+    bg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;';
+    bg.innerHTML =
+      '<div style="background:#fff;border-radius:14px;width:100%;max-width:780px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);">' +
+        '<div style="background:#065f46;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<div><div style="font-weight:800;font-size:14.5px;">Graded Answer Script — ' + esc(ex.title || 'Exam') + '</div>' +
+          '<div style="font-size:12px;opacity:.9;">Total Score: <b>' + marksGot + ' / ' + totalFull + '</b></div></div>' +
+          '<button type="button" id="ejj-sp-gm-close" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:7px;padding:5px 11px;font-weight:800;cursor:pointer;">&times;</button>' +
+        '</div>' +
+        '<div style="padding:14px 16px;overflow-y:auto;flex:1;">' + (rowsHtml || '<div style="color:#64748b;text-align:center;padding:20px;">No question breakdown available yet.</div>') + '</div>' +
+        '<div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">' +
+          '<button type="button" id="ejj-sp-gm-print" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;">Print / Save PDF</button>' +
+          '<button type="button" id="ejj-sp-gm-done" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;">Close</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(bg);
+    document.getElementById('ejj-sp-gm-close').onclick = function () { bg.remove(); };
+    document.getElementById('ejj-sp-gm-done').onclick = function () { bg.remove(); };
+    document.getElementById('ejj-sp-gm-print').onclick = function () {
+      var w = window.open('', '_blank', 'width=860,height=900');
+      if (!w) return;
+      w.document.open();
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Graded Script - ' + esc(ex.title || 'Exam') + '</title><style>body{font-family:Arial,sans-serif;padding:22px;color:#0f172a;}table{width:100%;border-collapse:collapse;margin:6px 0;}th,td{border:1px solid #334155;padding:4px 7px;}</style></head><body><h2>English with Jakaria Jibon — ' + esc(ex.title || 'Exam') + '</h2><p><b>Final Score:</b> ' + marksGot + ' / ' + totalFull + '</p>' + rowsHtml + '</body></html>');
+      w.document.close();
+      setTimeout(function () { w.print(); }, 300);
+    };
+  }
+
+  function injectGradedButtons() {
+    if (!isStudentPortalOpen() || !gradedExams.length) return;
+    // Inject "View Graded Script (✓/✗)" buttons on matching exam/result rows or cards
+    var candidates = document.querySelectorAll('tr, .rounded-xl, .rounded-2xl, div');
+    gradedExams.forEach(function (ex) {
+      var title = String(ex.title || '').trim();
+      if (!title) return;
+      var btnId = 'ejj-sp-gbtn-' + String(ex.examId || ex.id || title).replace(/[^a-zA-Z0-9_-]/g, '');
+      if (document.getElementById(btnId)) return;
+      for (var i = 0; i < candidates.length; i++) {
+        var el = candidates[i];
+        if (el.offsetParent === null) continue;
+        var t = (el.textContent || '');
+        if (t.indexOf(title) === -1 || t.length > 420) continue;
+        if (el.querySelector('#' + btnId)) break;
+        if (!/Online|Submitted|Marks|Grade|Exam/i.test(t)) continue;
+        var target = el.tagName === 'TR' ? (el.lastElementChild || el) : el;
+        var b = document.createElement('button');
+        b.id = btnId;
+        b.type = 'button';
+        b.textContent = 'View Graded Script (✓/✗)';
+        b.style.cssText = 'margin-top:6px;margin-left:6px;background:#059669;color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;';
+        b.onclick = function (ev) {
+          ev.stopPropagation();
+          openStudentGradedModal(ex);
+        };
+        target.appendChild(b);
+        break;
+      }
+    });
+  }
+
+  function loadGradedData() {
+    if (!hasGas() || fetching || !isStudentPortalOpen()) return;
+    var adm = detectAdmNo();
+    if (!adm) return;
+    fetching = true;
+    window.google.script.run
+      .withSuccessHandler(function (res) {
+        fetching = false;
+        loadedAdm = adm;
+        var exs = (res && Array.isArray(res.exams)) ? res.exams : [];
+        gradedExams = exs.filter(function (e) {
+          return (Array.isArray(e.autoGradeBreakdown) && e.autoGradeBreakdown.length > 0) || (e.marksObtained !== null && e.marksObtained !== undefined);
+        });
+        injectGradedButtons();
+      })
+      .withFailureHandler(function () { fetching = false; })
+      .getStudentPortalData(adm);
+  }
+
+  document.addEventListener('click', function (ev) {
+    if (!isStudentPortalOpen()) return;
+    var el = ev.target && ev.target.closest && ev.target.closest('button, div');
+    if (!el) return;
+    var t = (el.textContent || '').trim();
+    if (/Available Exams|Published Results|Refresh/i.test(t)) {
+      setTimeout(loadGradedData, 250);
+      setTimeout(injectGradedButtons, 650);
+    }
+  });
+
+  setTimeout(loadGradedData, 700);
+  setInterval(function () {
+    if (document.hidden || !isStudentPortalOpen()) return;
+    var adm = detectAdmNo();
+    if (adm && adm !== loadedAdm) loadGradedData();
+    else injectGradedButtons();
+  }, 1400);
+})();
+</script>
+<!-- EJJ_SP_GRADED_SCRIPT_VIEW_END -->
 </body></html>'
     );
     w.document.close();
