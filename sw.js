@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ejj-portal-v2027-01-01-nofreeze';
+const CACHE_NAME = 'ejj-v1798778633813';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {
   event.waitUntil(
