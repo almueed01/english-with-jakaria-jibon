@@ -1146,13 +1146,40 @@
       .notice-tag { padding: 4px 11px !important; font-size: 0.84rem !important; }
     }
 
+  
+    /* v8.4 Full-Width Notice Ticker, Brand-Matched Install App & Clean Desktop Polish */
+    .notice-inner.notice-fullwidth {
+      width: 100%;
+      max-width: 100% !important;
+      padding: 10px 18px !important;
+      gap: 14px;
+    }
+    .btn-install-nav {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%) !important;
+      box-shadow: 0 6px 18px rgba(91, 33, 182, 0.25) !important;
+    }
+    .btn-install-nav:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    @media (min-width: 769px) {
+      .brand-sub { max-width: 340px !important; }
+    }
+    .filter-bar {
+      background: #ffffff !important;
+      padding: 12px 14px !important;
+      border-radius: 16px !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05) !important;
+    }
+
   </style>
 </head>
 <body>
 
   <!-- TOP SCROLLING NOTICE BAR -->
   <div id="sec-notices" class="notice-bar">
-    <div class="container notice-inner">
+    <div class="notice-inner notice-fullwidth">
       <span class="notice-tag">📢 নোটিশ</span>
       <div class="notice-marquee-wrap">
         <div id="ejj-marquee" class="notice-marquee"></div>
