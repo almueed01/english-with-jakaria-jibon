@@ -11524,11 +11524,7 @@ var settingsClassesCache = [];
           <div id="sp-profile-photo-box" class="w-24 h-24 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl font-bold text-slate-400 overflow-hidden">
             S
           </div>
-          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
-            Change Photo
-            <input type="file" accept="image/*" class="hidden" onchange="spHandlePhotoUpload(this)" />
-          </label>
-          <span id="sp-photo-status" class="text-[11px] text-slate-500"></span>
+          <!-- Student photo upload disabled (Admin-only) -->
         </div>
 
         <div class="flex-1 w-full">
@@ -11942,6 +11938,7 @@ var settingsClassesCache = [];
   }
 
   function spHandlePhotoUpload(input) {
+    return; /* Disabled: student photo updates are Admin Portal-only */
     var file = input.files && input.files[0];
     if (!file || !spUser) return;
     var stEl = document.getElementById('sp-photo-status');
