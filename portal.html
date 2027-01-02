@@ -955,58 +955,158 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  /* EJJ_DASHBOARD_LIVE_FEEDS_V1 */
+  function renderDashEvents(events) {
+    const evEl = document.getElementById('dash-events-list');
+    if (!evEl) return;
+    const list = Array.isArray(events) ? events : [];
+    evEl.innerHTML = list.length
+      ? list.slice(0, 6).map(e => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><div class="font-bold text-slate-800">${dashEsc(e.title || 'Online Exam')}</div><div class="text-[11px] text-slate-500 mt-0.5">${dashEsc(e.detail || '')}${e.date ? ' • ' + dashEsc(e.date) : ''}</div></div>`).join('')
+      : '<div class="text-slate-400">No exams published yet.</div>';
+  }
+
+  function renderDashNotices(notices) {
+    const ntEl = document.getElementById('dash-notices-list');
+    if (!ntEl) return;
+    const list = Array.isArray(notices) ? notices : [];
+    ntEl.innerHTML = list.length
+      ? list.slice(0, 6).map(n => {
+          const badge = n.pinned ? '<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">Pinned</span>' : '';
+          const body = n.body || n.message || '';
+          const dt = n.date || n.createdAt || '';
+          return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><div class="font-bold text-slate-800">${badge}${dashEsc(n.title || 'Notice')} <span class="text-[10px] font-normal text-slate-400">${dt ? '(' + dashEsc(dt) + ')' : ''}</span></div><div class="text-[11px] text-slate-600 mt-0.5">${dashEsc(body)}</div></div>`;
+        }).join('')
+      : '<div class="text-slate-400">No notices posted yet.</div>';
+  }
+
+  function renderDashActivities(acts) {
+    const actEl = document.getElementById('dash-activities-list');
+    if (!actEl) return;
+    const list = Array.isArray(acts) ? acts : [];
+    actEl.innerHTML = list.length
+      ? list.slice(0, 8).map(a => `<div class="py-2 flex items-center justify-between gap-3"><span class="text-slate-800 font-medium">${dashEsc(a.text)}</span><span class="text-[11px] text-slate-400 shrink-0">${dashEsc(a.time || '')}</span></div>`).join('')
+      : '<div class="py-3 text-slate-400">No recent activities.</div>';
+  }
+
   function loadDashboardTab() {
     google.script.run
       .withSuccessHandler(function(data) {
         if (!data) return;
-        dashCache = data;
 
-        const stu = data.students || {};
-        document.getElementById('dash-stu-active').textContent = stu.active || 0;
-        document.getElementById('dash-stu-sub').textContent = `Today: ${stu.todayAdmissions || 0} • Alumni: ${stu.alumni || 0}`;
+        // Normalize both nested GAS shape and flat Supabase shape
+        const stu = data.students || {
+          active: Number(data.activeStudents ?? data.totalStudents ?? 0),
+          todayAdmissions: Number(data.todayAdmissions ?? 0),
+          alumni: Number(data.alumniStudents ?? 0)
+        };
+        const staffTotal = (data.staff && data.staff.total !== undefined)
+          ? Number(data.staff.total)
+          : Number(data.totalStaff ?? data.activeStaff ?? 0);
+        const fin = data.finance || {
+          income: Number(data.totalFeesCollected ?? 0),
+          pendingFees: Number(data.pendingFees ?? 0),
+          regularIncome: Number(data.regularFeeTotal ?? 0),
+          modelTestIncome: Number(data.modelFeeTotal ?? 0),
+          admissionIncome: Number(data.admissionFeeTotal ?? 0)
+        };
+        const ex = data.exams || {
+          passRate: Number(data.passRate ?? 0),
+          avgGpa: Number(data.avgGpa ?? 0).toFixed(2)
+        };
 
-        document.getElementById('dash-staff-total').textContent = (data.staff && data.staff.total) || 0;
+        dashCache = Object.assign({}, data, { students: stu, finance: fin, exams: ex });
 
-        const fin = data.finance || {};
-        document.getElementById('dash-fin-income').textContent = '৳' + (fin.income || 0);
-        document.getElementById('dash-fin-pending').textContent = 'Pending: ৳' + (fin.pendingFees || 0);
-        document.getElementById('dash-reg-fee').textContent = '৳' + (fin.regularIncome || 0);
-        document.getElementById('dash-model-fee').textContent = '৳' + (fin.modelTestIncome || 0);
-        document.getElementById('dash-adm-fee').textContent = '৳' + (fin.admissionIncome || 0);
-
-        const ex = data.exams || {};
-        document.getElementById('dash-exam-pass').textContent = (ex.passRate || 0) + '%';
-        document.getElementById('dash-exam-gpa').textContent = 'Average GPA: ' + (ex.avgGpa || '0.00');
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('dash-stu-active', stu.active || 0);
+        setTxt('dash-stu-sub', `Today: ${stu.todayAdmissions || 0} • Alumni: ${stu.alumni || 0}`);
+        setTxt('dash-staff-total', staffTotal || 0);
+        setTxt('dash-fin-income', '৳' + (fin.income || 0).toLocaleString());
+        setTxt('dash-fin-pending', 'Pending: ৳' + (fin.pendingFees || 0).toLocaleString());
+        setTxt('dash-reg-fee', '৳' + (fin.regularIncome || 0).toLocaleString());
+        setTxt('dash-model-fee', '৳' + (fin.modelTestIncome || 0).toLocaleString());
+        setTxt('dash-adm-fee', '৳' + (fin.admissionIncome || 0).toLocaleString());
+        setTxt('dash-exam-pass', (ex.passRate || 0) + '%');
+        setTxt('dash-exam-gpa', 'Average GPA: ' + (ex.avgGpa || '0.00'));
 
         const pendAdm = Number(data.pendingAdmissions) || 0;
         const banner = document.getElementById('dash-pending-banner');
-        if (pendAdm > 0) {
-          document.getElementById('dash-pending-count').textContent = pendAdm;
-          banner.classList.remove('hidden');
-        } else {
-          banner.classList.add('hidden');
+        if (banner) {
+          if (pendAdm > 0) {
+            setTxt('dash-pending-count', pendAdm);
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
+          }
         }
 
         renderDashChart('monthly');
         renderDashFeePieChart();
 
-        const evEl = document.getElementById('dash-events-list');
-        const events = data.events || [];
-        evEl.innerHTML = events.length
-          ? events.map(e => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><div class="font-bold text-slate-800">${dashEsc(e.title)}</div><div class="text-[11px] text-slate-500 mt-0.5">${dashEsc(e.detail)} • ${dashEsc(e.date)}</div></div>`).join('')
-          : '<div class="text-slate-400">No exams published yet.</div>';
+        const liveActs = Array.isArray(data.activities) ? data.activities.slice() : [];
+        const hasNotices = Array.isArray(data.notices) && data.notices.length > 0;
+        const hasEvents = Array.isArray(data.events) && data.events.length > 0;
 
-        const ntEl = document.getElementById('dash-notices-list');
-        const notices = data.notices || [];
-        ntEl.innerHTML = notices.length
-          ? notices.map(n => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><div class="font-bold text-slate-800">${dashEsc(n.title)} <span class="text-[10px] font-normal text-slate-400">(${dashEsc(n.date)})</span></div><div class="text-[11px] text-slate-600 mt-0.5">${dashEsc(n.body)}</div></div>`).join('')
-          : '<div class="text-slate-400">No notices posted yet.</div>';
+        if (hasEvents) renderDashEvents(data.events);
+        if (hasNotices) renderDashNotices(data.notices);
+        if (liveActs.length) renderDashActivities(liveActs);
 
-        const actEl = document.getElementById('dash-activities-list');
-        const acts = data.activities || [];
-        actEl.innerHTML = acts.length
-          ? acts.map(a => `<div class="py-2 flex items-center justify-between gap-3"><span class="text-slate-800 font-medium">${dashEsc(a.text)}</span><span class="text-[11px] text-slate-400 shrink-0">${dashEsc(a.time)}</span></div>`).join('')
-          : '<div class="py-3 text-slate-400">No recent activities.</div>';
+        function pushActsAndPaint(items) {
+          if (Array.isArray(data.activities) && data.activities.length > 0) return;
+          items.forEach(it => liveActs.push(it));
+          renderDashActivities(liveActs);
+        }
+
+        // Hydrate Latest Notices from getSettingsInitData() if getDashboardData() returned none
+        if (!hasNotices) {
+          google.script.run
+            .withSuccessHandler(function(sRes) {
+              const list = (sRes && Array.isArray(sRes.notices)) ? sRes.notices : [];
+              renderDashNotices(list);
+              if (list.length) {
+                pushActsAndPaint(list.slice(0, 3).map(n => ({
+                  text: 'Notice Published: ' + (n.title || 'Untitled'),
+                  time: n.date || ''
+                })));
+              } else if (!liveActs.length) {
+                renderDashActivities([]);
+              }
+            })
+            .withFailureHandler(function() { renderDashNotices([]); })
+            .getSettingsInitData();
+        }
+
+        // Hydrate Recent Online Exams & Submissions from getAdminExamCenterData() if getDashboardData() returned none
+        if (!hasEvents) {
+          google.script.run
+            .withSuccessHandler(function(exRes) {
+              const exams = (exRes && Array.isArray(exRes.exams)) ? exRes.exams : [];
+              const subs = (exRes && Array.isArray(exRes.submissions)) ? exRes.submissions : [];
+              const mapped = exams.slice(0, 6).map(e => ({
+                title: e.title || e.examTitle || e.subject || 'Online Exam',
+                detail: [e.className || e.class, e.subject, e.status || (e.isLocked ? 'Locked' : 'Active')].filter(Boolean).join(' • '),
+                date: e.date || e.examDate || (e.durationMinutes ? e.durationMinutes + ' min' : '')
+              }));
+              renderDashEvents(mapped);
+
+              const exActs = [];
+              exams.slice(0, 3).forEach(e => {
+                exActs.push({
+                  text: 'Online Exam: ' + (e.title || e.subject || 'Exam') + (e.className || e.class ? ' (' + (e.className || e.class) + ')' : ''),
+                  time: e.date || e.examDate || 'Published'
+                });
+              });
+              subs.slice(0, 3).forEach(s => {
+                exActs.push({
+                  text: 'Exam Submitted: ' + (s.studentName || s.admissionNo || 'Student') + (s.examTitle ? ' — ' + s.examTitle : ''),
+                  time: s.submittedAt || s.date || ''
+                });
+              });
+              if (exActs.length) pushActsAndPaint(exActs);
+              else if (!liveActs.length) renderDashActivities([]);
+            })
+            .withFailureHandler(function() { renderDashEvents([]); })
+            .getAdminExamCenterData();
+        }
 
         if (window.lucide) lucide.createIcons();
       })
@@ -5088,7 +5188,7 @@
 </div>
 
 <script>
-  let msCache = { students: [], results: [], classes: [], subjects: [], schoolName: 'Oakridge School' };
+  let msCache = { students: [], results: [], classes: [], subjects: [], schoolName: 'English with Jakaria Jibon' };
   let msViewMode = 'none'; // 'student' | 'class' | 'none'
   let msBulkViewRows = [];
 
@@ -5125,49 +5225,129 @@
     return { grade: 'F', gpa: '0.00' };
   }
 
+  /* EJJ_MARKSHEET_DEEP_FIX_V1 */
+  function msNormalizeStudent(s) {
+    s = s || {};
+    return {
+      admissionNo: String(s.admissionNo || s.admission_no || s.studentId || s.id || '').trim(),
+      name: String(s.name || s.studentName || s.fullName || s.student_name || '').trim(),
+      class: String(s.class || s.className || s.class_name || '').trim(),
+      contact: String(s.contact || s.phone || s.mobile || '').trim(),
+      whatsapp: String(s.whatsapp || s.contact || s.phone || '').trim()
+    };
+  }
+
+  function msNormalizeResult(r) {
+    r = r || {};
+    return {
+      resultId: r.resultId || r.id || '',
+      admissionNo: String(r.admissionNo || r.admission_no || r.studentId || '').trim(),
+      studentName: String(r.studentName || r.name || '').trim(),
+      class: String(r.class || r.className || '').trim(),
+      subject: String(r.subject || r.examTitle || 'General').trim(),
+      term: String(r.term || 'First Term').trim(),
+      mode: String(r.mode || 'Offline').trim(),
+      fullMarks: Number(r.fullMarks || r.totalMarks || 100) || 100,
+      obtainedMarks: Number(r.obtainedMarks !== undefined ? r.obtainedMarks : (r.marks || 0)) || 0,
+      grade: String(r.grade || '').trim() || 'F',
+      gpa: String(r.gpa !== undefined ? r.gpa : '0.00').trim()
+    };
+  }
+
+  function applyMarksheetPayload(rawRes, extraStudents) {
+    const res = rawRes || {};
+    const results = (res.results || []).map(msNormalizeResult).filter(r => r.admissionNo);
+    const rawStudents = (res.students && res.students.length) ? res.students : (extraStudents || []);
+    const stuMap = new Map();
+
+    rawStudents.map(msNormalizeStudent).forEach(s => {
+      if (s.admissionNo) stuMap.set(s.admissionNo, s);
+    });
+
+    // Also ensure any student who has published results appears even if missing from students array
+    results.forEach(r => {
+      if (r.admissionNo && !stuMap.has(r.admissionNo)) {
+        stuMap.set(r.admissionNo, {
+          admissionNo: r.admissionNo,
+          name: r.studentName || r.admissionNo,
+          class: r.class || '',
+          contact: '',
+          whatsapp: ''
+        });
+      }
+    });
+
+    const students = Array.from(stuMap.values());
+    const classesFromStu = [...new Set(students.map(s => s.class).filter(Boolean))];
+    const classesFromRes = [...new Set(results.map(r => r.class).filter(Boolean))];
+    const classes = [...new Set([...(res.classes || []), ...classesFromStu, ...classesFromRes].filter(Boolean))];
+    const subjectsFromRes = [...new Set(results.map(r => r.subject).filter(Boolean))];
+    const subjects = [...new Set([...(res.subjects || []), ...subjectsFromRes].filter(Boolean))];
+    const termsFromRes = [...new Set(results.map(r => r.term).filter(Boolean))];
+
+    msCache = {
+      students,
+      results,
+      classes,
+      subjects,
+      terms: termsFromRes,
+      schoolName: res.schoolName || ((window.APP_BRANDING && window.APP_BRANDING.institutename) || 'English with Jakaria Jibon')
+    };
+
+    populateMarksheetDropdowns();
+    if (msViewMode === 'class' && document.getElementById('ms-bulk-class').value) {
+      viewClassBulkResults();
+    } else if (document.getElementById('ms-student').value) {
+      renderMarksheetPreview();
+    } else {
+      document.getElementById('ms-preview-area').innerHTML =
+        '<div class="py-12 text-center text-sm text-slate-400">Please select a student or choose a class and click <strong>View Results</strong>.</div>';
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
   function loadMarksheetTab() {
+    const area = document.getElementById('ms-preview-area');
+    if (area && !msCache.students.length) {
+      area.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Loading students &amp; published results...</div>';
+    }
+
+    function fallbackFromResultsInit() {
+      google.script.run
+        .withSuccessHandler(function(rData) {
+          if (rData && Array.isArray(rData.students) && rData.students.length > 0) {
+            applyMarksheetPayload(rData);
+          } else {
+            google.script.run
+              .withSuccessHandler(function(sData) {
+                applyMarksheetPayload(rData || {}, (sData && sData.students) || []);
+              })
+              .withFailureHandler(function() {
+                applyMarksheetPayload(rData || {}, []);
+              })
+              .getStudentsInitData();
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (area) {
+            area.innerHTML = `<div class="py-10 text-center text-sm text-rose-500">Server error: ${msEsc(err && err.message ? err.message : err)}</div>`;
+          }
+        })
+        .getResultsInitData();
+    }
+
     google.script.run
       .withSuccessHandler(function(res) {
-        if (!res || res.success === false || res.error) {
-          document.getElementById('ms-preview-area').innerHTML =
-            `<div class="py-10 text-center text-sm text-rose-500">${msEsc((res && (res.message || res.error)) || 'Server returned empty marksheet data.')}</div>`;
+        const hasStudents = res && Array.isArray(res.students) && res.students.length > 0;
+        const hasResults = res && Array.isArray(res.results) && res.results.length > 0;
+        if (!res || res.success === false || res.error || (!hasStudents && !hasResults)) {
+          fallbackFromResultsInit();
           return;
         }
-        const results = res.results || [];
-        const students = (res.students || []).map(s => ({
-          admissionNo: s.admissionNo || '',
-          name: s.name || s.studentName || '',
-          class: s.class || s.className || '',
-          contact: s.contact || '',
-          whatsapp: s.whatsapp || s.contact || ''
-        }));
-        const classes = (res.classes && res.classes.length)
-          ? res.classes
-          : [...new Set(students.map(s => s.class).filter(Boolean))];
-        const subjectsFromResults = [...new Set(results.map(r => r.subject).filter(Boolean))];
-        const subjects = (res.subjects && res.subjects.length) ? res.subjects : subjectsFromResults;
-
-        msCache = {
-          students,
-          results,
-          classes,
-          subjects,
-          schoolName: res.schoolName || ((window.APP_BRANDING&&window.APP_BRANDING.institutename)||'Oakridge School')
-        };
-        populateMarksheetDropdowns();
-        if (msViewMode === 'class') {
-          viewClassBulkResults();
-        } else if (document.getElementById('ms-student').value) {
-          renderMarksheetPreview();
-        } else {
-          document.getElementById('ms-preview-area').innerHTML =
-            '<div class="py-12 text-center text-sm text-slate-400">Please select a student or choose a class and click <strong>View Results</strong>.</div>';
-        }
-        if (window.lucide) lucide.createIcons();
+        applyMarksheetPayload(res);
       })
-      .withFailureHandler(function(err) {
-        document.getElementById('ms-preview-area').innerHTML =
-          `<div class="py-10 text-center text-sm text-rose-500">Server error: ${msEsc(err && err.message ? err.message : err)}</div>`;
+      .withFailureHandler(function() {
+        fallbackFromResultsInit();
       })
       .getMarksheetInitData();
   }
@@ -5176,24 +5356,41 @@
     const stuEl = document.getElementById('ms-student');
     const clsEl = document.getElementById('ms-bulk-class');
     const subEl = document.getElementById('ms-subject');
+    const termEl = document.getElementById('ms-term');
 
-    const prevStu = stuEl.value;
-    const prevCls = clsEl.value;
-    const prevSub = subEl.value;
+    const prevStu = stuEl ? stuEl.value : '';
+    const prevCls = clsEl ? clsEl.value : '';
+    const prevSub = subEl ? subEl.value : '';
+    const prevTerm = termEl ? termEl.value : 'All';
 
-    stuEl.innerHTML = '<option value="">-- Select Student --</option>' +
-      msCache.students.map(s =>
-        `<option value="${msEsc(s.admissionNo)}">${msEsc(s.name)} (${msEsc(s.admissionNo)} • ${msEsc(s.class)})</option>`
-      ).join('');
-    if (prevStu) stuEl.value = prevStu;
+    if (stuEl) {
+      stuEl.innerHTML = '<option value="">-- Select Student --</option>' +
+        msCache.students.map(s =>
+          `<option value="${msEsc(s.admissionNo)}">${msEsc(s.name)} (${msEsc(s.admissionNo)} • ${msEsc(s.class)})</option>`
+        ).join('');
+      if (prevStu) stuEl.value = prevStu;
+    }
 
-    clsEl.innerHTML = '<option value="">-- Select Class --</option>' +
-      msCache.classes.map(c => `<option value="${msEsc(c)}">${msEsc(c)}</option>`).join('');
-    if (prevCls) clsEl.value = prevCls;
+    if (clsEl) {
+      clsEl.innerHTML = '<option value="">-- Select Class --</option>' +
+        msCache.classes.map(c => `<option value="${msEsc(c)}">${msEsc(c)}</option>`).join('');
+      if (prevCls) clsEl.value = prevCls;
+    }
 
-    subEl.innerHTML = '<option value="All">All Subjects</option>' +
-      msCache.subjects.map(sub => `<option value="${msEsc(sub)}">${msEsc(sub)}</option>`).join('');
-    if (prevSub) subEl.value = prevSub;
+    if (subEl) {
+      subEl.innerHTML = '<option value="All">All Subjects</option>' +
+        msCache.subjects.map(sub => `<option value="${msEsc(sub)}">${msEsc(sub)}</option>`).join('');
+      if (prevSub) subEl.value = prevSub;
+    }
+
+    if (termEl) {
+      const baseTerms = ['First Term', 'Midterm', 'Final Term', 'Class Test'];
+      const extraTerms = (msCache.terms || []).filter(t => t && !baseTerms.includes(t));
+      const allTerms = [...baseTerms, ...extraTerms];
+      termEl.innerHTML = '<option value="All">All Terms</option>' +
+        allTerms.map(t => `<option value="${msEsc(t)}">${msEsc(t)}</option>`).join('');
+      if (prevTerm) termEl.value = prevTerm;
+    }
   }
 
   function onMarksheetFilterChange() {
@@ -5680,36 +5877,16 @@
     }
 
     const win = window.open('', '_blank');
-    win.document.write(`<html><head><title>${msEsc(cls)} Results</title></head><body>${pagesHtml}
-<!-- EJJ_ALLCLASS_FILTER_START -->
-<script>
-(function () {
-  if (window.__EJJ_ALLCLASS_FILTER_MARKSHEET__) return;
-  window.__EJJ_ALLCLASS_FILTER_MARKSHEET__ = true;
-
-  function ensureAllClassFilter() {
-    var sels = document.querySelectorAll('select');
-    for (var i = 0; i < sels.length; i++) {
-      var sel = sels[i];
-      var opts = Array.prototype.slice.call(sel.options || []);
-      var hasClassOpt = opts.some(function (o) { return /^class\s+\d+/i.test((o.text || o.value || '').trim()); });
-      if (!hasClassOpt) continue;
-      var hasAll = opts.some(function (o) { return /^all/i.test((o.text || '').trim()) || o.value === '' || o.value === 'All'; });
-      if (hasAll) continue;
-      var opt = document.createElement('option');
-      opt.value = '';
-      opt.textContent = 'All Classes';
-      sel.insertBefore(opt, sel.firstChild);
-    }
+    if (!win) { alert('Please allow pop-ups in your browser to download/print PDF.'); return; }
+    win.document.write(
+      '<html><head><title>' + msEsc(cls) + ' Results</title></head><body>' +
+      pagesHtml +
+      '</' + 'body></' + 'html>'
+    );
+    win.document.close();
+    setTimeout(function() { win.print(); }, 500);
   }
-
-  document.addEventListener('click', function () { setTimeout(ensureAllClassFilter, 250); });
-  setTimeout(ensureAllClassFilter, 600);
-  setTimeout(ensureAllClassFilter, 1800);
-})();
-</script>
-<!-- EJJ_ALLCLASS_FILTER_END -->
-</body></html></div>
+</script></div>
         <div data-tab="onlineexams" class="admin-tab-panel hidden"><div class="space-y-6">
   <!-- Create / Upload Exam & Answer Key -->
   <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
