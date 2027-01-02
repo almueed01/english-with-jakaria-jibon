@@ -6694,7 +6694,11 @@
 
   function sanitizeRichHtmlToTaggedText(rawHtml) {
     var div = document.createElement('div');
-    div.innerHTML = String(rawHtml || '');
+    /* EJJ_WORD_AUTONUM_FIX_V1 */
+    var ejjPreparedHtml = String(rawHtml || '')
+      .replace(/<!--\[if\s+!supportLists\]-->([\s\S]*?)<!--\[endif\]-->/gi, '$1')
+      .replace(/<!\[if\s+!supportLists\]>([\s\S]*?)<!\[endif\]>/gi, '$1');
+    div.innerHTML = ejjPreparedHtml;
     div.querySelectorAll('script, style, meta, link').forEach(function (el) { el.remove(); });
     var tables = [];
     div.querySelectorAll('table').forEach(function (tbl) {
@@ -6874,13 +6878,30 @@
   }
 
   function detectBoardSection(ln) {
-    var m = ln.match(/^(\d+)\.\s*(.+)$/);
-    if (!m) return null;
-    var num = parseInt(m[1], 10);
-    var body = m[2].trim();
-    if (num < 1 || num > 15) return null;
-    if (!/(choose|answer|fill|complete|table|summary|match|rearrange|put\s+the\s+following|true|false|read\s+the|poem|stor|write|change|make\s+sentences)/i.test(body)) {
-      return null;
+    var cleanLn = String(ln || '').replace(/^\u00A0+/, '').trim();
+    var m = cleanLn.match(/^(\d+)\.\s*(.+)$/);
+    var num = 0;
+    var body = '';
+    if (m) {
+      num = parseInt(m[1], 10);
+      body = m[2].trim();
+      if (num < 1 || num > 15) return null;
+      if (!/(choose|answer|fill|complete|table|summary|match|rearrange|put\s+the\s+following|true|false|read\s+the|poem|stor|write|change|make\s+sentences)/i.test(body)) {
+        return null;
+      }
+    } else {
+      // Fallback: recognize standard unnumbered SSC/Board section headings (e.g. if Word stripped list numbering)
+      if (/^choose\s+the\s+(?:correct|best)\s+answer/i.test(cleanLn)) { num = 1; body = cleanLn; }
+      else if (/^answer\s+the\s+following\s+questions/i.test(cleanLn)) { num = 2; body = cleanLn; }
+      else if (/^fill\s+in\s+(?:each|the)\s+gap/i.test(cleanLn)) { num = 3; body = cleanLn; }
+      else if (/^complete\s+the\s+following\s+table/i.test(cleanLn)) { num = 4; body = cleanLn; }
+      else if (/^write\s+a\s+summary\s+of\s+the/i.test(cleanLn)) { num = 5; body = cleanLn; }
+      else if (/^match\s+the\s+parts\s+of\s+sentences/i.test(cleanLn)) { num = 6; body = cleanLn; }
+      else if (/^put\s+the\s+following\s+parts\s+of\s+the\s+story/i.test(cleanLn)) { num = 7; body = cleanLn; }
+      else if (/^answer\s+any\s+\w+\s+of\s+the\s+following\s+questions\s+from\s+the\s+poem/i.test(cleanLn)) { num = 8; body = cleanLn; }
+      else if (/^answer\s+any\s+\w+\s+of\s+the\s+following\s+questions\s+from\s+the\s+stor/i.test(cleanLn)) { num = 9; body = cleanLn; }
+      else { return null; }
+      cleanLn = num + '. ' + body;
     }
     var low = body.toLowerCase();
     var secType = 'short';
@@ -6892,7 +6913,7 @@
     else if (/summary/i.test(low)) { secType = 'summary'; defMarks = 10; }
     else if (/fill\s+in\s+(?:each|the)\s+gap|suitable\s+word|clues?\s+from\s+the\s+box/i.test(low)) { secType = 'gap'; defMarks = 5; }
     else if (/answer\s+(?:the\s+following|any\s+\w+)/i.test(low)) { secType = 'short'; defMarks = 2; }
-    return { secNo: num, heading: ln.replace(/\s+\d+\s*[×x\*]\s*\d+\s*=\s*\d+\s*$/, '').trim(), secType: secType, defMarks: defMarks };
+    return { secNo: num, heading: cleanLn.replace(/\s+\d+\s*[×x\*]\s*\d+\s*=\s*\d+\s*$/, '').replace(/\s+10\s*$/, '').trim(), secType: secType, defMarks: defMarks };
   }
 
   function parseModelQuestion(rawText, defaultMarks, wordBoxInput) {
